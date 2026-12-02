@@ -1,0 +1,4369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旋镜叠影</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --page-bg: linear-gradient(160deg, #eef2ff 0%, #f8fafc 60%, #f1f5f9 100%);
+    --page-text: #1e293b;
+    --page-text-dim: #64748b;
+    --page-text-dimmer: #94a3b8;
+    --card-bg: #ffffff;
+    --card-bg-2: #f8fafc;
+    --card-border: #e2e8f0;
+    --card-border-2: #cbd5e1;
+    --title-color: #1e3a8a;
+    --icon-btn-color: #475569;
+    --modal-bg: #ffffff;
+    --input-bg: #f8fafc;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  html.dark-mode {
+    --page-bg: linear-gradient(160deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+    --page-text: #e2e8f0;
+    --page-text-dim: #94a3b8;
+    --page-text-dimmer: #64748b;
+    --card-bg: #1e293b;
+    --card-bg-2: #0f172a;
+    --card-border: #334155;
+    --card-border-2: #475569;
+    --title-color: #93c5fd;
+    --icon-btn-color: #94a3b8;
+    --modal-bg: #1e293b;
+    --input-bg: #0f172a;
+    --accent: #60a5fa;
+    --accent-hover: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--page-bg);
+    color: var(--page-text);
+    min-height: 100vh;
+    transition: background .25s, color .25s;
+  }
+  body {
+    display: flex; justify-content: center;
+    padding: 16px 12px 32px;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* ⭐ 全屏时为顶部空出 1 行（避免被系统菜单遮挡） */
+  html:fullscreen body {
+    padding-top: 76px;
+  }
+  html:-webkit-full-screen body {
+    padding-top: 76px;
+  }
+  .wrap { width: 100%; max-width: 400px; }
+  #homeScreen { display: block; }
+  #homeScreen.hidden { display: none; }
+  .home-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 0;
+  }
+  .home-header-left, .home-header-right {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .home-header-left { justify-content: flex-start; }
+  .home-header-right { justify-content: flex-end; }
+  .home-header h1 {
+    font-size: 21px;
+    letter-spacing: 5px;
+    text-align: center;
+    margin: 0;
+    color: var(--title-color);
+    text-shadow: 0 2px 0 rgba(255,255,255,.9);
+    white-space: nowrap;
+  }
+  html.dark-mode .home-header h1 { text-shadow: none; }
+  .home-icon-btn {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border-2);
+    background: var(--card-bg);
+    color: var(--icon-btn-color);
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05);
+    transition: all .15s;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .home-icon-btn svg { width: 17px; height: 17px; display: block; }
+  .home-icon-btn:hover {
+    background: var(--card-bg-2);
+    transform: translateY(-1px);
+    color: var(--page-text);
+  }
+  .home-icon-btn:active { transform: translateY(0); }
+  @media (max-width: 360px) {
+    .home-icon-btn { width: 30px; height: 30px; border-radius: 7px; }
+    .home-icon-btn svg { width: 15px; height: 15px; }
+    .home-header h1 { font-size: 18px; letter-spacing: 3px; }
+  }
+  .home-user-row {
+    display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+    gap: 8px; margin-bottom: 16px; padding: 8px 12px;
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px;
+    font-size: 12px; color: var(--page-text-dim); min-height: 40px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .home-user-row .user-label { font-weight: 600; color: var(--page-text-dim); }
+  .home-user-row .username {
+    font-weight: 700; color: var(--page-text); max-width: 200px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .home-user-row .link-btn {
+    background: none; border: none; color: var(--accent); font-weight: 700;
+    font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
+    font-family: inherit; transition: background .15s;
+  }
+  .home-user-row .link-btn:hover { background: rgba(37,99,235,.08); }
+  .mode-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .mode-btn {
+    display: flex; flex-direction: row; align-items: center;
+    justify-content: flex-start;                /* ⭐ 左对齐 */
+    gap: 14px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--card-border-2);
+    background: var(--card-bg); cursor: pointer; font-family: inherit;
+    transition: all .18s ease; box-shadow: 0 2px 6px rgba(15,23,42,.05); width: 100%;
+    text-align: left;
+  }
+  .mode-btn:hover {
+    border-color: #93c5fd; background: linear-gradient(135deg, var(--card-bg-2), var(--card-bg));
+    transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,.14);
+  }
+  .mode-btn:active { transform: translateY(0); }
+  .mode-btn .mode-icon {
+    font-size: 32px; line-height: 1; flex-shrink: 0; width: 46px; height: 46px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; background: var(--card-bg-2); transition: background .18s;
+  }
+  .mode-btn .mode-content {
+    display: flex; flex-direction: column; align-items: flex-start;   /* ⭐ 左对齐 */
+    gap: 3px; flex: 1; min-width: 0;
+  }
+  .mode-btn .mode-title {
+    font-size: 14px; font-weight: 700; color: var(--page-text);
+    letter-spacing: .5px; text-align: left;                          /* ⭐ 左对齐 */
+  }
+  .mode-btn .mode-desc {
+    font-size: 11px; color: var(--page-text-dimmer); line-height: 1.4;
+    text-align: left;                                                 /* ⭐ 左对齐 */
+  }
+  .mode-btn.practice { border-color: #bfdbfe; }
+  .mode-btn.practice .mode-icon { background: #eff6ff; }
+  .mode-btn.practice:hover {
+    border-color: #3b82f6;
+    background: #dbeafe;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37,99,235,.18);
+  }
+  .mode-btn.practice:hover .mode-icon { background: #bfdbfe; }
+  .mode-btn.practice .mode-title { color: #2563eb; }
+  html.dark-mode .mode-btn.practice:hover { background: #1e3a8a; }
+  .mode-btn.challenge { border-color: #fed7aa; }
+  .mode-btn.challenge .mode-icon { background: #fffbeb; }
+  .mode-btn.challenge:hover {
+    border-color: #f59e0b;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    box-shadow: 0 8px 20px rgba(245,158,11,.18);
+  }
+  .mode-btn.challenge:hover .mode-icon { background: #fde68a; }
+  .mode-btn.challenge .mode-title { color: #b45309; }
+  .mode-btn.multi { border-color: #fecaca; }
+  .mode-btn.multi .mode-icon { background: #fef2f2; }
+  .mode-btn.multi:hover {
+    border-color: #ef4444;
+    background: #fee2e2;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239,68,68,.18);
+  }
+  .mode-btn.multi:hover .mode-icon { background: #fecaca; }
+  .mode-btn.multi .mode-title { color: #b91c1c; }
+  html.dark-mode .mode-btn.multi:hover { background: #7f1d1d; }
+  #gameScreen { display: none; }
+  #gameScreen.active { display: block; }
+  .game-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--card-border-2);
+    background: var(--card-bg); color: var(--icon-btn-color); font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05); transition: all .15s;
+  }
+  .btn-back:hover { background: var(--card-bg-2); }
+  .mode-badge {
+    flex: 1; text-align: center; font-size: 12px; font-weight: 700;
+    letter-spacing: 1px; color: #1e3a8a; background: #eff6ff;
+    border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .mode-badge.challenge-badge { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+  .mode-badge.daily-badge { color: #4338ca; background: #eef2ff; border-color: #c7d2fe; }
+  .mode-badge.multi-badge { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+  .btn {
+    padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    cursor: pointer; border: 1px solid var(--card-border-2); background: var(--card-bg); color: var(--page-text);
+    transition: all .15s ease; font-family: inherit;
+    box-shadow: 0 1px 2px rgba(15,23,42,.05);
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 5px; white-space: nowrap;
+  }
+  .btn:hover { background: var(--card-bg-2); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn.icon-btn { padding: 8px 10px; }
+  .btn.icon-btn svg { display: block; }
+  .controls { display: flex; justify-content: center; align-items: stretch; gap: 6px; margin-bottom: 10px; }
+  .controls .btn {
+    background: var(--card-bg); color: var(--page-text); font-weight: 700; font-size: 13px;
+    border: 1px solid var(--card-border-2); height: 42px; padding: 0 10px;
+    box-sizing: border-box; box-shadow: 0 1px 2px rgba(15,23,42,.05); flex-shrink: 0;
+  }
+  .controls .btn.icon-btn { width: 42px; padding: 0; }
+  .controls .btn.main-action {
+    flex: 1; min-width: 0; background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff; border-color: #2563eb;
+  }
+  .controls .btn.main-action:hover {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #1d4ed8;
+  }
+  .controls .btn.answer.active {
+    background: #fef3c7; border-color: #f59e0b; color: #b45309;
+    box-shadow: 0 0 0 2px rgba(245,158,11,.28), 0 4px 12px rgba(245,158,11,.28);
+  }
+  .controls .btn.answer.active svg { stroke: #d97706; filter: drop-shadow(0 0 5px rgba(245,158,11,.85)); }
+  .controls .btn:disabled { opacity: .4; }
+  .controls .btn svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+  @media (max-width: 420px) {
+    .controls { gap: 5px; }
+    .controls .btn { font-size: 12px; padding: 0 8px; height: 40px; }
+    .controls .btn.icon-btn { width: 38px; }
+    .controls .btn svg { width: 16px; height: 16px; }
+  }
+  @media (max-width: 360px) {
+    .controls { gap: 4px; }
+    .controls .btn { font-size: 11px; padding: 0 5px; height: 38px; }
+    .controls .btn.icon-btn { width: 34px; }
+    .controls .btn svg { width: 15px; height: 15px; }
+  }
+  .user-row {
+    display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+    margin-bottom: 6px; font-size: 12px; color: var(--page-text-dim); min-height: 22px;
+  }
+  .user-row .username {
+    font-weight: 700; color: var(--page-text); max-width: 200px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .user-row .link-btn {
+    background: none; border: none; color: var(--accent); font-weight: 700;
+    font-size: 12px; cursor: pointer; padding: 2px 6px; border-radius: 4px; font-family: inherit;
+  }
+  .user-row .link-btn:hover { background: rgba(37,99,235,.08); }
+  .board-tools { display: flex; justify-content: center; gap: 12px; margin: 4px 0 8px; }
+  .board-tools .btn { padding: 8px 12px; }
+  .meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--page-text-dim); margin-bottom: 8px; padding: 0 2px;
+  }
+  .meta b { color: var(--accent); font-size: 13px; }
+  .timer-row {
+    display: flex; justify-content: center; align-items: center;
+    margin: 0 0 8px; font-size: 14px; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.5px;
+  }
+  .timer-row span {
+    background: var(--card-bg); padding: 3px 14px; border-radius: 20px;
+    border: 1px solid var(--card-border-2); font-variant-numeric: tabular-nums;
+  }
+  .mode-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0 0 8px; padding: 0 2px; font-size: 12px; color: var(--page-text-dim);
+  }
+  .mode-label {
+    font-weight: 600; letter-spacing: 1px; display: flex; align-items: center;
+    gap: 6px; flex: 1; min-width: 0;
+  }
+  .mode-label .hint { font-size: 10px; font-weight: 500; color: var(--page-text-dimmer); }
+  .switch {
+    position: relative; width: 50px; height: 28px; border-radius: 14px;
+    background: #cbd5e1; border: none; cursor: pointer; padding: 0;
+    transition: background .22s ease; box-shadow: inset 0 1px 3px rgba(15,23,42,.15);
+    outline: none; -webkit-tap-highlight-color: transparent; flex-shrink: 0;
+  }
+  .switch[aria-pressed="true"] { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+  .switch:disabled { opacity: .4; cursor: not-allowed; }
+  .switch-knob {
+    position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 4px rgba(15,23,42,.25), 0 0 0 1px rgba(15,23,42,.05);
+    transition: left .22s cubic-bezier(.4,0,.2,1);
+  }
+  .switch[aria-pressed="true"] .switch-knob { left: 25px; }
+  .progress-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0 2px; }
+  .progress-name {
+    font-size: 12px; font-weight: 600; color: var(--page-text-dim); letter-spacing: 1px;
+    width: 78px; flex-shrink: 0; text-align: left;
+  }
+  .progress-track {
+    flex: 1; height: 10px; border-radius: 999px; background: var(--card-border);
+    overflow: hidden; box-shadow: inset 0 1px 2px rgba(15,23,42,.10);
+  }
+  .progress-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #60a5fa, #2563eb);
+    transition: width .22s ease, background .22s ease;
+  }
+  .progress-fill.full { background: linear-gradient(90deg, #34d399, #16a34a); }
+  .progress-fill.number-fill { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+  .progress-fill.number-fill.full { background: linear-gradient(90deg, #34d399, #16a34a); }
+  .progress-fill.multi-fill { background: linear-gradient(90deg, #ef4444, #d946ef, #3b82f6); }
+  .progress-fill.multi-fill.full { background: linear-gradient(90deg, #34d399, #16a34a); }
+  .progress-label {
+    font-size: 12px; font-weight: 700; color: var(--accent); min-width: 40px;
+    text-align: right; font-variant-numeric: tabular-nums; letter-spacing: .5px;
+  }
+  .progress-label.full { color: #16a34a; }
+  .progress-label.number-label { color: #7c3aed; }
+  .progress-label.number-label.full { color: #16a34a; }
+  .progress-label.multi-label { color: #d946ef; }
+  .progress-label.multi-label.full { color: #16a34a; }
+  #board {
+    position: relative; margin: 0 auto 16px; background: var(--card-bg); border-radius: 8px;
+    box-shadow: 0 0 0 2px #94a3b8, 0 10px 26px rgba(15,23,42,.10);
+    touch-action: none; overflow: hidden;
+  }
+  #board.answer-mode {
+    box-shadow: 0 0 0 2px #f59e0b, 0 10px 26px rgba(245,158,11,.25); cursor: pointer;
+  }
+  .cell { position: absolute; border: 1px solid var(--card-border); transition: background-color .12s linear; }
+  .cell.white { background: #ffffff; }
+  .cell.black { background: #1e293b; }
+  #piecesLayer { position: absolute; inset: 0; pointer-events: none; }
+  .board-piece { position: absolute; pointer-events: auto; cursor: pointer; touch-action: none; }
+  .board-piece:active { cursor: grabbing; }
+  .bcell {
+    position: absolute; pointer-events: none;
+    border: 2px solid rgba(37,99,235,.85); border-radius: 5px;
+    background: transparent; transition: background-color .12s;
+  }
+  .board-piece:hover .bcell { background: rgba(37,99,235,.25); }
+  #numbersLayer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .num-cell {
+    position: absolute; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-family: inherit; pointer-events: none; line-height: 1; letter-spacing: 0;
+  }
+  .num-cell.on-white {
+    color: #0f172a;
+    text-shadow: -1px -1px 0 rgba(255,255,255,.95), 1px -1px 0 rgba(255,255,255,.95), -1px 1px 0 rgba(255,255,255,.95), 1px 1px 0 rgba(255,255,255,.95), 0 0 5px rgba(255,255,255,.9);
+  }
+  .num-cell.on-black {
+    color: #f8fafc;
+    text-shadow: -1px -1px 0 rgba(0,0,0,.9), 1px -1px 0 rgba(0,0,0,.9), -1px 1px 0 rgba(0,0,0,.9), 1px 1px 0 rgba(0,0,0,.9), 0 0 5px rgba(0,0,0,.8);
+  }
+  .answer-piece { position: absolute; pointer-events: none; }
+  .answer-cell {
+    position: absolute; border: 2px solid rgba(245, 158, 11, 0.75); border-radius: 4px;
+    box-sizing: border-box; pointer-events: none;
+    transition: background-color .15s, border-color .15s;
+  }
+  .answer-cell.latest { border: 3px solid #dc2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.6); z-index: 5; }
+  .pool-head { font-size: 12px; color: var(--page-text-dim); margin: 0 0 6px 2px; letter-spacing: 1px; }
+  .pool {
+    display: grid; justify-content: space-between; row-gap: 12px; padding: 10px;
+    background: var(--card-bg-2); border: 1px dashed var(--card-border-2); border-radius: 12px;
+    min-height: 98px; transition: opacity .2s;
+  }
+  .pool.dim { opacity: .4; }
+  /* 空白状态：显示提示；游戏中碎片用完：显示另一提示 */
+  .pool:empty::after {
+    content: '点击上方按钮开始新游戏'; margin: auto; font-size: 13px;
+    color: var(--page-text-dimmer); grid-column: 1 / -1;
+  }
+  .pool.playing:empty::after {
+    content: '碎片已全部用尽';
+  }
+  .pool-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: opacity .2s; width: var(--pool-slot, 78px);
+  }
+  .pool-item.ans-done { opacity: .3; }
+  .pool-slot {
+    width: var(--pool-slot, 78px); height: var(--pool-slot, 78px);
+    border-radius: 9px; background: var(--card-bg); border: 1px solid var(--card-border);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 3px rgba(15,23,42,.05); position: relative;
+  }
+  .pool-piece {
+    position: relative; cursor: pointer; touch-action: none;
+    width: var(--pool-slot, 78px); height: var(--pool-slot, 78px);
+  }
+  .pool-piece:active { cursor: grabbing; }
+  .pcell {
+    position: absolute; border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); pointer-events: none;
+  }
+  .pool-digit {
+    position: absolute; transform: translate(-50%, -50%); font-size: 15px; font-weight: 800;
+    color: #fff; background: #dc2626; min-width: 22px; height: 22px; line-height: 22px;
+    text-align: center; padding: 0 4px; border-radius: 11px; border: 2px solid #fff;
+    box-shadow: 0 2px 5px rgba(220,38,38,.45); pointer-events: none;
+    z-index: 3; font-family: inherit;
+  }
+  .pool-tag {
+    font-size: 9px; font-weight: 700; line-height: 1.3; color: #6d28d9;
+    background: #f3e8ff; padding: 1px 4px; border-radius: 5px; width: 100%;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ghost {
+    position: fixed; pointer-events: none; z-index: 9999;
+    opacity: .88; filter: drop-shadow(0 8px 14px rgba(15,23,42,.35));
+  }
+  .message {
+    position: fixed; left: 50%; top: 38%;
+    transform: translate(-50%, -50%) scale(.75);
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: #fff; padding: 20px 34px; border-radius: 16px;
+    font-size: 19px; font-weight: 700; letter-spacing: 2px;
+    opacity: 0; pointer-events: none; transition: all .32s cubic-bezier(.2,.9,.3,1.4);
+    z-index: 10000; box-shadow: 0 16px 40px rgba(22,163,74,.4);
+  }
+  .message.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .toast {
+    position: fixed; left: 50%; bottom: 40px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15,23,42,.9); color: #fff; padding: 10px 20px;
+    border-radius: 10px; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: all .25s;
+    z-index: 10002; box-shadow: 0 8px 24px rgba(15,23,42,.3);
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(15,23,42,.45);
+    display: none; align-items: center; justify-content: center;
+    z-index: 10001; padding: 20px;
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box {
+    background: var(--modal-bg); border-radius: 14px; padding: 18px;
+    width: 100%; max-width: 360px; box-shadow: 0 20px 50px rgba(15,23,42,.3);
+    animation: modalIn .22s cubic-bezier(.2,.9,.3,1.3);
+    color: var(--page-text);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+  }
+  @keyframes modalIn { from { transform: scale(.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--title-color);
+    letter-spacing: 1px;
+    text-align: center;
+  }
+  .modal-input {
+    width: 100%; padding: 10px 12px; font-size: 15px; border: 1px solid var(--card-border-2);
+    border-radius: 8px; font-family: inherit; outline: none; margin-bottom: 12px;
+    background: var(--input-bg); color: var(--page-text);
+  }
+  .modal-input:focus { border-color: var(--accent); background: var(--card-bg); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .history-list {
+    max-height: 55vh; overflow-y: auto; margin-bottom: 12px; padding-right: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .history-item {
+    padding: 10px 12px; border-radius: 9px; background: var(--card-bg-2);
+    border: 1px solid var(--card-border); margin-bottom: 8px; font-size: 12px;
+  }
+  .history-row1 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .history-seed { font-weight: 700; color: var(--title-color); font-size: 13px; letter-spacing: .5px; }
+  .history-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 7px;
+    border-radius: 6px; letter-spacing: .5px;
+  }
+  .history-tag.success { background: #dcfce7; color: #16a34a; }
+  .history-tag.ongoing { background: #fef3c7; color: #d97706; }
+  .history-tag.practice { background: #e0e7ff; color: #4338ca; }
+  .history-tag.daily { background: #eef2ff; color: #4338ca; }
+  .history-tag.multi { background: #fef2f2; color: #b91c1c; }
+  .history-row2 { display: flex; justify-content: space-between; color: var(--page-text-dim); font-size: 11px; }
+  .history-state { color: #7c3aed; font-weight: 700; font-size: 11px; margin-top: 4px; }
+  .history-duration { margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--accent); }
+  .history-uid {
+    margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--card-border);
+    font-size: 10px; color: #7c3aed; font-weight: 700; letter-spacing: .5px;
+  }
+  .history-empty { text-align: center; color: var(--page-text-dimmer); padding: 24px 0; font-size: 13px; }
+  .rank-mode-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    justify-content: center;
+  }
+  .rank-mode-tab {
+    flex: 1;
+    padding: 8px 3px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border-2);
+    background: var(--card-bg);
+    color: var(--page-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .rank-mode-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .rank-mode-tab:hover:not(.active) {
+    background: var(--card-bg-2);
+  }
+  .rank-subtabs {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .rank-subtab {
+    flex: 1 0 auto;
+    padding: 6px 4px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border-2);
+    background: var(--card-bg);
+    color: var(--page-text);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    min-width: 42px;
+    transition: all .15s;
+  }
+  .rank-subtab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .rank-subtab:hover:not(.active) {
+    background: var(--card-bg-2);
+  }
+  .rank-list {
+    flex: 1;
+    min-height: 260px;
+    max-height: 55vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    margin-bottom: 12px;
+    padding: 4px;
+  }
+  .rank-item {
+    padding: 7px 8px; border-radius: 5px;
+    border-bottom: 1px solid var(--card-border); font-size: 12px;
+  }
+  .rank-item:last-child { border-bottom: none; }
+  .rank-item:nth-child(odd) { background: var(--card-bg-2); }
+  .rank-main { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .rank-no { width: 24px; font-weight: 700; color: var(--page-text-dim); text-align: center; flex-shrink: 0; font-size: 11px; }
+  .rank-name {
+    flex: 1; font-weight: 600; color: var(--page-text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; min-width: 0;
+  }
+  .rank-score {
+    font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums;
+    flex-shrink: 0; font-size: 12px;
+  }
+  .rank-meta {
+    display: flex; justify-content: space-between; font-size: 10px;
+    color: var(--page-text-dimmer); margin-top: 2px; padding-left: 28px;
+  }
+  .rank-meta .rank-seed { color: var(--accent); font-weight: 700; }
+  .rank-empty { text-align: center; color: var(--page-text-dimmer); padding: 30px 0; font-size: 12px; }
+  .rules-content {
+    max-height: 60vh; overflow-y: auto; font-size: 12px; line-height: 1.8;
+    color: var(--page-text-dim); padding-right: 4px; -webkit-overflow-scrolling: touch;
+  }
+  .rules-content .tip-line { display: block; }
+  .rules-content .tip-line + .tip-line { margin-top: 4px; }
+  .rules-content b { color: var(--page-text); font-weight: 700; }
+  .rules-content .win-rule {
+    display: block; margin-top: 6px; color: #b45309; font-weight: 700;
+    padding-top: 6px; border-top: 1px dashed var(--card-border);
+  }
+  .mf-line {
+    display: block;
+    margin-top: 4px;
+    line-height: 1.9;
+  }
+  .mf-box {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    vertical-align: -2px;
+    border: 1px solid rgba(15,23,42,.25);
+    margin: 0 1px;
+  }
+  html.dark-mode .mf-box { border-color: rgba(255,255,255,.25); }
+  .mf-op { margin: 0 4px; font-weight: 700; color: var(--page-text-dim); }
+  .mf-r { background: #ef4444; }
+  .mf-g { background: #22c55e; }
+  .mf-b { background: #3b82f6; }
+  .mf-y { background: #eab308; }
+  .mf-m { background: #d946ef; }
+  .mf-c { background: #14b8a6; }
+  .mf-k { background: #1e293b; }
+  .mf-w { background: #ffffff; }
+  .records-grid {
+    display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 1px;
+    background: var(--card-border); border-radius: 8px; overflow: hidden;
+    margin-bottom: 14px; border: 1px solid var(--card-border);
+  }
+  .records-cell {
+    background: var(--card-bg); padding: 9px 6px; text-align: center;
+    font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--page-text);
+  }
+  .records-cell.header {
+    background: var(--card-bg-2); font-size: 11px; color: var(--page-text-dim);
+    font-weight: 700; letter-spacing: .5px;
+  }
+  .records-cell.label {
+    background: var(--card-bg-2); text-align: left; color: var(--page-text-dim);
+    font-weight: 700; padding-left: 12px; padding-right: 12px; white-space: nowrap;
+  }
+  .records-cell.value-current { color: var(--page-text-dim); }
+  .records-cell.value-best { color: var(--accent); font-weight: 800; }
+  .records-cell.value-rank { color: #7c3aed; font-weight: 800; }
+  .records-empty { text-align: center; color: var(--page-text-dimmer); padding: 20px 0; font-size: 13px; }
+  .rank-tabs {
+    display: flex; gap: 4px; margin-bottom: 12px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .rank-tab {
+    flex: 1 0 auto;
+    padding: 7px 8px; border-radius: 8px;
+    border: 1px solid var(--card-border-2); background: var(--card-bg);
+    color: var(--page-text);
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    transition: all .15s; font-family: inherit;
+    min-width: 52px; white-space: nowrap;
+  }
+  .rank-tab.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="homeScreen">
+    <div class="home-header">
+      <div class="home-header-left">
+        <button id="homeBtnHelp" class="home-icon-btn" title="规则说明">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.1 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+        <button id="homeBtnMyRecords" class="home-icon-btn" title="个人纪录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+        </button>
+        <button id="homeBtnLeaderboard" class="home-icon-btn" title="排行榜">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V10"/>
+            <path d="M18 20V4"/>
+            <path d="M6 20v-4"/>
+          </svg>
+        </button>
+      </div>
+      <h1>旋镜叠影</h1>
+      <div class="home-header-right">
+        <button id="homeBtnDaily" class="home-icon-btn" title="每日挑战">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </button>
+        <button id="homeBtnTheme" class="home-icon-btn" title="夜间模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button id="homeBtnHistory" class="home-icon-btn" title="历史记录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="home-user-row" id="homeUserRow">
+      <span class="user-label">用户：</span>
+      <span id="homeUserStatus">未登录</span>
+      <button id="homeBtnLogin" class="link-btn">登录</button>
+      <button id="homeBtnRegister" class="link-btn">注册</button>
+      <button id="homeBtnLogout" class="link-btn" style="display:none;">退出</button>
+    </div>
+
+    <div class="mode-list">
+      <button class="mode-btn practice" data-action="practice-basic">
+        <div class="mode-icon">🎲</div>
+        <div class="mode-content">
+          <div class="mode-title">练习模式 · 单色</div>
+          <div class="mode-desc">黑白叠加 · 随机生成 / 指定编号</div>
+        </div>
+      </button>
+      <button class="mode-btn multi" data-action="practice-ternary">
+        <div class="mode-icon">🎨</div>
+        <div class="mode-content">
+          <div class="mode-title">练习模式 · 三色</div>
+          <div class="mode-desc">红绿蓝叠加 · 随机生成 / 指定编号</div>
+        </div>
+      </button>
+      <button class="mode-btn challenge" data-action="challenge-bw">
+        <div class="mode-icon">⚪</div>
+        <div class="mode-content">
+          <div class="mode-title">单色模式 · 无数字</div>
+          <div class="mode-desc">随机关卡 · 计入无数字排行榜</div>
+        </div>
+      </button>
+      <button class="mode-btn challenge" data-action="challenge-num">
+        <div class="mode-icon">🔵</div>
+        <div class="mode-content">
+          <div class="mode-title">单色模式 · 有数字</div>
+          <div class="mode-desc">随机关卡 · 计入有数字排行榜</div>
+        </div>
+      </button>
+      <button class="mode-btn multi" data-action="challenge-ternary">
+        <div class="mode-icon">🌈</div>
+        <div class="mode-content">
+          <div class="mode-title">三色模式 · 无数字</div>
+          <div class="mode-desc">随机关卡 · 计入三色排行榜</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <div id="gameScreen">
+    <div class="game-header">
+      <button id="btnBack" class="btn-back">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        返回
+      </button>
+      <div class="mode-badge" id="modeBadge">
+        <span id="modeBadgeText">单色 · 无数字</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btnHelp" class="btn icon-btn" title="规则说明">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.1 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </button>
+
+      <button id="btnFullscreen" class="btn icon-btn" title="全屏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+        </svg>
+      </button>
+
+      <button id="btnMainAction" class="btn main-action">
+        <span id="btnMainActionText">新游戏</span>
+      </button>
+      <button id="btnRandomNew" class="btn main-action" style="display:none;">随机生成</button>
+      <button id="btnSpecifyNew" class="btn main-action" style="display:none;">指定编号</button>
+
+      <button id="btnAnswer" class="btn icon-btn answer" title="参考答案">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18h6"/>
+          <path d="M10 22h4"/>
+          <path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.7V17h8v-2.3c1.8-1.2 3-3.3 3-5.7a7 7 0 0 0-7-7z"/>
+        </svg>
+      </button>
+
+      <button id="btnLeaderboard" class="btn icon-btn" title="排行榜">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20V10"/>
+          <path d="M18 20V4"/>
+          <path d="M6 20v-4"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="user-row" id="gameUserRow">
+      <span id="gameUserStatus">未登录</span>
+      <button id="gameBtnLogin" class="link-btn">登录</button>
+      <button id="gameBtnRegister" class="link-btn">注册</button>
+    </div>
+
+    <div class="meta">
+      <span>题号：<b id="seedShow">—</b></span>
+      <span id="progress">已放置 0 / 16</span>
+    </div>
+
+    <div class="timer-row" id="timerRow" style="display:none;">
+      <span id="timerDisplay">0s</span>
+    </div>
+
+    <div class="mode-row" id="digitRow" style="display:none;">
+      <span class="mode-label">数字显示 <span class="hint" id="modeHint">无数字</span></span>
+      <button id="digitSwitch" class="switch" role="switch" aria-pressed="false">
+        <span class="switch-knob"></span>
+      </button>
+    </div>
+    <div class="mode-row" id="colorRow">
+      <span class="mode-label">颜色显示 <span class="hint" id="colorHint">黑白</span></span>
+      <button id="colorSwitch" class="switch" role="switch" aria-pressed="false">
+        <span class="switch-knob"></span>
+      </button>
+    </div>
+    <div class="mode-row" id="targetRow">
+      <span class="mode-label">目标图案 <span class="hint" id="targetHint">已显示目标图案</span></span>
+      <button id="targetSwitch" class="switch" role="switch" aria-pressed="true">
+        <span class="switch-knob"></span>
+      </button>
+    </div>
+
+    <div class="progress-row">
+      <span class="progress-name" id="colorProgressName">黑白匹配度</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">0%</span>
+    </div>
+    <div class="progress-row" id="numberProgressRow" style="display:none;">
+      <span class="progress-name">数字匹配度</span>
+      <div class="progress-track">
+        <div class="progress-fill number-fill" id="numberProgressFill"></div>
+      </div>
+      <span class="progress-label number-label" id="numberProgressLabel">0%</span>
+    </div>
+
+    <div class="board-tools">
+      <button id="btnReset" class="btn ghost-btn icon-btn" title="重置盘面">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <polyline points="3 3 3 8 8 8"/>
+        </svg>
+      </button>
+      <button id="btnUndo" class="btn ghost-btn icon-btn" title="撤回上一步" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7v6h6"/>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+        </svg>
+      </button>
+      <button id="btnRedo" class="btn ghost-btn icon-btn" title="前进下一步" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: scaleX(-1);">
+          <path d="M3 7v6h6"/>
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="board"></div>
+
+    <div class="pool-head" id="poolHead">备选碎片池</div>
+    <div id="pool" class="pool"></div>
+  </div>
+</div>
+
+<div id="message" class="message">🎉 作答成功！</div>
+<div id="toast" class="toast"></div>
+
+<div id="inputModal" class="modal-mask">
+  <div class="modal-box">
+    <div class="modal-title">指定挑战编号</div>
+    <input type="number" class="modal-input" id="seedInput" min="1" max="100000" placeholder="请输入 1 ~ 100000 之间的整数" inputmode="numeric">
+    <div class="modal-actions">
+      <button class="btn" id="seedCancel">取消</button>
+      <button class="btn primary" id="seedOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="historyModal" class="modal-mask">
+  <div class="modal-box">
+    <div class="modal-title">历史记录</div>
+    <div class="history-list" id="historyList"></div>
+    <div class="modal-actions">
+      <button class="btn ghost-btn" id="historyClear">清空本地记录</button>
+      <button class="btn primary" id="historyClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="rulesModal" class="modal-mask">
+  <div class="modal-box">
+    <div class="modal-title">游戏规则</div>
+    <div class="rules-content">
+      <span class="tip-line"><b>操作方式：拖动 → 碎片可在操作盘面和碎片池之间交替移动 · 单击碎片顺时针旋转90° · 右键单击（触屏：一指按住，另一指点击）逆时针旋转90° · 连续双击碎片左右镜像</b></span>
+      <span class="tip-line"><b>叠加规则：同一格被覆盖奇数次为黑、偶数次为白</b></span>
+      <span class="tip-line" style="color:#b45309;font-weight:600;">参考答案：单击盘面放置下一块，双击或右键盘面撤回至上一步。</span>
+      <span class="tip-line" style="color:#dc2626;font-weight:600;">数字显示：每块碎片带一个 0~9 数字，盘面格子显示覆盖它的碎片数字之和（0 不显示）。</span>
+      <span class="tip-line" style="color:#2563eb;font-weight:600;">颜色显示：开启后每块碎片显示各自颜色；关闭后按黑白叠加规则显示（奇黑偶白）。</span>
+      <span class="tip-line" style="color:#7c3aed;font-weight:600;">单色模式：进行中查看答案或点击"新游戏"都会作废本局成绩并打断连续记录。放弃后重新开始的第一局通关会作为新的连续起点（连续 1 次）。</span>
+      <span class="tip-line" style="color:#b91c1c;font-weight:600;">三色模式：每块碎片随机为红/绿/蓝（各 5 块，共 15 块）。每个格子在红、绿、蓝三个通道上独立做奇偶判定：奇数次覆盖为 1，偶数为 0。</span>
+      <span class="tip-line" style="margin-top:6px;">
+        <b>颜色合成：</b>
+        <span class="mf-line"><span class="mf-box mf-r"></span>红<span class="mf-op">+</span><span class="mf-box mf-g"></span>绿<span class="mf-op">=</span><span class="mf-box mf-y"></span>黄</span>
+        <span class="mf-line"><span class="mf-box mf-r"></span>红<span class="mf-op">+</span><span class="mf-box mf-b"></span>蓝<span class="mf-op">=</span><span class="mf-box mf-m"></span>品红</span>
+        <span class="mf-line"><span class="mf-box mf-g"></span>绿<span class="mf-op">+</span><span class="mf-box mf-b"></span>蓝<span class="mf-op">=</span><span class="mf-box mf-c"></span>青</span>
+        <span class="mf-line"><span class="mf-box mf-r"></span>红<span class="mf-op">+</span><span class="mf-box mf-g"></span>绿<span class="mf-op">+</span><span class="mf-box mf-b"></span>蓝<span class="mf-op">=</span><span class="mf-box mf-k"></span>黑</span>
+      </span>
+      <span class="win-rule">🏆 通关条件：①用完所有碎片 ②无数字模式下，每个格子的颜色要与目标图案一致。有数字模式下，数字也必须完全匹配。</span>
+    </div>
+    <div class="modal-actions" style="margin-top: 14px;">
+      <button class="btn primary" id="rulesClose">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div id="authModal" class="modal-mask">
+  <div class="modal-box">
+    <div class="modal-title" id="authTitle">登录</div>
+    <input type="email" class="modal-input" id="authEmail" placeholder="邮箱" autocomplete="email">
+    <input type="password" class="modal-input" id="authPassword" placeholder="密码" autocomplete="current-password">
+    <input type="text" class="modal-input" id="authUsername" placeholder="用户名（注册时填写，不可重复）" style="display:none;">
+    <div class="modal-actions">
+      <button class="btn" id="authCancel">取消</button>
+      <button class="btn primary" id="authSubmit">登录</button>
+    </div>
+    <div style="text-align:center;margin-top:10px;">
+      <button class="link-btn" id="authSwitch" style="font-size:12px;">没有账号？去注册</button>
+    </div>
+  </div>
+</div>
+
+<div id="leaderboardModal" class="modal-mask">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-title">排行榜</div>
+    <div class="rank-mode-tabs">
+      <button class="rank-mode-tab active" data-mode="bw">无数字</button>
+      <button class="rank-mode-tab" data-mode="num">有数字</button>
+      <button class="rank-mode-tab" data-mode="multi">三色</button>
+      <button class="rank-mode-tab" data-mode="daily">每日</button>
+    </div>
+    <div class="rank-subtabs" id="rankSubtabs">
+      <button class="rank-subtab active" data-rank="best">Best</button>
+      <button class="rank-subtab" data-rank="mo3">MO3</button>
+      <button class="rank-subtab" data-rank="ao5">AO5</button>
+      <button class="rank-subtab" data-rank="ao12">AO12</button>
+      <button class="rank-subtab" data-rank="amount">Amount</button>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="leaderboardClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="myRecordsModal" class="modal-mask">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-title">个人纪录</div>
+    <div class="rank-tabs">
+      <button class="rank-tab active" data-recordtab="bw">无数字</button>
+      <button class="rank-tab" data-recordtab="num">有数字</button>
+      <button class="rank-tab" data-recordtab="multi">三色</button>
+    </div>
+    <div id="myRecordsContent"></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="myRecordsClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const SUPABASE_URL = 'https://ajhksehpyofzeiirgilk.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqaGtzZWhweW9memVpaXJnaWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0ODE5MjgsImV4cCI6MjEwNTA1NzkyOH0.LQ17_lxAP0COx1hcs5MNGlnRbu73hbLSJ2cAUkuiGE8';
+
+  let supabase = null;
+  let currentUser = null;
+
+  const N = 8;
+  const PIECE_COUNT = 16;
+  const MULTI_PIECE_COUNT = 15;
+  const TAP_DELAY = 280;
+  const ANSWER_DOUBLE_TAP_MS = 260;
+  const BLACK_FILL = '#1e293b';
+  const WHITE_FILL = '#ffffff';
+  const MAX_UNDO = 50;
+  const STREAK_MAX = 12;
+
+  const STORAGE_SUCCESS = 'sm_success_v6';
+  const STORAGE_PROGRESS = 'sm_progress_v7';
+  const STORAGE_THEME = 'sm_theme';
+
+  let BOARD_CELL = 44;
+  let POOL_SLOT = 78;
+  let POOL_CELL = 14;
+
+  const PIECE_COLORS = [
+    '#ef4444', '#f97316', '#f59e0b', '#eab308',
+    '#84cc16', '#22c55e', '#10b981', '#14b8a6',
+    '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1',
+    '#8b5cf6', '#a855f7', '#d946ef', '#ec4899'
+  ];
+
+  const MULTI_PIECE_COLORS = {
+    r: { fill: '#ef4444', border: '#b91c1c', light: '#fecaca' },
+    g: { fill: '#22c55e', border: '#15803d', light: '#bbf7d0' },
+    b: { fill: '#3b82f6', border: '#1d4ed8', light: '#bfdbfe' }
+  };
+  const MULTI_COLOR_MAP = {
+    '0,0,0': '#ffffff',
+    '1,0,0': '#ef4444',
+    '0,1,0': '#22c55e',
+    '0,0,1': '#3b82f6',
+    '1,1,0': '#eab308',
+    '1,0,1': '#d946ef',
+    '0,1,1': '#14b8a6',
+    '1,1,1': '#1e293b'
+  };
+
+  let gameMode = 'practice';
+  let challengeSubMode = 'bw';
+  let gameTypeKey = 'practice-random';
+
+  let pieces = [];
+  let targetGrid = null;
+  let answerPlacements = [];
+  let showingTarget = true;
+  let answerMode = false;
+  let answerIndex = 0;
+  let solved = false;
+  let abandoned = false;
+  let currentSeed = null;
+  let isRandomChallenge = false;
+  let challengeStartTime = null;
+  let solvedElapsed = null;
+  let timerInterval = null;
+  let digitalMode = false;
+  let colorMode = false;
+  let pending = null;
+  let drag = null;
+
+  let resetStreakOnNextSolve = false;
+  let pendingUploadPromise = null;
+
+  let cloudSyncIntervalId = null;
+  let lastUploadedHash = '';
+
+  let streakBw = [];
+  let streakNum = [];
+  let streakMulti = [];
+
+  let undoStack = [];
+  let redoStack = [];
+
+  let tapTimer = null;
+  let pendingRotatePiece = null;
+
+  let answerSingleTapTimer = null;
+  let answerLastTapTime = 0;
+
+  let currentRankMode = 'bw';
+  let currentRankTabBw = 'best';
+  let currentRankTabNum = 'best';
+  let currentRankTabMulti = 'best';
+  let allRankingData = { bw: [], num: [], multi: [] };
+
+  const activePointerIds = new Set();
+
+  let cellEls = [];
+  let piecesLayer = null;
+  let numbersLayer = null;
+
+  const $ = id => document.getElementById(id);
+  const homeScreen = $('homeScreen');
+  const gameScreen = $('gameScreen');
+  const boardEl = $('board');
+  const poolEl = $('pool');
+  const poolHead = $('poolHead');
+  const seedShow = $('seedShow');
+  const progressEl = $('progress');
+  const progressFill = $('progressFill');
+  const progressLabel = $('progressLabel');
+  const colorProgressName = $('colorProgressName');
+  const numberProgressRow = $('numberProgressRow');
+  const numberProgressFill = $('numberProgressFill');
+  const numberProgressLabel = $('numberProgressLabel');
+  const colorRow = $('colorRow');
+  const btnBack = $('btnBack');
+  const btnHelp = $('btnHelp');
+  const btnFullscreen = $('btnFullscreen');
+  const btnLeaderboard = $('btnLeaderboard');
+  const btnMainAction = $('btnMainAction');
+  const btnMainActionText = $('btnMainActionText');
+  const btnRandomNew = $('btnRandomNew');
+  const btnSpecifyNew = $('btnSpecifyNew');
+  const btnReset = $('btnReset');
+  const btnAnswer = $('btnAnswer');
+  const btnUndo = $('btnUndo');
+  const btnRedo = $('btnRedo');
+  const messageEl = $('message');
+  const toastEl = $('toast');
+  const digitRow = $('digitRow');
+  const digitSwitch = $('digitSwitch');
+  const modeHint = $('modeHint');
+  const colorSwitch = $('colorSwitch');
+  const colorHint = $('colorHint');
+  const targetSwitch = $('targetSwitch');
+  const targetHint = $('targetHint');
+  const modeBadge = $('modeBadge');
+  const modeBadgeText = $('modeBadgeText');
+  const inputModal = $('inputModal');
+  const seedInput = $('seedInput');
+  const seedCancel = $('seedCancel');
+  const seedOk = $('seedOk');
+  const historyModal = $('historyModal');
+  const historyList = $('historyList');
+  const historyClose = $('historyClose');
+  const historyClear = $('historyClear');
+  const rulesModal = $('rulesModal');
+  const rulesClose = $('rulesClose');
+  const timerRow = $('timerRow');
+  const timerDisplay = $('timerDisplay');
+  const authModal = $('authModal');
+  const authTitle = $('authTitle');
+  const authEmail = $('authEmail');
+  const authPassword = $('authPassword');
+  const authUsername = $('authUsername');
+  const authCancel = $('authCancel');
+  const authSubmit = $('authSubmit');
+  const authSwitch = $('authSwitch');
+  const leaderboardModal = $('leaderboardModal');
+  const leaderboardClose = $('leaderboardClose');
+  const rankList = $('rankList');
+  const rankSubtabs = $('rankSubtabs');
+
+  const myRecordsModal = $('myRecordsModal');
+  const myRecordsContent = $('myRecordsContent');
+  const myRecordsClose = $('myRecordsClose');
+  const myRecordTabs = document.querySelectorAll('.rank-tab[data-recordtab]');
+  let currentRecordTab = 'bw';
+
+  const homeUserStatus = $('homeUserStatus');
+  const homeBtnLogin = $('homeBtnLogin');
+  const homeBtnRegister = $('homeBtnRegister');
+  const homeBtnLogout = $('homeBtnLogout');
+  const gameUserStatus = $('gameUserStatus');
+  const gameBtnLogin = $('gameBtnLogin');
+  const gameBtnRegister = $('gameBtnRegister');
+  const homeBtnHistory = $('homeBtnHistory');
+  const homeBtnHelp = $('homeBtnHelp');
+  const homeBtnMyRecords = $('homeBtnMyRecords');
+  const homeBtnLeaderboard = $('homeBtnLeaderboard');
+  const homeBtnDaily = $('homeBtnDaily');
+  const homeBtnTheme = $('homeBtnTheme');
+
+  function getStorageKey(base) {
+    if (currentUser && currentUser.id) {
+      return base + '_u_' + currentUser.id;
+    }
+    return base;
+  }
+
+  function getPieceColor(id) { return PIECE_COLORS[id % PIECE_COLORS.length]; }
+  function formatDate(ts) {
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+           ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  function formatDateShort(ts) {
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+           ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function modeLabel(mode) {
+    if (mode === 'num') return '有数字';
+    if (mode === 'multi') return '三色';
+    if (mode === 'daily') return '';
+    return '无数字';
+  }
+
+  function isPracticeBasic() {
+    return gameTypeKey === 'practice-random' || gameTypeKey === 'practice-specify';
+  }
+  function isPracticeMulti() {
+    return gameTypeKey === 'practice-multi' || gameTypeKey === 'practice-multi-specify';
+  }
+  function isPracticeMode() {
+    return isPracticeBasic() || isPracticeMulti();
+  }
+  function isMultiColorMode() {
+    return isPracticeMulti() || gameTypeKey === 'challenge-multi';
+  }
+  function getPieceCount() {
+    return isMultiColorMode() ? MULTI_PIECE_COUNT : PIECE_COUNT;
+  }
+
+  function showToast(msg, duration) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), duration || 2000);
+  }
+
+  function formatTimer(seconds) {
+    const s = Math.max(0, Math.floor(seconds));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    let parts = [];
+    if (d > 0) parts.push(d + 'd');
+    if (h > 0) parts.push(h + 'h');
+    if (m > 0) parts.push(m + 'm');
+    parts.push(sec + 's');
+    return parts.join(' ');
+  }
+  function formatDuration(seconds) {
+    if (seconds == null) return '—';
+    return formatTimer(seconds);
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark-mode', isDark);
+    if (isDark) {
+      homeBtnTheme.title = '日间模式';
+      homeBtnTheme.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/></svg>';
+    } else {
+      homeBtnTheme.title = '夜间模式';
+      homeBtnTheme.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+  }
+  function initTheme() {
+    let theme = 'light';
+    try {
+      const saved = localStorage.getItem(STORAGE_THEME);
+      if (saved === 'dark' || saved === 'light') {
+        theme = saved;
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        theme = 'dark';
+      }
+    } catch (e) {}
+    applyTheme(theme);
+  }
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.contains('dark-mode');
+    const next = isDark ? 'light' : 'dark';
+    try { localStorage.setItem(STORAGE_THEME, next); } catch (e) {}
+    applyTheme(next);
+  }
+
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  }
+  function updateFullscreenIcon() {
+    const full = isFullscreen();
+    if (full) {
+      btnFullscreen.title = '退出全屏';
+      btnFullscreen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+    } else {
+      btnFullscreen.title = '全屏';
+      btnFullscreen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+    }
+  }
+  async function toggleFullscreen() {
+    try {
+      if (isFullscreen()) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      } else {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.msRequestFullscreen) el.msRequestFullscreen();
+      }
+    } catch (e) {
+      console.warn('全屏切换失败:', e);
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    challengeStartTime = Date.now();
+    solvedElapsed = null;
+    timerRow.style.display = 'flex';
+    updateTimerDisplay();
+    timerInterval = setInterval(updateTimerDisplay, 1000);
+  }
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+  function updateTimerDisplay() {
+    if (!challengeStartTime) { timerDisplay.textContent = '0s'; return; }
+    const elapsed = (Date.now() - challengeStartTime) / 1000;
+    timerDisplay.textContent = formatTimer(elapsed);
+  }
+
+  function computeSizes() {
+    const avail = Math.min(window.innerWidth - 24, 400);
+    BOARD_CELL = Math.max(28, Math.min(44, Math.floor(avail / N)));
+    const poolInner = avail - 22;
+    const maxSlot = Math.floor(poolInner / 4);
+    POOL_SLOT = Math.max(54, Math.min(78, maxSlot));
+    POOL_CELL = Math.max(9, Math.min(14, Math.floor((POOL_SLOT - 4) / 5)));
+    document.documentElement.style.setProperty('--pool-slot', POOL_SLOT + 'px');
+    poolEl.style.gridTemplateColumns = 'repeat(4, ' + POOL_SLOT + 'px)';
+  }
+
+  function updateUserUI() {
+    const name = currentUser
+      ? ((currentUser.username) || (currentUser.user_metadata && currentUser.user_metadata.username) || currentUser.email) + (currentUser.uid ? (' #' + currentUser.uid) : '')
+      : null;
+    const isLoggedIn = !!currentUser;
+
+    if (isLoggedIn) {
+      homeUserStatus.textContent = name;
+      homeUserStatus.classList.add('username');
+      homeBtnLogin.style.display = 'none';
+      homeBtnRegister.style.display = 'none';
+      homeBtnLogout.style.display = 'inline-block';
+      gameUserStatus.textContent = name;
+      gameUserStatus.classList.add('username');
+      gameBtnLogin.style.display = 'none';
+      gameBtnRegister.style.display = 'none';
+    } else {
+      homeUserStatus.textContent = '未登录';
+      homeUserStatus.classList.remove('username');
+      homeBtnLogin.style.display = 'inline-block';
+      homeBtnRegister.style.display = 'inline-block';
+      homeBtnLogout.style.display = 'none';
+      gameUserStatus.textContent = '未登录';
+      gameUserStatus.classList.remove('username');
+      gameBtnLogin.style.display = 'inline-block';
+      gameBtnRegister.style.display = 'inline-block';
+    }
+  }
+
+  function makeEmptyModeState() {
+    return {
+      done: false, doneAt: null,
+      challenge: false, practice: false,
+      random: false, specify: false,
+      challengeBest: null, challengeBestAt: null,
+      practiceBest: null, practiceBestAt: null
+    };
+  }
+
+  function updateSeedState(state, mode, gameType, elapsed, endedAt) {
+    if (!state) state = {};
+    const m = Object.assign(makeEmptyModeState(), state[mode] || {});
+    m.done = true;
+    if (!m.doneAt || endedAt > m.doneAt) m.doneAt = endedAt;
+
+    const isChallenge = gameType === 'challenge-bw' || gameType === 'challenge-num'
+                     || gameType === 'daily' || gameType === 'challenge-multi';
+    const isPractice = gameType === 'practice-random' || gameType === 'practice-specify'
+                    || gameType === 'practice-multi' || gameType === 'practice-multi-specify';
+
+    if (isChallenge) {
+      m.challenge = true;
+      if (m.challengeBest == null || elapsed < m.challengeBest) {
+        m.challengeBest = elapsed;
+        m.challengeBestAt = endedAt;
+      }
+    }
+    if (isPractice) {
+      m.practice = true;
+      if (m.practiceBest == null || elapsed < m.practiceBest) {
+        m.practiceBest = elapsed;
+        m.practiceBestAt = endedAt;
+      }
+    }
+    if (gameType === 'practice-specify' || gameType === 'practice-multi-specify') m.specify = true;
+    else m.random = true;
+
+    state[mode] = m;
+    return state;
+  }
+
+  function migrateOldSuccessList(oldList) {
+    const map = new Map();
+    oldList.forEach(old => {
+      if (!old || old.seed == null) return;
+      let entry = map.get(old.seed);
+      if (!entry) {
+        entry = { seed: old.seed, state: {}, updatedAt: 0 };
+        map.set(old.seed, entry);
+      }
+      updateSeedState(entry.state, old.mode || 'bw', old.gameType || 'challenge-bw', old.elapsed || 0, old.time || Date.now());
+      if ((old.time || 0) > entry.updatedAt) entry.updatedAt = old.time;
+    });
+    return Array.from(map.values());
+  }
+
+  function getCompletedSeeds() {
+    try {
+      const raw = localStorage.getItem(getStorageKey(STORAGE_SUCCESS));
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data)) return [];
+      if (data.length > 0 && data[0].mode !== undefined) {
+        const migrated = migrateOldSuccessList(data);
+        try { localStorage.setItem(getStorageKey(STORAGE_SUCCESS), JSON.stringify(migrated)); } catch (e) {}
+        return migrated;
+      }
+      return data;
+    } catch (e) { return []; }
+  }
+  function saveCompletedSeeds(list) {
+    try { localStorage.setItem(getStorageKey(STORAGE_SUCCESS), JSON.stringify(list)); } catch (e) {}
+  }
+
+  function recordSuccess(seed, mode, gameType, elapsed, endedAt) {
+    const list = getCompletedSeeds();
+    let item = list.find(x => x && x.seed === seed);
+    if (!item) {
+      item = { seed, state: {}, updatedAt: endedAt };
+      list.push(item);
+    }
+    if (!item.state) item.state = {};
+    updateSeedState(item.state, mode, gameType, elapsed, endedAt);
+    if (!item.updatedAt || endedAt > item.updatedAt) item.updatedAt = endedAt;
+    saveCompletedSeeds(list);
+  }
+
+  function getSeedEntry(seed) {
+    const list = getCompletedSeeds();
+    return list.find(x => x && x.seed === seed) || null;
+  }
+
+  function getAllSolvedSeeds() {
+    const set = new Set();
+    getCompletedSeeds().forEach(x => { if (x && x.seed != null) set.add(x.seed); });
+    return set;
+  }
+
+  function getAllProgressMap() {
+    try {
+      const raw = localStorage.getItem(getStorageKey(STORAGE_PROGRESS));
+      if (!raw) return {};
+      const data = JSON.parse(raw);
+      return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+    } catch (e) { return {}; }
+  }
+  function setProgressForMode(key, data) {
+    const all = getAllProgressMap();
+    all[key] = data;
+    try { localStorage.setItem(getStorageKey(STORAGE_PROGRESS), JSON.stringify(all)); } catch (e) {}
+  }
+  function getProgressForMode(key) {
+    const all = getAllProgressMap();
+    return all[key] || null;
+  }
+
+  function sanitizeSnapshot(snap) {
+    if (!Array.isArray(snap)) return [];
+    return snap.map(s => ({
+      cells: Array.isArray(s.cells) ? s.cells.map(c => [c[0], c[1]]) : [],
+      h: s.h, w: s.w, placed: !!s.placed, row: s.row || 0, col: s.col || 0,
+      multiColor: s.multiColor || null
+    }));
+  }
+
+  function saveProgress() {
+    if (!currentSeed) return;
+    if (answerMode) return;
+    const data = {
+      seed: currentSeed,
+      mode: gameTypeKey === 'daily' ? 'daily'
+           : (isMultiColorMode() ? 'multi' : (digitalMode ? 'num' : 'bw')),
+      color: isMultiColorMode() ? false : colorMode,
+      isRandom: isRandomChallenge,
+      solved: solved,
+      abandoned: abandoned,
+      pendingResetStreak: resetStreakOnNextSolve,
+      startTime: challengeStartTime,
+      solvedElapsed: solvedElapsed,
+      pieces: pieces.map(p => ({
+        cells: p.cells.map(c => [c[0], c[1]]),
+        h: p.h, w: p.w, placed: p.placed, row: p.row, col: p.col,
+        multiColor: p.multiColor || null
+      })),
+      undoStack: undoStack.slice(-MAX_UNDO),
+      redoStack: redoStack.slice(-MAX_UNDO),
+      saved: Date.now()
+    };
+    setProgressForMode(gameTypeKey, data);
+  }
+  let saveTimer = null;
+  function scheduleSaveProgress() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveProgress, 250);
+  }
+
+  function hashProgress(data) {
+    if (!data) return '';
+    try {
+      return JSON.stringify({
+        seed: data.seed,
+        mode: data.mode,
+        color: data.color,
+        solved: data.solved,
+        abandoned: data.abandoned,
+        pieces: data.pieces,
+        saved: Math.floor((data.saved || 0) / 1000)
+      });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function uploadProgressNow() {
+    if (!currentUser || !supabase || !currentSeed) return;
+    const data = getProgressForMode(gameTypeKey);
+    if (!data) return;
+    const hash = hashProgress(data);
+    if (hash === lastUploadedHash) return;
+    lastUploadedHash = hash;
+    try {
+      const { error } = await supabase
+        .from('user_progress')
+        .upsert({
+          user_id: currentUser.id,
+          game_type: gameTypeKey,
+          data: data,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,game_type' });
+      if (error) console.warn('云端进度上传失败:', error.message);
+    } catch (e) {
+      console.warn('云端进度上传异常:', e);
+    }
+  }
+
+  async function pullRecordsFromCloud(renderAfter) {
+    if (!supabase || !currentUser) return false;
+    try {
+      const { data, error } = await supabase
+        .from('user_seeds')
+        .select('seed, state, updated_at')
+        .eq('user_id', currentUser.id);
+      if (error) { console.warn('[sync] 拉取 user_seeds 失败:', error.message); return false; }
+      if (!data || data.length === 0) return false;
+
+      const localList = getCompletedSeeds();
+      const map = new Map();
+      localList.forEach(item => { if (item && item.seed != null) map.set(item.seed, item); });
+
+      let changed = false;
+      data.forEach(rec => {
+        const recTime = new Date(rec.updated_at).getTime();
+        const existing = map.get(rec.seed);
+        if (!existing) {
+          map.set(rec.seed, { seed: rec.seed, state: rec.state || {}, updatedAt: recTime });
+          changed = true;
+        } else {
+          if (rec.state && typeof rec.state === 'object') {
+            if (!existing.state) existing.state = {};
+            Object.keys(rec.state).forEach(m => {
+              const merged = Object.assign({}, existing.state[m] || {}, rec.state[m] || {});
+              if (JSON.stringify(merged) !== JSON.stringify(existing.state[m] || {})) {
+                existing.state[m] = merged;
+                changed = true;
+              }
+            });
+          }
+          if (recTime > (existing.updatedAt || 0)) existing.updatedAt = recTime;
+        }
+      });
+
+      if (changed) {
+        saveCompletedSeeds(Array.from(map.values()));
+        if (renderAfter) renderHistory();
+      }
+      return changed;
+    } catch (e) {
+      console.warn('[sync] 拉取 user_seeds 异常:', e);
+      return false;
+    }
+  }
+
+  async function pullProgressFromCloud() {
+    if (!supabase || !currentUser) return false;
+    try {
+      const { data, error } = await supabase
+        .from('user_progress')
+        .select('game_type, data, updated_at')
+        .eq('user_id', currentUser.id);
+      if (error) { console.warn('[sync] 拉取 user_progress 失败:', error.message); return false; }
+      if (!data || data.length === 0) return false;
+
+      let changed = false;
+      data.forEach(row => {
+        if (!row.data) return;
+        if (gameScreen.classList.contains('active') && currentSeed && row.game_type === gameTypeKey) {
+          return;
+        }
+        const cloudTime = new Date(row.updated_at).getTime();
+        const local = getProgressForMode(row.game_type);
+        const localTime = local ? (local.saved || 0) : 0;
+        if (cloudTime > localTime) {
+          setProgressForMode(row.game_type, row.data);
+          changed = true;
+        }
+      });
+      return changed;
+    } catch (e) {
+      console.warn('[sync] 拉取 user_progress 异常:', e);
+      return false;
+    }
+  }
+
+  function startCloudSync() {
+    if (cloudSyncIntervalId) clearInterval(cloudSyncIntervalId);
+    let tickCount = 0;
+    cloudSyncIntervalId = setInterval(async () => {
+      if (!currentUser || !supabase) return;
+      tickCount++;
+
+      if (gameScreen.classList.contains('active') && currentSeed) {
+        uploadProgressNow();
+      }
+
+      if (tickCount >= 3) {
+        tickCount = 0;
+        await pullRecordsFromCloud(true);
+        if (!gameScreen.classList.contains('active') || !currentSeed) {
+          await pullProgressFromCloud();
+          renderHistory();
+        }
+      }
+    }, 1000);
+  }
+
+  function stopCloudSync() {
+    if (cloudSyncIntervalId) {
+      clearInterval(cloudSyncIntervalId);
+      cloudSyncIntervalId = null;
+    }
+    lastUploadedHash = '';
+  }
+
+  function loadProgressForCurrentMode() {
+    const data = getProgressForMode(gameTypeKey);
+    if (!data || !data.seed) return false;
+    try {
+      generateChallenge(data.seed, true, data.isRandom !== false);
+      if (data.pieces && data.pieces.length === pieces.length) {
+        for (let i = 0; i < pieces.length; i++) {
+          const s = data.pieces[i];
+          if (!s || !s.cells) continue;
+          pieces[i].cells = s.cells.map(c => [c[0], c[1]]);
+          pieces[i].h = s.h; pieces[i].w = s.w;
+          pieces[i].placed = !!s.placed;
+          pieces[i].row = s.row || 0; pieces[i].col = s.col || 0;
+          pieces[i].multiColor = s.multiColor || null;
+        }
+      }
+      digitalMode = isMultiColorMode() ? false
+                  : (data.mode === 'daily' ? true : (data.mode === 'num'));
+      colorMode = isMultiColorMode() ? false : !!data.color;
+      solved = !!data.solved;
+      abandoned = !!data.abandoned;
+      resetStreakOnNextSolve = !!data.pendingResetStreak;
+      undoStack = sanitizeSnapshot(data.undoStack).slice(-MAX_UNDO);
+      redoStack = sanitizeSnapshot(data.redoStack).slice(-MAX_UNDO);
+
+      if ((gameMode === 'challenge' || gameTypeKey === 'daily') && (solved || abandoned)) {
+        seedShow.textContent = currentSeed;
+      }
+
+      if (data.startTime && !solved && !abandoned) {
+        challengeStartTime = data.startTime;
+        timerRow.style.display = 'flex';
+        updateTimerDisplay();
+        timerInterval = setInterval(updateTimerDisplay, 1000);
+      } else if (data.startTime) {
+        solvedElapsed = data.solvedElapsed || 0;
+        challengeStartTime = data.startTime;
+        timerRow.style.display = 'flex';
+        if (solved) {
+          timerDisplay.textContent = formatTimer(solvedElapsed);
+        } else {
+          timerDisplay.textContent = formatTimer(
+            Math.floor((data.saved - data.startTime) / 1000)
+          );
+        }
+      } else {
+        timerRow.style.display = 'none';
+      }
+
+      renderAll();
+      return true;
+    } catch (e) {
+      console.error('恢复进度失败:', e);
+      return false;
+    }
+  }
+
+  function pickNewSeed() {
+    const solvedSeeds = getAllSolvedSeeds();
+    if (solvedSeeds.size < 5000) {
+      let seed, attempts = 0;
+      do {
+        seed = Math.floor(Math.random() * 100000) + 1;
+        attempts++;
+      } while (solvedSeeds.has(seed) && attempts < 800);
+      if (!solvedSeeds.has(seed)) return seed;
+    }
+    const candidates = [];
+    for (let i = 1; i <= 100000; i++) {
+      if (!solvedSeeds.has(i)) candidates.push(i);
+    }
+    if (candidates.length === 0) {
+      return Math.floor(Math.random() * 100000) + 1;
+    }
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  function getDailySeed() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    return y * 10000 + m * 100 + day;
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function randomShape(rng) {
+    const size = 3 + Math.floor(rng() * 3);
+    const cells = [[0, 0]];
+    const set = new Set(['0,0']);
+    const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+    let guard = 0;
+    while (cells.length < size && guard++ < 500) {
+      const base = cells[Math.floor(rng() * cells.length)];
+      const d = dirs[Math.floor(rng() * 4)];
+      const nr = base[0] + d[0], nc = base[1] + d[1];
+      const key = nr + ',' + nc;
+      if (!set.has(key)) { set.add(key); cells.push([nr, nc]); }
+    }
+    const minR = Math.min(...cells.map(c => c[0]));
+    const minC = Math.min(...cells.map(c => c[1]));
+    return cells.map(([r, c]) => [r - minR, c - minC])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  }
+  function normalize(cells) {
+    const minR = Math.min(...cells.map(c => c[0]));
+    const minC = Math.min(...cells.map(c => c[1]));
+    const nc = cells.map(([r, c]) => [r - minR, c - minC]);
+    nc.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return nc;
+  }
+  function rotate90(cells) {
+    const maxR = Math.max(...cells.map(c => c[0]));
+    return normalize(cells.map(([r, c]) => [c, maxR - r]));
+  }
+  function rotateCCW(cells) {
+    const maxC = Math.max(...cells.map(c => c[1]));
+    return normalize(cells.map(([r, c]) => [maxC - c, r]));
+  }
+  function mirror(cells) {
+    const maxC = Math.max(...cells.map(c => c[1]));
+    return normalize(cells.map(([r, c]) => [r, maxC - c]));
+  }
+  function applyTransform(baseCells, rot, flip) {
+    let cells = baseCells.map(([r, c]) => [r, c]);
+    for (let i = 0; i < rot; i++) {
+      const maxR = Math.max(...cells.map(c => c[0]));
+      cells = cells.map(([r, c]) => [c, maxR - r]);
+    }
+    if (flip) {
+      const maxC = Math.max(...cells.map(c => c[1]));
+      cells = cells.map(([r, c]) => [r, maxC - c]);
+    }
+    return normalize(cells);
+  }
+  function shapeSize(cells) {
+    return {
+      h: Math.max(...cells.map(c => c[0])) + 1,
+      w: Math.max(...cells.map(c => c[1])) + 1
+    };
+  }
+
+  function computeGrid(list) {
+    const g = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (const p of list) {
+      if (!p.placed) continue;
+      for (const [r, c] of p.cells) {
+        const rr = p.row + r, cc = p.col + c;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) g[rr][cc] ^= 1;
+      }
+    }
+    return g;
+  }
+  function computeAnswerGrid(count) {
+    const g = Array.from({ length: N }, () => new Array(N).fill(0));
+    const lim = Math.min(count, answerPlacements.length);
+    for (let i = 0; i < lim; i++) {
+      const ap = answerPlacements[i];
+      for (const [r, c] of ap.cells) {
+        const rr = ap.row + r, cc = ap.col + c;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) g[rr][cc] ^= 1;
+      }
+    }
+    return g;
+  }
+  function computeNumberGridPlayer() {
+    const g = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (const p of pieces) {
+      if (!p.placed) continue;
+      const d = p.digit;
+      for (const [r, c] of p.cells) {
+        const rr = p.row + r, cc = p.col + c;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) g[rr][cc] += d;
+      }
+    }
+    return g;
+  }
+  function computeNumberGridAnswer(count) {
+    const g = Array.from({ length: N }, () => new Array(N).fill(0));
+    const lim = Math.min(count, answerPlacements.length);
+    for (let i = 0; i < lim; i++) {
+      const ap = answerPlacements[i];
+      const d = pieces[i] ? pieces[i].digit : 0;
+      for (const [r, c] of ap.cells) {
+        const rr = ap.row + r, cc = ap.col + c;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) g[rr][cc] += d;
+      }
+    }
+    return g;
+  }
+
+  function computeMultiGridPlayer() {
+    const grid = Array.from({ length: N }, () =>
+      Array.from({ length: N }, () => ({ r: 0, g: 0, b: 0 }))
+    );
+    for (const p of pieces) {
+      if (!p.placed || !p.multiColor) continue;
+      for (const [r, c] of p.cells) {
+        const rr = p.row + r, cc = p.col + c;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) {
+          if (p.multiColor === 'r') grid[rr][cc].r ^= 1;
+          else if (p.multiColor === 'g') grid[rr][cc].g ^= 1;
+          else if (p.multiColor === 'b') grid[rr][cc].b ^= 1;
+        }
+      }
+    }
+    return grid;
+  }
+
+  function computeMultiGridFromAnswer(count) {
+    const grid = Array.from({ length: N }, () =>
+      Array.from({ length: N }, () => ({ r: 0, g: 0, b: 0 }))
+    );
+    const lim = Math.min(count, answerPlacements.length);
+    for (let i = 0; i < lim; i++) {
+      const ap = answerPlacements[i];
+      const color = pieces[i] ? pieces[i].multiColor : null;
+      if (!color) continue;
+      for (const [r, c] of ap.cells) {
+        const rr = ap.row + r, cc = ap.col + c;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) {
+          if (color === 'r') grid[rr][cc].r ^= 1;
+          else if (color === 'g') grid[rr][cc].g ^= 1;
+          else if (color === 'b') grid[rr][cc].b ^= 1;
+        }
+      }
+    }
+    return grid;
+  }
+
+  function multiGridToColor(cell) {
+    const key = cell.r + ',' + cell.g + ',' + cell.b;
+    return MULTI_COLOR_MAP[key] || '#ffffff';
+  }
+
+  function multiGridEquals(a, b) {
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = a[r][c], y = b[r][c];
+        if (x.r !== y.r || x.g !== y.g || x.b !== y.b) return false;
+      }
+    }
+    return true;
+  }
+
+  function multiGridMatchCount(a, b) {
+    let m = 0;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = a[r][c], y = b[r][c];
+        if (x.r === y.r && x.g === y.g && x.b === y.b) m++;
+      }
+    }
+    return m;
+  }
+
+  function snapshotPieces() {
+    return pieces.map(p => ({
+      cells: p.cells.map(c => [c[0], c[1]]),
+      h: p.h, w: p.w, placed: p.placed, row: p.row, col: p.col,
+      multiColor: p.multiColor || null
+    }));
+  }
+  function applySnapshot(snap) {
+    if (!Array.isArray(snap)) return;
+    for (let i = 0; i < pieces.length; i++) {
+      const s = snap[i];
+      if (!s) continue;
+      pieces[i].cells = s.cells.map(c => [c[0], c[1]]);
+      pieces[i].h = s.h; pieces[i].w = s.w;
+      pieces[i].placed = !!s.placed;
+      pieces[i].row = s.row || 0; pieces[i].col = s.col || 0;
+      if (s.multiColor) pieces[i].multiColor = s.multiColor;
+    }
+  }
+  function pushUndoSnapshot(snap) {
+    undoStack.push(snap);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    redoStack = [];
+    updateUndoButton(); updateRedoButton();
+  }
+  function popUndo() {
+    if (!undoStack.length) return false;
+    const cur = snapshotPieces();
+    const snap = undoStack.pop();
+    redoStack.push(cur);
+    if (redoStack.length > MAX_UNDO) redoStack.shift();
+    applySnapshot(snap);
+    renderAll(); checkWin();
+    updateUndoButton(); updateRedoButton();
+    scheduleSaveProgress();
+    return true;
+  }
+  function popRedo() {
+    if (!redoStack.length) return false;
+    const cur = snapshotPieces();
+    const snap = redoStack.pop();
+    undoStack.push(cur);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    applySnapshot(snap);
+    renderAll(); checkWin();
+    updateUndoButton(); updateRedoButton();
+    scheduleSaveProgress();
+    return true;
+  }
+  function updateUndoButton() { btnUndo.disabled = (undoStack.length === 0) || answerMode || !currentSeed; }
+  function updateRedoButton() { btnRedo.disabled = (redoStack.length === 0) || answerMode || !currentSeed; }
+
+  function cancelPendingTap() {
+    if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
+    pendingRotatePiece = null;
+  }
+  function applyPieceTransform(piece, type) {
+    const snap = snapshotPieces();
+    if (type === 'rotate') piece.cells = rotate90(piece.cells);
+    else if (type === 'rotateCCW') piece.cells = rotateCCW(piece.cells);
+    else if (type === 'mirror') piece.cells = mirror(piece.cells);
+    const s = shapeSize(piece.cells);
+    piece.h = s.h; piece.w = s.w;
+    if (piece.placed) {
+      piece.col = Math.max(0, Math.min(N - piece.w, piece.col));
+      piece.row = Math.max(0, Math.min(N - piece.h, piece.row));
+      renderPiecesLayer(); updateBoardView(); updateProgressText(); checkWin();
+    } else {
+      renderPool(); updateProgressText();
+    }
+    pushUndoSnapshot(snap);
+    scheduleSaveProgress();
+  }
+  function flushPendingTap() {
+    if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
+    const p = pendingRotatePiece;
+    pendingRotatePiece = null;
+    if (p) applyPieceTransform(p, 'rotate');
+  }
+  function handlePieceClick(piece, button) {
+    if (button === 2) {
+      cancelPendingTap();
+      applyPieceTransform(piece, 'rotateCCW');
+      return;
+    }
+    if (pendingRotatePiece === piece) {
+      cancelPendingTap();
+      applyPieceTransform(piece, 'mirror');
+      return;
+    }
+    if (pendingRotatePiece) flushPendingTap();
+    pendingRotatePiece = piece;
+    if (tapTimer) clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => {
+      tapTimer = null;
+      const p = pendingRotatePiece;
+      pendingRotatePiece = null;
+      if (p) applyPieceTransform(p, 'rotate');
+    }, TAP_DELAY);
+  }
+  function abortDrag() {
+    if (!drag) return;
+    const { piece, ghost, wasPlaced, prevRow, prevCol } = drag;
+    ghost.remove();
+    document.body.style.cursor = '';
+    piece.placed = wasPlaced;
+    piece.row = prevRow; piece.col = prevCol;
+    drag = null;
+  }
+
+  function generateChallenge(seed, skipSave, isRandom) {
+    cancelPendingTap();
+    resetAnswerTapState();
+    activePointerIds.clear();
+    undoStack = []; redoStack = [];
+    updateUndoButton(); updateRedoButton();
+
+    const rng = mulberry32(seed);
+    const list = [], placements = [];
+    const pieceCount = isMultiColorMode() ? MULTI_PIECE_COUNT : PIECE_COUNT;
+    for (let i = 0; i < pieceCount; i++) {
+      const baseCells = randomShape(rng);
+      const s0 = shapeSize(baseCells);
+      const rot = Math.floor(rng() * 4);
+      const flip = rng() < 0.5;
+      const targetCells = applyTransform(baseCells, rot, flip);
+      const st = shapeSize(targetCells);
+      const row = Math.floor(rng() * (N - st.h + 1));
+      const col = Math.floor(rng() * (N - st.w + 1));
+      const digit = Math.floor(rng() * 10);
+      list.push({
+        id: i,
+        baseCells: baseCells.map(c => [...c]),
+        cells: baseCells.map(c => [...c]),
+        h: s0.h, w: s0.w,
+        placed: false, row: 0, col: 0,
+        digit: digit,
+        multiColor: null
+      });
+      placements.push({ cells: targetCells, row, col, rot, flip });
+    }
+
+    if (isMultiColorMode()) {
+      const colorPool = [];
+      for (let i = 0; i < pieceCount; i++) colorPool.push(['r', 'g', 'b'][i % 3]);
+      for (let i = colorPool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = colorPool[i]; colorPool[i] = colorPool[j]; colorPool[j] = tmp;
+      }
+      for (let i = 0; i < pieceCount; i++) list[i].multiColor = colorPool[i];
+    }
+
+    pieces = list;
+    answerPlacements = placements;
+    targetGrid = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (const p of placements) {
+      for (const [r, c] of p.cells) {
+        const rr = p.row + r, cc = p.col + c;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) targetGrid[rr][cc] ^= 1;
+      }
+    }
+    currentSeed = seed;
+    isRandomChallenge = !!isRandom;
+
+    if (gameMode === 'challenge' || gameTypeKey === 'daily') {
+      abandoned = false;
+      if (gameTypeKey === 'daily') {
+        digitalMode = true;
+      } else if (gameTypeKey === 'challenge-multi') {
+        digitalMode = false;
+        colorMode = false;
+      } else {
+        digitalMode = (challengeSubMode === 'num');
+      }
+    }
+    if (isMultiColorMode()) {
+      digitalMode = false;
+      colorMode = false;
+    }
+
+    solved = false;
+    solvedElapsed = null;
+    // ⭐ 只有新关卡才强制显示目标图案
+    if (!skipSave) {
+      showingTarget = true;
+    }
+    answerMode = false;
+    answerIndex = 0;
+    messageEl.classList.remove('show');
+
+    if (isPracticeMode() || gameTypeKey === 'daily') {
+      seedShow.textContent = seed;
+    } else {
+      seedShow.textContent = '？？？';
+    }
+
+    renderAll();
+    if (!skipSave) { startTimer(); scheduleSaveProgress(); }
+  }
+
+  function buildBoard() {
+    boardEl.innerHTML = '';
+    boardEl.style.width = (N * BOARD_CELL) + 'px';
+    boardEl.style.height = (N * BOARD_CELL) + 'px';
+    cellEls = [];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const d = document.createElement('div');
+        d.className = 'cell white';
+        d.style.left = (c * BOARD_CELL) + 'px';
+        d.style.top = (r * BOARD_CELL) + 'px';
+        d.style.width = BOARD_CELL + 'px';
+        d.style.height = BOARD_CELL + 'px';
+        boardEl.appendChild(d);
+        cellEls.push(d);
+      }
+    }
+    piecesLayer = document.createElement('div');
+    piecesLayer.id = 'piecesLayer';
+    boardEl.appendChild(piecesLayer);
+    numbersLayer = document.createElement('div');
+    numbersLayer.id = 'numbersLayer';
+    boardEl.appendChild(numbersLayer);
+  }
+
+  function renderAll() {
+    renderPool(); renderPiecesLayer(); updateBoardView();
+    updateProgressText(); updateButtonStates(); updateModeUI();
+  }
+
+  // ⭐ 进入空白状态（未开始的关卡）
+  function showBlankState() {
+    stopTimer();
+    cancelPendingTap();
+    if (drag) abortDrag();
+    activePointerIds.clear();
+
+    currentSeed = null;
+    pieces = [];
+    targetGrid = null;
+    answerPlacements = [];
+    solved = false;
+    abandoned = false;
+    showingTarget = false;
+    answerMode = false;
+    answerIndex = 0;
+    undoStack = [];
+    redoStack = [];
+    challengeStartTime = null;
+    solvedElapsed = null;
+    resetStreakOnNextSolve = false;
+
+    timerRow.style.display = 'none';
+    timerDisplay.textContent = '0s';
+    seedShow.textContent = '—';
+    messageEl.classList.remove('show');
+
+    renderAll();
+  }
+
+  function updateModeUI() {
+    boardEl.classList.toggle('answer-mode', answerMode);
+    poolEl.classList.toggle('dim', showingTarget && !answerMode && !!currentSeed);
+    poolHead.textContent = answerMode ? '备选碎片池（答案标注）' : '备选碎片池';
+    btnAnswer.classList.toggle('active', answerMode);
+
+    colorProgressName.textContent = isMultiColorMode() ? '三色匹配度' : '黑白匹配度';
+    progressFill.classList.toggle('multi-fill', isMultiColorMode());
+    progressLabel.classList.toggle('multi-label', isMultiColorMode());
+
+    if (gameTypeKey === 'daily') {
+      modeBadge.classList.remove('challenge-badge');
+      modeBadge.classList.remove('multi-badge');
+      modeBadge.classList.add('daily-badge');
+      modeBadgeText.textContent = '每日挑战';
+    } else if (gameTypeKey === 'practice-multi') {
+      modeBadge.classList.remove('challenge-badge');
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.add('multi-badge');
+      modeBadgeText.textContent = '练习模式 · 三色 · 随机';
+    } else if (gameTypeKey === 'practice-multi-specify') {
+      modeBadge.classList.remove('challenge-badge');
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.add('multi-badge');
+      modeBadgeText.textContent = '练习模式 · 三色 · 指定';
+    } else if (gameTypeKey === 'challenge-multi') {
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.remove('multi-badge');
+      modeBadge.classList.add('challenge-badge');
+      modeBadgeText.textContent = '三色模式 · 无数字';
+    } else if (gameTypeKey === 'challenge-bw') {
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.remove('multi-badge');
+      modeBadge.classList.add('challenge-badge');
+      modeBadgeText.textContent = '单色模式 · 无数字';
+    } else if (gameTypeKey === 'challenge-num') {
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.remove('multi-badge');
+      modeBadge.classList.add('challenge-badge');
+      modeBadgeText.textContent = '单色模式 · 有数字';
+    } else if (gameTypeKey === 'practice-specify') {
+      modeBadge.classList.remove('challenge-badge');
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.remove('multi-badge');
+      modeBadgeText.textContent = '练习模式 · 单色 · 指定';
+    } else if (gameTypeKey === 'practice-random') {
+      modeBadge.classList.remove('challenge-badge');
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.remove('multi-badge');
+      modeBadgeText.textContent = '练习模式 · 单色 · 随机';
+    } else {
+      modeBadge.classList.remove('challenge-badge');
+      modeBadge.classList.remove('daily-badge');
+      modeBadge.classList.remove('multi-badge');
+      modeBadgeText.textContent = '练习模式';
+    }
+
+    const practice = isPracticeMode();
+    btnMainAction.style.display = practice ? 'none' : '';
+    btnRandomNew.style.display = practice ? '' : 'none';
+    btnSpecifyNew.style.display = practice ? '' : 'none';
+    btnMainActionText.textContent = '新游戏';
+
+    btnLeaderboard.style.display = 'inline-flex';
+
+    const multi = isMultiColorMode();
+    digitRow.style.display = (gameMode === 'practice' && !multi && gameTypeKey !== 'daily') ? 'flex' : 'none';
+    colorRow.style.display = multi ? 'none' : '';
+
+    digitSwitch.setAttribute('aria-pressed', String(digitalMode));
+    modeHint.textContent = digitalMode ? '数字已开启' : '无数字';
+    colorSwitch.setAttribute('aria-pressed', String(colorMode));
+    colorHint.textContent = colorMode ? '彩色' : '黑白';
+    targetSwitch.setAttribute('aria-pressed', String(showingTarget));
+    targetHint.textContent = showingTarget ? '已显示目标图案' : '打开来查看目标图案';
+    targetSwitch.disabled = answerMode || !currentSeed;
+    numberProgressRow.style.display = (digitalMode && !multi) ? 'flex' : 'none';
+
+    updateUndoButton(); updateRedoButton();
+    btnAnswer.disabled = !targetGrid;
+    btnReset.disabled = answerMode || !currentSeed;
+  }
+
+  function updateButtonStates() {
+    btnReset.disabled = answerMode || !currentSeed;
+    btnAnswer.disabled = !targetGrid;
+  }
+
+  function updateBoardView() {
+    if (isMultiColorMode()) {
+      updateMultiColorBoardView();
+      return;
+    }
+    let grid, matchGrid;
+    if (answerMode) { grid = computeAnswerGrid(answerIndex); matchGrid = grid; }
+    else {
+      const actual = computeGrid(pieces);
+      grid = (showingTarget && targetGrid) ? targetGrid : actual;
+      matchGrid = actual;
+    }
+    const isPlayerMode = !showingTarget && !answerMode;
+    const useColorInAnswer = answerMode && colorMode;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const el = cellEls[r * N + c];
+        if (!el) continue;
+        const black = !!grid[r][c];
+        let bg;
+        if (useColorInAnswer) {
+          const covering = [];
+          for (let i = 0; i < answerIndex; i++) {
+            const ap = answerPlacements[i];
+            let hit = false;
+            for (const [ar, ac] of ap.cells) {
+              if (ap.row + ar === r && ap.col + ac === c) { hit = true; break; }
+            }
+            if (hit) covering.push(i);
+          }
+          if (covering.length === 0) bg = WHITE_FILL;
+          else if (covering.length === 1) bg = getPieceColor(covering[0]);
+          else {
+            const n = covering.length;
+            const stops = covering.map((idx, i) => {
+              const start = (i / n * 360).toFixed(2);
+              const end = ((i + 1) / n * 360).toFixed(2);
+              return getPieceColor(idx) + ' ' + start + 'deg ' + end + 'deg';
+            });
+            bg = 'conic-gradient(' + stops.join(', ') + ')';
+          }
+        } else if (!isPlayerMode) {
+          bg = black ? BLACK_FILL : WHITE_FILL;
+        } else {
+          const covering = [];
+          for (const p of pieces) {
+            if (!p.placed) continue;
+            for (const [pr, pc] of p.cells) {
+              if (p.row + pr === r && p.col + pc === c) { covering.push(p); break; }
+            }
+          }
+          if (covering.length === 0) bg = WHITE_FILL;
+          else if (colorMode) {
+            covering.sort((a, b) => a.id - b.id);
+            const colors = covering.map(p => getPieceColor(p.id));
+            if (colors.length === 1) bg = colors[0];
+            else {
+              const n = colors.length;
+              const stops = colors.map((color, i) => {
+                const start = (i / n * 360).toFixed(2);
+                const end = ((i + 1) / n * 360).toFixed(2);
+                return color + ' ' + start + 'deg ' + end + 'deg';
+              });
+              bg = 'conic-gradient(' + stops.join(', ') + ')';
+            }
+          } else {
+            bg = black ? BLACK_FILL : WHITE_FILL;
+          }
+        }
+        el.style.background = bg;
+        el.classList.toggle('black', black);
+        el.classList.toggle('white', !black);
+      }
+    }
+    updateMatchBars(matchGrid);
+    updateNumbersLayer();
+  }
+
+  function updateMultiColorBoardView() {
+    let grid;
+    if (answerMode) grid = computeMultiGridFromAnswer(answerIndex);
+    else if (showingTarget && targetGrid) grid = computeMultiGridFromAnswer(answerPlacements.length);
+    else grid = computeMultiGridPlayer();
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const el = cellEls[r * N + c];
+        if (!el) continue;
+        const cell = grid[r][c];
+        const bg = multiGridToColor(cell);
+        el.style.background = bg;
+        const isDark = (cell.r + cell.g + cell.b) >= 2;
+        el.classList.toggle('black', isDark);
+        el.classList.toggle('white', !isDark);
+      }
+    }
+    updateMultiMatchBars();
+    updateNumbersLayer();
+  }
+
+  function updateNumbersLayer() {
+    if (!numbersLayer) return;
+    if (isMultiColorMode() || !digitalMode) { numbersLayer.innerHTML = ''; return; }
+    let grid;
+    if (answerMode) grid = computeNumberGridAnswer(answerIndex);
+    else if (showingTarget) grid = computeNumberGridAnswer(answerPlacements.length);
+    else grid = computeNumberGridPlayer();
+    const frag = document.createDocumentFragment();
+    const fontSize = Math.max(9, Math.round(BOARD_CELL * 0.4)) + 'px';
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const val = grid[r][c];
+        if (val === 0) continue;
+        const d = document.createElement('div');
+        d.className = 'num-cell';
+        d.textContent = val;
+        d.style.left = (c * BOARD_CELL) + 'px';
+        d.style.top = (r * BOARD_CELL) + 'px';
+        d.style.width = BOARD_CELL + 'px';
+        d.style.height = BOARD_CELL + 'px';
+        d.style.fontSize = fontSize;
+        const cellEl = cellEls[r * N + c];
+        const isColored = colorMode && !showingTarget && !answerMode;
+        if ((cellEl && cellEl.classList.contains('black')) || isColored) {
+          d.classList.add('on-black');
+        } else {
+          d.classList.add('on-white');
+        }
+        frag.appendChild(d);
+      }
+    }
+    numbersLayer.innerHTML = '';
+    numbersLayer.appendChild(frag);
+  }
+
+  function updateMatchBars(blackGrid) {
+    let matched = 0;
+    if (targetGrid && blackGrid) {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (blackGrid[r][c] === targetGrid[r][c]) matched++;
+        }
+      }
+    }
+    const pct = targetGrid ? Math.round(matched / (N * N) * 100) : 0;
+    progressFill.style.width = pct + '%';
+    progressLabel.textContent = pct + '%';
+    const full = (pct === 100);
+    progressFill.classList.toggle('full', full);
+    progressLabel.classList.toggle('full', full);
+    if (digitalMode) {
+      let numGrid;
+      if (answerMode) numGrid = computeNumberGridAnswer(answerIndex);
+      else numGrid = computeNumberGridPlayer();
+      const targetNum = computeNumberGridAnswer(answerPlacements.length);
+      let numMatched = 0;
+      if (targetGrid) {
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (numGrid[r][c] === targetNum[r][c]) numMatched++;
+          }
+        }
+      }
+      const numPct = targetGrid ? Math.round(numMatched / (N * N) * 100) : 0;
+      numberProgressFill.style.width = numPct + '%';
+      numberProgressLabel.textContent = numPct + '%';
+      const numFull = (numPct === 100);
+      numberProgressFill.classList.toggle('full', numFull);
+      numberProgressLabel.classList.toggle('full', numFull);
+    }
+  }
+
+  function updateMultiMatchBars() {
+    let matched = 0;
+    if (targetGrid && answerPlacements.length) {
+      const playerGrid = answerMode
+        ? computeMultiGridFromAnswer(answerIndex)
+        : computeMultiGridPlayer();
+      const targetMulti = computeMultiGridFromAnswer(answerPlacements.length);
+      matched = multiGridMatchCount(playerGrid, targetMulti);
+    }
+    const pct = targetGrid ? Math.round(matched / (N * N) * 100) : 0;
+    progressFill.style.width = pct + '%';
+    progressLabel.textContent = pct + '%';
+    const full = (pct === 100);
+    progressFill.classList.toggle('full', full);
+    progressLabel.classList.toggle('full', full);
+  }
+
+  function updateProgressText() {
+    if (answerMode) progressEl.textContent = '答案演示 ' + answerIndex + ' / ' + getPieceCount();
+    else {
+      const n = pieces.filter(p => p.placed).length;
+      progressEl.textContent = '已放置 ' + n + ' / ' + getPieceCount();
+    }
+  }
+
+  function renderPool() {
+    poolEl.innerHTML = '';
+    poolEl.classList.toggle('playing', !!currentSeed);
+    if (!currentSeed) return;
+    for (const p of pieces) {
+      if (!answerMode && p.placed) continue;
+      const item = document.createElement('div');
+      item.className = 'pool-item';
+      if (answerMode && p.id < answerIndex) item.classList.add('ans-done');
+      const slot = document.createElement('div');
+      slot.className = 'pool-slot';
+      const cells = answerMode ? p.baseCells : p.cells;
+      const sw = Math.max(...cells.map(c => c[1])) + 1;
+      const sh = Math.max(...cells.map(c => c[0])) + 1;
+      const pw = sw * POOL_CELL, ph = sh * POOL_CELL;
+      const ox = (POOL_SLOT - pw) / 2, oy = (POOL_SLOT - ph) / 2;
+      const el = document.createElement('div');
+      el.className = 'pool-piece';
+      el.style.width = POOL_SLOT + 'px';
+      el.style.height = POOL_SLOT + 'px';
+      el.dataset.ox = ox; el.dataset.oy = oy;
+
+      const multi = isMultiColorMode();
+      let pieceColor, pieceBorder;
+      if (multi && p.multiColor) {
+        pieceColor = MULTI_PIECE_COLORS[p.multiColor].fill;
+        pieceBorder = MULTI_PIECE_COLORS[p.multiColor].border;
+      } else if (colorMode) {
+        pieceColor = getPieceColor(p.id);
+        pieceBorder = null;
+      } else {
+        pieceColor = BLACK_FILL;
+        pieceBorder = null;
+      }
+
+      for (const [r, c] of cells) {
+        const d = document.createElement('div');
+        d.className = 'pcell';
+        d.style.background = pieceColor;
+        if (pieceBorder) d.style.boxShadow = 'inset 0 0 0 2px ' + pieceBorder;
+        d.style.left = (ox + c * POOL_CELL) + 'px';
+        d.style.top = (oy + r * POOL_CELL) + 'px';
+        d.style.width = POOL_CELL + 'px';
+        d.style.height = POOL_CELL + 'px';
+        el.appendChild(d);
+      }
+      if (digitalMode && !multi) {
+        const numEl = document.createElement('div');
+        numEl.className = 'pool-digit';
+        numEl.textContent = p.digit;
+        numEl.style.left = (ox + pw / 2) + 'px';
+        numEl.style.top = (oy + ph / 2) + 'px';
+        el.appendChild(numEl);
+      }
+      if (!answerMode) {
+        el.addEventListener('pointerdown', ev => onPiecePointerDown(ev, p, el, 'pool'));
+      }
+      slot.appendChild(el);
+      item.appendChild(slot);
+      if (answerMode) {
+        const ap = answerPlacements[p.id];
+        const tag = document.createElement('div');
+        tag.className = 'pool-tag';
+        if (ap) tag.textContent = '旋转' + ap.rot + '次·' + (ap.flip ? '有镜像' : '无镜像');
+        else tag.textContent = '—';
+        item.appendChild(tag);
+      }
+      poolEl.appendChild(item);
+    }
+  }
+
+  function renderPiecesLayer() {
+    if (!piecesLayer) return;
+    piecesLayer.innerHTML = '';
+    if (answerMode) {
+      for (let i = 0; i < answerIndex; i++) {
+        const ap = answerPlacements[i];
+        const w = (Math.max(...ap.cells.map(c => c[1])) + 1) * BOARD_CELL;
+        const h = (Math.max(...ap.cells.map(c => c[0])) + 1) * BOARD_CELL;
+        const el = document.createElement('div');
+        el.className = 'answer-piece';
+        el.style.left = (ap.col * BOARD_CELL) + 'px';
+        el.style.top = (ap.row * BOARD_CELL) + 'px';
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+        const pieceColor = (isMultiColorMode() && pieces[i] && pieces[i].multiColor)
+          ? MULTI_PIECE_COLORS[pieces[i].multiColor].border
+          : getPieceColor(i);
+        const isLatest = (i === answerIndex - 1);
+        const useColor = colorMode;
+        for (const [r, c] of ap.cells) {
+          const d = document.createElement('div');
+          d.className = 'answer-cell';
+          if (isLatest) d.classList.add('latest');
+          if (useColor || isMultiColorMode()) {
+            d.style.background = 'transparent';
+            d.style.borderColor = pieceColor;
+          }
+          d.style.left = (c * BOARD_CELL) + 'px';
+          d.style.top = (r * BOARD_CELL) + 'px';
+          d.style.width = BOARD_CELL + 'px';
+          d.style.height = BOARD_CELL + 'px';
+          el.appendChild(d);
+        }
+        piecesLayer.appendChild(el);
+      }
+      return;
+    }
+    if (showingTarget) return;
+    for (const p of pieces) {
+      if (!p.placed) continue;
+      const el = document.createElement('div');
+      el.className = 'board-piece';
+      el.style.left = (p.col * BOARD_CELL) + 'px';
+      el.style.top = (p.row * BOARD_CELL) + 'px';
+      el.style.width = (p.w * BOARD_CELL) + 'px';
+      el.style.height = (p.h * BOARD_CELL) + 'px';
+      for (const [r, c] of p.cells) {
+        const d = document.createElement('div');
+        d.className = 'bcell';
+        if (isMultiColorMode() && p.multiColor) {
+          d.style.borderColor = MULTI_PIECE_COLORS[p.multiColor].border;
+        }
+        d.style.left = (c * BOARD_CELL) + 'px';
+        d.style.top = (r * BOARD_CELL) + 'px';
+        d.style.width = BOARD_CELL + 'px';
+        d.style.height = BOARD_CELL + 'px';
+        el.appendChild(d);
+      }
+      el.addEventListener('pointerdown', ev => onPiecePointerDown(ev, p, el, 'board'));
+      piecesLayer.appendChild(el);
+    }
+  }
+
+  function onPiecePointerDown(ev, piece, el, source) {
+    if (showingTarget || answerMode || !targetGrid) return;
+    if (ev.button !== 0 && ev.button !== 2) return;
+    ev.preventDefault();
+    if (ev.button === 2) {
+      cancelPendingTap(); abortDrag(); pending = null;
+      applyPieceTransform(piece, 'rotateCCW');
+      return;
+    }
+    if (activePointerIds.size > 0) {
+      cancelPendingTap(); abortDrag(); pending = null;
+      applyPieceTransform(piece, 'rotateCCW');
+      return;
+    }
+    activePointerIds.add(ev.pointerId);
+    pending = { piece, el, source, startX: ev.clientX, startY: ev.clientY, button: ev.button, moved: false, pointerId: ev.pointerId };
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+  }
+  function onPointerMove(e) {
+    if (drag) { e.preventDefault(); moveGhost(e.clientX, e.clientY); return; }
+    if (!pending) return;
+    if (e.pointerId !== pending.pointerId) return;
+    const dx = e.clientX - pending.startX;
+    const dy = e.clientY - pending.startY;
+    const threshold = pending.source === 'pool' ? 100 : 49;
+    if (!pending.moved && dx * dx + dy * dy > threshold) {
+      pending.moved = true;
+      beginDrag(e, pending.piece, pending.el, pending.source);
+    }
+  }
+  function beginDrag(ev, piece, el, source) {
+    if (drag) return;
+    flushPendingTap();
+    const dragSnapshot = snapshotPieces();
+    const rect = el.getBoundingClientRect();
+    let fx, fy;
+    if (source === 'pool') {
+      const ox = parseFloat(el.dataset.ox) || 0;
+      const oy = parseFloat(el.dataset.oy) || 0;
+      const pw = piece.w * POOL_CELL, ph = piece.h * POOL_CELL;
+      const lx = ev.clientX - rect.left, ly = ev.clientY - rect.top;
+      fx = pw > 0 ? (lx - ox) / pw : 0.5;
+      fy = ph > 0 ? (ly - oy) / ph : 0.5;
+      fx = Math.max(0, Math.min(1, fx));
+      fy = Math.max(0, Math.min(1, fy));
+    } else {
+      fx = rect.width ? (ev.clientX - rect.left) / rect.width : 0.5;
+      fy = rect.height ? (ev.clientY - rect.top) / rect.height : 0.5;
+    }
+    const w = piece.w * BOARD_CELL, h = piece.h * BOARD_CELL;
+    const ghost = document.createElement('div');
+    ghost.className = 'ghost';
+    ghost.style.width = w + 'px';
+    ghost.style.height = h + 'px';
+    for (const [r, c] of piece.cells) {
+      const d = document.createElement('div');
+      d.className = 'bcell';
+      if (isMultiColorMode() && piece.multiColor) {
+        d.style.borderColor = MULTI_PIECE_COLORS[piece.multiColor].border;
+      }
+      d.style.left = (c * BOARD_CELL) + 'px';
+      d.style.top = (r * BOARD_CELL) + 'px';
+      d.style.width = BOARD_CELL + 'px';
+      d.style.height = BOARD_CELL + 'px';
+      ghost.appendChild(d);
+    }
+    document.body.appendChild(ghost);
+    const wasPlaced = piece.placed;
+    const prevRow = piece.row, prevCol = piece.col;
+    if (piece.placed) piece.placed = false;
+    drag = { piece, ghost, fx, fy, w, h, wasPlaced, prevRow, prevCol, source, dragSnapshot };
+    renderPiecesLayer(); updateBoardView(); updateProgressText(); renderPool();
+    moveGhost(ev.clientX, ev.clientY);
+    document.body.style.cursor = 'grabbing';
+  }
+  function moveGhost(cx, cy) {
+    if (!drag) return;
+    drag.ghost.style.left = (cx - drag.fx * drag.w) + 'px';
+    drag.ghost.style.top = (cy - drag.fy * drag.h) + 'px';
+  }
+  function onPointerUp(e) {
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+    activePointerIds.delete(e.pointerId);
+    if (drag) {
+      const { piece, ghost, fx, fy, w, h, wasPlaced, prevRow, prevCol, dragSnapshot } = drag;
+      ghost.remove();
+      document.body.style.cursor = '';
+      const gl = e.clientX - fx * w, gt = e.clientY - fy * h;
+      const bRect = boardEl.getBoundingClientRect();
+      const pRect = poolEl.getBoundingClientRect();
+      const cx = e.clientX, cy = e.clientY;
+      const centerX = gl + w / 2, centerY = gt + h / 2;
+      const overBoard =
+        (cx >= bRect.left && cx <= bRect.right && cy >= bRect.top && cy <= bRect.bottom) ||
+        (centerX >= bRect.left && centerX <= bRect.right && centerY >= bRect.top && centerY <= bRect.bottom);
+      const overPool = cx >= pRect.left && cx <= pRect.right && cy >= pRect.top && cy <= pRect.bottom;
+      let changed = false;
+      if (overBoard) {
+        let col = Math.round((gl - bRect.left) / BOARD_CELL);
+        let row = Math.round((gt - bRect.top) / BOARD_CELL);
+        col = Math.max(0, Math.min(N - piece.w, col));
+        row = Math.max(0, Math.min(N - piece.h, row));
+        if (!piece.placed || piece.row !== row || piece.col !== col) changed = true;
+        piece.placed = true; piece.row = row; piece.col = col;
+      } else if (overPool) {
+        if (piece.placed) changed = true;
+        piece.placed = false;
+      } else {
+        piece.placed = wasPlaced; piece.row = prevRow; piece.col = prevCol;
+      }
+      if (changed) pushUndoSnapshot(dragSnapshot);
+      drag = null; pending = null;
+      renderAll(); checkWin(); scheduleSaveProgress();
+    } else if (pending) {
+      if (e.pointerId !== pending.pointerId) return;
+      const { piece, button, moved } = pending;
+      if (!moved) handlePieceClick(piece, button);
+      pending = null;
+    }
+  }
+
+  function resetAnswerTapState() {
+    if (answerSingleTapTimer) { clearTimeout(answerSingleTapTimer); answerSingleTapTimer = null; }
+    answerLastTapTime = 0;
+  }
+  function onBoardPointerDown(e) {
+    if (!answerMode) return;
+    e.preventDefault();
+    if (e.button === 2) {
+      if (answerSingleTapTimer) { clearTimeout(answerSingleTapTimer); answerSingleTapTimer = null; }
+      answerLastTapTime = 0;
+      if (answerIndex > 0) { answerIndex--; renderAll(); }
+      return;
+    }
+    if (e.button !== undefined && e.button !== 0) return;
+    const now = Date.now();
+    if (now - answerLastTapTime < ANSWER_DOUBLE_TAP_MS) {
+      answerLastTapTime = 0;
+      if (answerSingleTapTimer) { clearTimeout(answerSingleTapTimer); answerSingleTapTimer = null; }
+      if (answerIndex > 0) { answerIndex--; renderAll(); }
+      return;
+    }
+    answerLastTapTime = now;
+    if (answerSingleTapTimer) clearTimeout(answerSingleTapTimer);
+    answerSingleTapTimer = setTimeout(() => {
+      answerSingleTapTimer = null;
+      if (answerIndex < answerPlacements.length) { answerIndex++; renderAll(); }
+    }, ANSWER_DOUBLE_TAP_MS);
+  }
+
+  function getCurrentStreakArr() {
+    if (isMultiColorMode()) return streakMulti;
+    return digitalMode ? streakNum : streakBw;
+  }
+
+  async function toggleAnswerMode() {
+    if (!targetGrid || !currentSeed) return;
+
+    if (isMultiColorMode() && gameMode === 'challenge' && !solved && !abandoned) {
+      const ok = confirm(
+        '当前挑战尚未完成。\n\n' +
+        '查看答案会导致本局成绩作废。\n\n' +
+        '确定要查看答案吗？'
+      );
+      if (!ok) return;
+      abandoned = true;
+      stopTimer();
+      scheduleSaveProgress();
+    }
+    else if (!isMultiColorMode() && gameMode === 'challenge' && !solved && !abandoned) {
+      const curStreak = getCurrentStreakArr();
+      const hasStreak = Array.isArray(curStreak) && curStreak.length > 0;
+
+      if (hasStreak) {
+        const modeText = digitalMode ? '有数字' : '无数字';
+        const ok = confirm(
+          '当前挑战尚未完成。\n\n' +
+          '查看答案会导致本局成绩作废，并打断你在「' + modeText + '」模式下的连续成绩记录。\n\n' +
+          '确定要查看答案吗？'
+        );
+        if (!ok) return;
+        abandoned = true;
+        stopTimer();
+        await clearStreakOnServer(digitalMode ? 'num' : 'bw');
+        resetStreakOnNextSolve = true;
+        scheduleSaveProgress();
+        showToast('本局成绩已作废，连续记录已重置', 2500);
+      } else {
+        abandoned = true;
+        stopTimer();
+        scheduleSaveProgress();
+      }
+    }
+    else if (gameTypeKey === 'daily' && !solved && !abandoned) {
+      const ok = confirm(
+        '当前挑战尚未完成。\n\n' +
+        '查看答案会导致本局成绩作废。\n\n' +
+        '确定要查看答案吗？'
+      );
+      if (!ok) return;
+      abandoned = true;
+      stopTimer();
+      scheduleSaveProgress();
+    }
+
+    cancelPendingTap(); abortDrag(); activePointerIds.clear(); resetAnswerTapState();
+    answerMode = !answerMode;
+    if (answerMode) { answerIndex = 0; showingTarget = false; }
+    renderAll();
+  }
+
+  function resetBoard() {
+    if (drag || answerMode || !targetGrid) return;
+    cancelPendingTap(); activePointerIds.clear(); resetAnswerTapState();
+    const snap = snapshotPieces();
+    for (const p of pieces) {
+      p.placed = false; p.row = 0; p.col = 0;
+      p.cells = p.baseCells.map(c => [...c]);
+      const s = shapeSize(p.cells);
+      p.h = s.h; p.w = s.w;
+    }
+    solved = false; solvedElapsed = null;
+    messageEl.classList.remove('show');
+    pushUndoSnapshot(snap);
+    renderAll(); scheduleSaveProgress();
+  }
+
+  function checkWin() {
+    if (!targetGrid || answerMode) return;
+    if (abandoned) return;
+
+    if (isMultiColorMode()) {
+      if (pieces.some(p => !p.placed)) {
+        solved = false;
+        updateModeUI();
+        return;
+      }
+      const playerGrid = computeMultiGridPlayer();
+      const targetMulti = computeMultiGridFromAnswer(answerPlacements.length);
+      const ok = multiGridEquals(playerGrid, targetMulti);
+      if (ok) {
+        if (!solved) {
+          solved = true;
+          messageEl.classList.add('show');
+          setTimeout(() => messageEl.classList.remove('show'), 2600);
+          if (gameMode === 'challenge') seedShow.textContent = currentSeed;
+          stopTimer();
+          const endTime = Date.now();
+          solvedElapsed = challengeStartTime
+            ? Math.floor((endTime - challengeStartTime) / 1000)
+            : 0;
+          recordSuccess(currentSeed, 'multi', gameTypeKey, solvedElapsed, endTime);
+          if (currentUser && supabase) {
+            pendingUploadPromise = uploadScore(currentSeed, 'multi', gameTypeKey, solvedElapsed, endTime);
+          }
+          if (myRecordsModal && myRecordsModal.classList.contains('show')) {
+            setTimeout(() => {
+              if (myRecordsModal.classList.contains('show')) loadMyRecords(currentRecordTab);
+            }, 600);
+          }
+          updateModeUI();
+          scheduleSaveProgress();
+        }
+      } else {
+        solved = false;
+        updateModeUI();
+      }
+      return;
+    }
+
+    if (pieces.some(p => !p.placed)) {
+      solved = false;
+      updateModeUI();
+      return;
+    }
+    const g = computeGrid(pieces);
+    let ok = true;
+    for (let r = 0; r < N && ok; r++) {
+      for (let c = 0; c < N && ok; c++) {
+        if (g[r][c] !== targetGrid[r][c]) ok = false;
+      }
+    }
+    if (ok && digitalMode) {
+      const pNum = computeNumberGridPlayer();
+      const tNum = computeNumberGridAnswer(answerPlacements.length);
+      for (let r = 0; r < N && ok; r++) {
+        for (let c = 0; c < N && ok; c++) {
+          if (pNum[r][c] !== tNum[r][c]) ok = false;
+        }
+      }
+    }
+    if (ok) {
+      if (!solved) {
+        solved = true;
+        messageEl.classList.add('show');
+        setTimeout(() => messageEl.classList.remove('show'), 2600);
+        if (gameMode === 'challenge' || gameTypeKey === 'daily') {
+          seedShow.textContent = currentSeed;
+        }
+        stopTimer();
+        const endTime = Date.now();
+        solvedElapsed = challengeStartTime
+          ? Math.floor((endTime - challengeStartTime) / 1000)
+          : 0;
+        // ⭐ daily 用独立的 mode
+        const mode = gameTypeKey === 'daily' ? 'daily' : (digitalMode ? 'num' : 'bw');
+        recordSuccess(currentSeed, mode, gameTypeKey, solvedElapsed, endTime);
+        if (currentUser && supabase) {
+          pendingUploadPromise = uploadScore(currentSeed, mode, gameTypeKey, solvedElapsed, endTime);
+        }
+        if (myRecordsModal && myRecordsModal.classList.contains('show')) {
+          setTimeout(() => {
+            if (myRecordsModal.classList.contains('show')) loadMyRecords(currentRecordTab);
+          }, 600);
+        }
+        updateModeUI();
+        scheduleSaveProgress();
+      }
+    } else {
+      solved = false;
+      updateModeUI();
+    }
+  }
+
+  function showInputModal(defaultValue) {
+    return new Promise(resolve => {
+      seedInput.value = defaultValue || '';
+      inputModal.classList.add('show');
+      setTimeout(() => seedInput.focus(), 120);
+      function cleanup() {
+        inputModal.classList.remove('show');
+        seedOk.removeEventListener('click', onOk);
+        seedCancel.removeEventListener('click', onCancel);
+        seedInput.removeEventListener('keydown', onKey);
+        inputModal.removeEventListener('click', onMask);
+      }
+      function onOk() { const v = seedInput.value; cleanup(); resolve(v); }
+      function onCancel() { cleanup(); resolve(null); }
+      function onKey(ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); onOk(); }
+        else if (ev.key === 'Escape') { ev.preventDefault(); onCancel(); }
+      }
+      function onMask(ev) { if (ev.target === inputModal) onCancel(); }
+      seedOk.addEventListener('click', onOk);
+      seedCancel.addEventListener('click', onCancel);
+      seedInput.addEventListener('keydown', onKey);
+      inputModal.addEventListener('click', onMask);
+    });
+  }
+
+  function checkSeedAlreadySolved(n) {
+    const entry = getSeedEntry(n);
+    if (!entry || !entry.state) return true;
+    const s = entry.state;
+    const hasBw = !!(s.bw && s.bw.done);
+    const hasNum = !!(s.num && s.num.done);
+    const hasMulti = !!(s.multi && s.multi.done);
+    if (!hasBw && !hasNum && !hasMulti) return true;
+    const doneList = [];
+    if (hasBw) doneList.push('无数字');
+    if (hasNum) doneList.push('有数字');
+    if (hasMulti) doneList.push('三色');
+    const msg = '你已经挑战过该关卡的「' + doneList.join('」「') + '」模式';
+    return confirm('关卡 #' + n + '：' + msg + '。\n\n确定要再次挑战吗？');
+  }
+
+  async function promptSeedAndStart() {
+    const input = await showInputModal('');
+    if (input === null) return false;
+    const n = Number(String(input).trim());
+    if (!Number.isInteger(n) || n < 1 || n > 100000) {
+      alert('编号无效，请输入 1 ~ 100000 之间的整数。');
+      return false;
+    }
+    if (!checkSeedAlreadySolved(n)) return false;
+    generateChallenge(n, false, false);
+    return true;
+  }
+
+  function buildStateTag(state) {
+    if (!state) return '';
+    let practice = false, challenge = false;
+    let random = false, specify = false;
+    const modes = [];
+    if (state.bw && state.bw.done) {
+      modes.push('无数字');
+      if (state.bw.practice) practice = true;
+      if (state.bw.challenge) challenge = true;
+      if (state.bw.random) random = true;
+      if (state.bw.specify) specify = true;
+    }
+    if (state.num && state.num.done) {
+      modes.push('有数字');
+      if (state.num.practice) practice = true;
+      if (state.num.challenge) challenge = true;
+      if (state.num.random) random = true;
+      if (state.num.specify) specify = true;
+    }
+    if (state.multi && state.multi.done) {
+      modes.push('三色');
+      if (state.multi.practice) practice = true;
+      if (state.multi.challenge) challenge = true;
+      if (state.multi.random) random = true;
+      if (state.multi.specify) specify = true;
+    }
+    if (state.daily && state.daily.done) {
+      modes.push('每日');
+      if (state.daily.challenge) challenge = true;
+      random = true;
+    }
+    const game = [];
+    if (practice) game.push('练习');
+    if (challenge) game.push('挑战');
+    const pick = [];
+    if (random) pick.push('随机');
+    if (specify) pick.push('指定');
+    const parts = [];
+    if (game.length) parts.push(game.join('/'));
+    if (modes.length) parts.push(modes.join('/'));
+    if (pick.length) parts.push(pick.join('/'));
+    return parts.join(' · ');
+  }
+
+  function getBestElapsedFromState(state) {
+    if (!state) return null;
+    let best = null;
+    ['bw', 'num', 'multi', 'daily'].forEach(m => {
+      if (state[m] && state[m].challengeBest != null) {
+        if (best == null || state[m].challengeBest < best) best = state[m].challengeBest;
+      }
+    });
+    return best;
+  }
+
+  function renderHistory() {
+    const list = getCompletedSeeds();
+    const allProgress = getAllProgressMap();
+    const items = [];
+
+    const displayUid = currentUser && currentUser.uid ? currentUser.uid : 0;
+
+    Object.keys(allProgress).forEach(key => {
+      const p = allProgress[key];
+      if (p && p.seed && !p.solved && !p.abandoned) {
+        items.push({
+          seed: p.seed,
+          mode: p.mode,
+          gameType: key,
+          time: p.saved,
+          ongoing: true,
+          duration: null
+        });
+      }
+    });
+    items.sort((a, b) => (b.time || 0) - (a.time || 0));
+
+    const completed = list.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+    if (items.length === 0 && completed.length === 0) {
+      historyList.innerHTML = '<div class="history-empty">暂无记录</div>';
+      return;
+    }
+
+    let html = '';
+
+    items.forEach(it => {
+      const isDaily = it.gameType === 'daily';
+      const isMultiPractice = it.gameType === 'practice-multi' || it.gameType === 'practice-multi-specify';
+      const isMultiChallenge = it.gameType === 'challenge-multi';
+      const isMulti = isMultiPractice || isMultiChallenge;
+      const isPractice = it.gameType === 'practice-random' || it.gameType === 'practice-specify' || isMultiPractice;
+
+      let gameText, modeText, typeText;
+      if (isDaily) {
+        gameText = '每日挑战';
+        modeText = '';
+        typeText = '';
+      } else if (isMulti) {
+        gameText = '三色';
+        modeText = '无数字';
+        typeText = (it.gameType === 'practice-multi-specify') ? '指定' : '随机';
+      } else if (isPractice) {
+        gameText = '练习';
+        modeText = modeLabel(it.mode);
+        typeText = (it.gameType === 'practice-specify') ? '指定' : '随机';
+      } else {
+        gameText = '单色';
+        modeText = modeLabel(it.mode);
+        typeText = '随机';
+      }
+
+      const timeText = it.time ? formatDateShort(it.time) : '—';
+      const seedText = isPractice ? ('#' + it.seed) : '？？？';
+      const subParts = [gameText, modeText, typeText].filter(s => s);
+      html += '<div class="history-item">' +
+        '<div class="history-row1"><span class="history-seed">' + seedText + '</span>' +
+        '<span class="history-tag ongoing">进行中</span></div>' +
+        '<div class="history-row2"><span>' + subParts.join(' · ') + '</span>' +
+        '<span>' + timeText + '</span></div>' +
+        '<div class="history-uid">UID: ' + displayUid + '</div>' +
+      '</div>';
+    });
+
+    completed.forEach(it => {
+      const state = it.state || {};
+      const stateTag = buildStateTag(state);
+      const timeText = it.updatedAt ? formatDateShort(it.updatedAt) : '—';
+      const bestElapsed = getBestElapsedFromState(state);
+      let durationHtml = '';
+      if (bestElapsed != null) {
+        durationHtml = '<div class="history-duration">最快挑战用时：' + formatTimer(bestElapsed) + '</div>';
+      }
+      html += '<div class="history-item">' +
+        '<div class="history-row1"><span class="history-seed">#' + it.seed + '</span>' +
+        '<span class="history-tag success">已通关</span></div>' +
+        '<div class="history-state">' + stateTag + '</div>' +
+        '<div class="history-row2"><span></span><span>' + timeText + '</span></div>' +
+        durationHtml +
+        '<div class="history-uid">UID: ' + displayUid + '</div>' +
+      '</div>';
+    });
+
+    historyList.innerHTML = html;
+  }
+  function openHistory() {
+    renderHistory();
+    historyModal.classList.add('show');
+    pullRecordsFromCloud(true).then(() => pullProgressFromCloud().then(() => renderHistory()));
+  }
+  function closeHistory() { historyModal.classList.remove('show'); }
+  function openRules() { rulesModal.classList.add('show'); }
+  function closeRules() { rulesModal.classList.remove('show'); }
+
+  async function loadUserUid() {
+    if (!supabase || !currentUser) return;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('uid, username, streak_bw, streak_num, streak_multi, max_streak_bw, max_streak_num, max_streak_multi')
+        .eq('id', currentUser.id)
+        .maybeSingle();
+      if (error && error.code !== 'PGRST116') throw error;
+      if (data) {
+        currentUser.uid = data.uid;
+        currentUser.username = data.username;
+        streakBw = Array.isArray(data.streak_bw) ? data.streak_bw : [];
+        streakNum = Array.isArray(data.streak_num) ? data.streak_num : [];
+        streakMulti = Array.isArray(data.streak_multi) ? data.streak_multi : [];
+      } else {
+        const username = (currentUser.user_metadata && currentUser.user_metadata.username) || currentUser.email;
+        const { data: created } = await supabase
+          .from('profiles')
+          .insert({
+            id: currentUser.id,
+            username: username,
+            total_wins: 0, bw_wins: 0, num_wins: 0, multi_wins: 0,
+            streak_bw: [], streak_num: [], streak_multi: [],
+            max_streak_bw: 0, max_streak_num: 0, max_streak_multi: 0,
+            records_bw: null, records_num: null, records_multi: null
+          })
+          .select('uid')
+          .single();
+        if (created) {
+          currentUser.uid = created.uid;
+          currentUser.username = username;
+        }
+      }
+    } catch (e) {
+      console.warn('加载 uid 失败:', e);
+    }
+    updateUserUI();
+  }
+
+  async function switchToCurrentAccount() {
+    if (!gameScreen.classList.contains('active')) return;
+    if (!currentSeed) return;
+    await pullProgressFromCloud();
+    const data = getProgressForMode(gameTypeKey);
+    if (data && data.seed && !data.solved && !data.abandoned) {
+      try {
+        stopTimer();
+        cancelPendingTap();
+        abortDrag();
+        activePointerIds.clear();
+        if (loadProgressForCurrentMode()) {
+          showToast('已切换到当前账号的进度', 2200);
+          return;
+        }
+      } catch (e) {
+        console.warn('恢复账号进度失败:', e);
+      }
+    }
+    stopTimer();
+    cancelPendingTap();
+    abortDrag();
+    activePointerIds.clear();
+    showBlankState();
+    showToast('已切换到当前账号', 2200);
+  }
+
+  function initSupabase() {
+    if (supabase) return true;
+    if (!window.supabase || !window.supabase.createClient) return false;
+    try {
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      supabase.auth.onAuthStateChange(async (event, session) => {
+        const oldUser = currentUser;
+        const oldUserId = oldUser ? oldUser.id : null;
+        const newUser = session ? session.user : null;
+        const newUserId = newUser ? newUser.id : null;
+        const isSwitching = (oldUserId !== newUserId);
+
+        if (isSwitching && oldUser && gameScreen.classList.contains('active') && currentSeed) {
+          stopTimer();
+          saveProgress();
+        }
+
+        currentUser = newUser;
+
+        if (currentUser) {
+          await loadUserUid();
+          await pullRecordsFromCloud(true);
+          await pullProgressFromCloud();
+          startCloudSync();
+        } else {
+          streakBw = [];
+          streakNum = [];
+          streakMulti = [];
+          stopCloudSync();
+          updateUserUI();
+        }
+
+        if (isSwitching && gameScreen.classList.contains('active')) {
+          await switchToCurrentAccount();
+        }
+
+        renderHistory();
+      });
+
+      supabase.auth.getUser().then(async ({ data }) => {
+        currentUser = data.user || null;
+        if (currentUser) {
+          await loadUserUid();
+          await pullRecordsFromCloud(true);
+          await pullProgressFromCloud();
+          startCloudSync();
+        }
+        updateUserUI();
+        renderHistory();
+      }).catch(() => {});
+
+      return true;
+    } catch (e) {
+      console.warn('Supabase 初始化失败:', e);
+      return false;
+    }
+  }
+
+  function waitForSupabase(maxAttempts) {
+    let attempts = 0;
+    const max = maxAttempts || 50;
+    return new Promise(resolve => {
+      const check = () => {
+        if (window.supabase && window.supabase.createClient) {
+          resolve(initSupabase());
+        } else if (attempts++ < max) {
+          setTimeout(check, 200);
+        } else {
+          resolve(false);
+        }
+      };
+      check();
+    });
+  }
+
+  function computeStatsFromHistory(historyList) {
+    const empty = { best: null, bestSeed: null, bestEndedAt: null, mo3: null, ao5: null, ao12: null };
+    if (!historyList || historyList.length === 0) return empty;
+    const sorted = historyList.slice().sort((a, b) =>
+      new Date(a.ended_at).getTime() - new Date(b.ended_at).getTime()
+    );
+    const arr = sorted
+      .map(r => r.elapsed)
+      .filter(v => typeof v === 'number' && isFinite(v));
+    if (arr.length === 0) return empty;
+    const bestVal = calcBest(arr);
+    const mo3 = calcMO3(arr);
+    const ao5 = calcAO5(arr);
+    const ao12 = calcAO12(arr);
+    let bestRec = null;
+    for (const r of sorted) {
+      if (bestRec == null || r.elapsed < bestRec.elapsed) bestRec = r;
+    }
+    return {
+      best: bestVal,
+      bestSeed: bestRec ? bestRec.seed : null,
+      bestEndedAt: bestRec ? bestRec.ended_at : null,
+      mo3, ao5, ao12
+    };
+  }
+
+  async function uploadScore(seed, mode, gameType, elapsed, endedAt) {
+    if (!supabase || !currentUser) return false;
+    const isChallenge = (gameType === 'challenge-bw' || gameType === 'challenge-num'
+                      || gameType === 'daily' || gameType === 'challenge-multi');
+    const isRandom = (gameType === 'practice-random' || gameType === 'practice-multi') || isChallenge;
+
+    try {
+      const username = currentUser.username
+        || (currentUser.user_metadata && currentUser.user_metadata.username)
+        || currentUser.email;
+
+      const endedIso = new Date(endedAt).toISOString();
+
+      // ⭐ 每日挑战：每个用户每关只上传第一次
+      if (gameType === 'daily') {
+        try {
+          const { data: existingRec } = await supabase
+            .from('records')
+            .select('id')
+            .eq('user_id', currentUser.id)
+            .eq('mode', 'daily')
+            .eq('seed', seed)
+            .limit(1)
+            .maybeSingle();
+          if (existingRec) {
+            console.log('[daily] 已上传过，跳过');
+            return true;
+          }
+        } catch (e) {
+          console.warn('[daily] 检查重复失败:', e);
+        }
+      }
+
+      const { error: recErr } = await supabase.from('records').insert({
+        user_id: currentUser.id,
+        username: username,
+        seed: seed,
+        mode: mode,
+        is_random: isRandom,
+        is_challenge: isChallenge,
+        elapsed: elapsed,
+        ended_at: endedIso
+      });
+      if (recErr) throw recErr;
+
+      try {
+        const { data: existingSeed } = await supabase
+          .from('user_seeds')
+          .select('state')
+          .eq('user_id', currentUser.id)
+          .eq('seed', seed)
+          .maybeSingle();
+
+        const baseState = (existingSeed && existingSeed.state && typeof existingSeed.state === 'object' && !Array.isArray(existingSeed.state))
+          ? JSON.parse(JSON.stringify(existingSeed.state)) : {};
+        updateSeedState(baseState, mode, gameType, elapsed, endedAt);
+
+        const { error: upsertErr } = await supabase
+          .from('user_seeds')
+          .upsert({
+            user_id: currentUser.id,
+            seed: seed,
+            username: username,
+            state: baseState,
+            updated_at: endedIso
+          }, { onConflict: 'user_id,seed' });
+        if (upsertErr) throw upsertErr;
+      } catch (seedErr) {
+        console.warn('user_seeds 更新失败（不影响 streak）:', seedErr);
+      }
+
+      // profiles 统计只处理 bw/num/multi（daily 不进入）
+      if (isChallenge && (mode === 'bw' || mode === 'num' || mode === 'multi')) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('total_wins, bw_wins, num_wins, multi_wins, streak_bw, streak_num, streak_multi, records_bw, records_num, records_multi, max_streak_bw, max_streak_num, max_streak_multi')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+
+        let localStreakBw = (profile && Array.isArray(profile.streak_bw)) ? profile.streak_bw.slice() : [];
+        let localStreakNum = (profile && Array.isArray(profile.streak_num)) ? profile.streak_num.slice() : [];
+        let localStreakMulti = (profile && Array.isArray(profile.streak_multi)) ? profile.streak_multi.slice() : [];
+        let bwWins = (profile && profile.bw_wins) || 0;
+        let numWins = (profile && profile.num_wins) || 0;
+        let multiWins = (profile && profile.multi_wins) || 0;
+        let recordsBw = (profile && profile.records_bw) || null;
+        let recordsNum = (profile && profile.records_num) || null;
+        let recordsMulti = (profile && profile.records_multi) || null;
+        let maxStreakBw = (profile && profile.max_streak_bw) || 0;
+        let maxStreakNum = (profile && profile.max_streak_num) || 0;
+        let maxStreakMulti = (profile && profile.max_streak_multi) || 0;
+        const totalWins = ((profile && profile.total_wins) || 0) + 1;
+
+        const doReset = resetStreakOnNextSolve;
+        resetStreakOnNextSolve = false;
+
+        if (mode === 'bw') {
+          if (doReset) localStreakBw = [elapsed];
+          else {
+            localStreakBw.push(elapsed);
+            if (localStreakBw.length > STREAK_MAX) localStreakBw = localStreakBw.slice(-STREAK_MAX);
+          }
+          bwWins += 1;
+          if (localStreakBw.length > maxStreakBw) maxStreakBw = localStreakBw.length;
+        } else if (mode === 'num') {
+          if (doReset) localStreakNum = [elapsed];
+          else {
+            localStreakNum.push(elapsed);
+            if (localStreakNum.length > STREAK_MAX) localStreakNum = localStreakNum.slice(-STREAK_MAX);
+          }
+          numWins += 1;
+          if (localStreakNum.length > maxStreakNum) maxStreakNum = localStreakNum.length;
+        } else if (mode === 'multi') {
+          if (doReset) localStreakMulti = [elapsed];
+          else {
+            localStreakMulti.push(elapsed);
+            if (localStreakMulti.length > STREAK_MAX) localStreakMulti = localStreakMulti.slice(-STREAK_MAX);
+          }
+          multiWins += 1;
+          if (localStreakMulti.length > maxStreakMulti) maxStreakMulti = localStreakMulti.length;
+        }
+
+        const { data: history } = await supabase
+          .from('records')
+          .select('elapsed, seed, ended_at')
+          .eq('user_id', currentUser.id)
+          .eq('mode', mode)
+          .eq('is_challenge', true)
+          .order('ended_at', { ascending: true });
+
+        const stats = computeStatsFromHistory(history || []);
+        const oldRecords = (mode === 'multi' ? recordsMulti : (mode === 'num' ? recordsNum : recordsBw)) || {};
+        const oldObj = (oldRecords && typeof oldRecords === 'object' && !Array.isArray(oldRecords)) ? oldRecords : {};
+        const newRecords = Object.assign({}, oldObj);
+
+        if (stats.best != null && stats.bestSeed != null) {
+          const prevBest = (oldObj.best && typeof oldObj.best === 'object' && oldObj.best.elapsed != null)
+            ? oldObj.best.elapsed : null;
+          if (prevBest == null || stats.best < prevBest) {
+            newRecords.best = {
+              elapsed: stats.best,
+              seed: stats.bestSeed,
+              ended_at: stats.bestEndedAt
+            };
+          }
+        }
+        ['mo3', 'ao5', 'ao12'].forEach(k => {
+          const v = stats[k];
+          if (v == null) return;
+          const prev = (typeof oldObj[k] === 'number') ? oldObj[k] : null;
+          if (prev == null || v < prev) newRecords[k] = v;
+        });
+
+        if (mode === 'bw') recordsBw = newRecords;
+        else if (mode === 'num') recordsNum = newRecords;
+        else recordsMulti = newRecords;
+
+        const updateData = {
+          total_wins: totalWins,
+          bw_wins: bwWins,
+          num_wins: numWins,
+          multi_wins: multiWins,
+          streak_bw: localStreakBw,
+          streak_num: localStreakNum,
+          streak_multi: localStreakMulti,
+          max_streak_bw: maxStreakBw,
+          max_streak_num: maxStreakNum,
+          max_streak_multi: maxStreakMulti,
+          records_bw: recordsBw,
+          records_num: recordsNum,
+          records_multi: recordsMulti,
+          updated_at: new Date().toISOString()
+        };
+
+        if (profile) {
+          const { error: upErr } = await supabase.from('profiles').update(updateData).eq('id', currentUser.id);
+          if (upErr) throw upErr;
+        } else {
+          const { error: insErr } = await supabase.from('profiles').insert({
+            id: currentUser.id,
+            username: username,
+            ...updateData
+          });
+          if (insErr) throw insErr;
+        }
+
+        streakBw = localStreakBw;
+        streakNum = localStreakNum;
+        streakMulti = localStreakMulti;
+      }
+
+      renderHistory();
+      return true;
+    } catch (e) {
+      console.error('上传失败:', e);
+      return false;
+    }
+  }
+
+  async function clearStreakOnServer(mode) {
+    if (!supabase || !currentUser) {
+      if (mode === 'bw') streakBw = [];
+      else if (mode === 'num') streakNum = [];
+      else streakMulti = [];
+      return;
+    }
+    try {
+      const field = mode === 'bw' ? 'streak_bw' : (mode === 'num' ? 'streak_num' : 'streak_multi');
+      const updateData = {};
+      updateData[field] = [];
+      await supabase.from('profiles').update(updateData).eq('id', currentUser.id);
+      if (mode === 'bw') streakBw = [];
+      else if (mode === 'num') streakNum = [];
+      else streakMulti = [];
+    } catch (e) {
+      console.warn('清空 streak 失败:', e);
+    }
+  }
+
+  let authMode = 'login';
+  function showAuthModal(mode) {
+    if (!supabase) { alert('服务尚未就绪，请稍候重试'); return; }
+    authMode = mode;
+    authTitle.textContent = mode === 'login' ? '登录' : '注册';
+    authSubmit.textContent = mode === 'login' ? '登录' : '注册';
+    authUsername.style.display = mode === 'register' ? 'block' : 'none';
+    authSwitch.textContent = mode === 'login' ? '没有账号？去注册' : '已有账号？去登录';
+    authEmail.value = ''; authPassword.value = ''; authUsername.value = '';
+    authModal.classList.add('show');
+  }
+  homeBtnLogin.addEventListener('click', () => showAuthModal('login'));
+  homeBtnRegister.addEventListener('click', () => showAuthModal('register'));
+  gameBtnLogin.addEventListener('click', () => showAuthModal('login'));
+  gameBtnRegister.addEventListener('click', () => showAuthModal('register'));
+  homeBtnLogout.addEventListener('click', async () => { if (supabase) await supabase.auth.signOut(); });
+  authSwitch.addEventListener('click', () => showAuthModal(authMode === 'login' ? 'register' : 'login'));
+  authCancel.addEventListener('click', () => authModal.classList.remove('show'));
+  authSubmit.addEventListener('click', async () => {
+    if (!supabase) { alert('服务尚未就绪'); return; }
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    const username = authUsername.value.trim();
+    if (!email || !password) { alert('请填写邮箱和密码'); return; }
+    if (authMode === 'register' && !username) { alert('请填写用户名'); return; }
+    authSubmit.disabled = true;
+    try {
+      if (authMode === 'login') {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        authModal.classList.remove('show');
+        showToast('登录成功');
+      } else {
+        try {
+          const { data: existing } = await supabase
+            .from('profiles')
+            .select('username')
+            .eq('username', username)
+            .maybeSingle();
+          if (existing) throw new Error('USERNAME_TAKEN');
+        } catch (e) {
+          if (e && e.message === 'USERNAME_TAKEN') {
+            alert('该用户名「' + username + '」已被占用，请更换其他用户名');
+            authSubmit.disabled = false;
+            return;
+          }
+        }
+
+        const { data, error } = await supabase.auth.signUp({
+          email, password,
+          options: { data: { username } }
+        });
+        if (error) throw error;
+
+        if (data.user) {
+          const { error: insertErr } = await supabase
+            .from('profiles')
+            .insert({
+              id: data.user.id,
+              username: username,
+              total_wins: 0, bw_wins: 0, num_wins: 0, multi_wins: 0,
+              streak_bw: [], streak_num: [], streak_multi: [],
+              max_streak_bw: 0, max_streak_num: 0, max_streak_multi: 0,
+              records_bw: null, records_num: null, records_multi: null
+            });
+          if (insertErr) {
+            if (insertErr.code === '23505' ||
+                (insertErr.message && insertErr.message.toLowerCase().indexOf('duplicate') >= 0)) {
+              alert('该用户名「' + username + '」已被占用，请更换其他用户名');
+              authSubmit.disabled = false;
+              return;
+            }
+          }
+        }
+
+        authModal.classList.remove('show');
+        alert(
+          '注册成功！\n\n' +
+          '请前往邮箱完成验证。\n\n' +
+          '注：验证后若显示错误信息，忽略即可，直接回到游戏界面尝试登录即可。'
+        );
+      }
+    } catch (e) {
+      const msg = (e.message || '').toLowerCase();
+      if (msg.includes('email rate limit') || msg.includes('rate limit')) {
+        alert('注册过于频繁，请稍后再试。\n\n（这是 Supabase 免费版的邮件发送限制，建议关闭邮箱验证功能以避免此问题）');
+      } else if (msg.includes('user already registered') || msg.includes('already registered')) {
+        alert('该邮箱已被注册，请直接登录或更换邮箱');
+      } else if (msg.includes('已被占用')) {
+        alert(e.message);
+      } else if (msg.includes('password') && msg.includes('at least')) {
+        alert('密码至少需要 6 位，请重新设置');
+      } else {
+        alert(e.message || '操作失败，请稍后重试');
+      }
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+
+  function calcBest(arr) {
+    if (!arr || arr.length === 0) return null;
+    return Math.min(...arr);
+  }
+  function calcMO3(arr) {
+    if (!arr || arr.length < 3) return null;
+    let best = Infinity;
+    for (let i = 0; i <= arr.length - 3; i++) {
+      const group = arr.slice(i, i + 3);
+      const avg = group.reduce((a, b) => a + b, 0) / 3;
+      if (avg < best) best = avg;
+    }
+    return best;
+  }
+  function calcAO5(arr) {
+    if (!arr || arr.length < 5) return null;
+    let best = Infinity;
+    for (let i = 0; i <= arr.length - 5; i++) {
+      const group = arr.slice(i, i + 5).sort((a, b) => a - b);
+      const trimmed = group.slice(1, 4);
+      const avg = trimmed.reduce((a, b) => a + b, 0) / 3;
+      if (avg < best) best = avg;
+    }
+    return best;
+  }
+  function calcAO12(arr) {
+    if (!arr || arr.length < 12) return null;
+    let best = Infinity;
+    for (let i = 0; i <= arr.length - 12; i++) {
+      const group = arr.slice(i, i + 12).sort((a, b) => a - b);
+      const trimmed = group.slice(1, 11);
+      const avg = trimmed.reduce((a, b) => a + b, 0) / 10;
+      if (avg < best) best = avg;
+    }
+    return best;
+  }
+
+  async function loadRankingAll() {
+    if (!supabase) {
+      rankList.innerHTML = '<div class="rank-empty">服务尚未就绪</div>';
+      return;
+    }
+    rankList.innerHTML = '<div class="rank-empty">加载中...</div>';
+
+    // ⭐ 每日：单独查询 records 表（今日）
+    if (currentRankMode === 'daily') {
+      await loadDailyRanking();
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('username, streak_bw, streak_num, streak_multi, bw_wins, num_wins, multi_wins, records_bw, records_num, records_multi')
+        .limit(500);
+      if (error) throw error;
+
+      const byMode = { bw: [], num: [], multi: [] };
+      if (data && data.length > 0) {
+        data.forEach(prof => {
+          ['bw', 'num', 'multi'].forEach(m => {
+            const arrRaw = m === 'multi' ? prof.streak_multi : (m === 'num' ? prof.streak_num : prof.streak_bw);
+            const arr = Array.isArray(arrRaw) ? arrRaw : [];
+            const recordsRaw = m === 'multi' ? prof.records_multi : (m === 'num' ? prof.records_num : prof.records_bw);
+            const records = (recordsRaw && typeof recordsRaw === 'object' && !Array.isArray(recordsRaw)) ? recordsRaw : {};
+            const storedBest = (records.best && typeof records.best === 'object' && records.best.elapsed != null)
+              ? records.best : null;
+            const best = storedBest ? storedBest.elapsed : calcBest(arr);
+            const bestSeed = storedBest ? storedBest.seed : null;
+            const bestEndedAt = storedBest ? storedBest.ended_at : null;
+            const mo3 = (typeof records.mo3 === 'number') ? records.mo3 : calcMO3(arr);
+            const ao5 = (typeof records.ao5 === 'number') ? records.ao5 : calcAO5(arr);
+            const ao12 = (typeof records.ao12 === 'number') ? records.ao12 : calcAO12(arr);
+            const amount = m === 'multi' ? (prof.multi_wins || 0)
+                        : (m === 'num' ? (prof.num_wins || 0) : (prof.bw_wins || 0));
+            if (best == null && mo3 == null && ao5 == null && ao12 == null && amount === 0) return;
+            byMode[m].push({
+              username: prof.username,
+              best, bestSeed, bestEndedAt,
+              mo3, ao5, ao12,
+              amount
+            });
+          });
+        });
+      }
+
+      allRankingData = byMode;
+      renderRanking();
+    } catch (e) {
+      console.error(e);
+      rankList.innerHTML = '<div class="rank-empty">加载失败</div>';
+    }
+  }
+
+  async function loadDailyRanking() {
+    try {
+      const todaySeed = getDailySeed();
+      const { data, error } = await supabase
+        .from('records')
+        .select('username, elapsed, seed, ended_at')
+        .eq('mode', 'daily')
+        .eq('seed', todaySeed)
+        .eq('is_challenge', true)
+        .order('elapsed', { ascending: true })
+        .limit(100);
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        rankList.innerHTML = '<div class="rank-empty">今日暂无数据</div>';
+        return;
+      }
+      let html = '';
+      data.forEach((item, index) => {
+        html += '<div class="rank-item">' +
+          '<div class="rank-main">' +
+            '<span class="rank-no">' + (index + 1) + '</span>' +
+            '<span class="rank-name">' + (item.username || '匿名') + '</span>' +
+            '<span class="rank-score">' + formatDuration(item.elapsed) + '</span>' +
+          '</div>' +
+        '</div>';
+      });
+      rankList.innerHTML = html;
+    } catch (e) {
+      console.error(e);
+      rankList.innerHTML = '<div class="rank-empty">加载失败</div>';
+    }
+  }
+
+  function renderRanking() {
+    const mode = currentRankMode;
+    const tab = mode === 'bw' ? currentRankTabBw
+              : (mode === 'num' ? currentRankTabNum : currentRankTabMulti);
+    const items = (allRankingData[mode] || []).slice();
+
+    let sorted, scoreFn;
+    if (tab === 'best') {
+      sorted = items.filter(it => it.best != null).sort((a, b) => a.best - b.best);
+      scoreFn = it => formatDuration(it.best);
+    } else if (tab === 'mo3') {
+      sorted = items.filter(it => it.mo3 != null).sort((a, b) => a.mo3 - b.mo3);
+      scoreFn = it => formatDuration(it.mo3);
+    } else if (tab === 'ao5') {
+      sorted = items.filter(it => it.ao5 != null).sort((a, b) => a.ao5 - b.ao5);
+      scoreFn = it => formatDuration(it.ao5);
+    } else if (tab === 'ao12') {
+      sorted = items.filter(it => it.ao12 != null).sort((a, b) => a.ao12 - b.ao12);
+      scoreFn = it => formatDuration(it.ao12);
+    } else {
+      sorted = items.filter(it => it.amount > 0).sort((a, b) => b.amount - a.amount);
+      scoreFn = it => it.amount + ' 次';
+    }
+
+    sorted = sorted.slice(0, 100);
+    if (sorted.length === 0) {
+      rankList.innerHTML = '<div class="rank-empty">暂无数据</div>';
+      return;
+    }
+
+    let html = '';
+    sorted.forEach((item, index) => {
+      html += '<div class="rank-item">' +
+        '<div class="rank-main">' +
+          '<span class="rank-no">' + (index + 1) + '</span>' +
+          '<span class="rank-name">' + (item.username || '匿名') + '</span>' +
+          '<span class="rank-score">' + scoreFn(item) + '</span>' +
+        '</div>';
+      if (tab === 'best' && item.bestSeed != null) {
+        const t = item.bestEndedAt ? formatDateShort(new Date(item.bestEndedAt).getTime()) : '—';
+        html += '<div class="rank-meta">' +
+          '<span class="rank-seed">#' + item.bestSeed + '</span>' +
+          '<span class="rank-time">' + t + '</span>' +
+        '</div>';
+      }
+      html += '</div>';
+    });
+    rankList.innerHTML = html;
+  }
+
+  document.querySelectorAll('.rank-mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rank-mode-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRankMode = btn.dataset.mode;
+
+      // ⭐ 每日模式下隐藏子标签（只有 1 个榜单）
+      if (currentRankMode === 'daily') {
+        rankSubtabs.style.display = 'none';
+      } else {
+        rankSubtabs.style.display = '';
+        const activeRank = currentRankMode === 'bw' ? currentRankTabBw
+                        : (currentRankMode === 'num' ? currentRankTabNum : currentRankTabMulti);
+        document.querySelectorAll('.rank-subtab').forEach(b => {
+          b.classList.toggle('active', b.dataset.rank === activeRank);
+        });
+      }
+      loadRankingAll();
+    });
+  });
+
+  document.querySelectorAll('.rank-subtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.rank-subtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (currentRankMode === 'bw') currentRankTabBw = btn.dataset.rank;
+      else if (currentRankMode === 'num') currentRankTabNum = btn.dataset.rank;
+      else currentRankTabMulti = btn.dataset.rank;
+      renderRanking();
+    });
+  });
+
+  async function loadMyRecords(mode) {
+    if (!supabase) { myRecordsContent.innerHTML = '<div class="records-empty">服务尚未就绪</div>'; return; }
+    if (!currentUser) { myRecordsContent.innerHTML = '<div class="records-empty">请先登录查看个人纪录</div>'; return; }
+    myRecordsContent.innerHTML = '<div class="records-empty">加载中...</div>';
+
+    if (pendingUploadPromise) {
+      try { await pendingUploadPromise; } catch (e) {}
+      pendingUploadPromise = null;
+    }
+
+    try {
+      const tab = mode;
+
+      const { data: allProfiles, error } = await supabase
+        .from('profiles')
+        .select('id, streak_bw, streak_num, streak_multi, bw_wins, num_wins, multi_wins, records_bw, records_num, records_multi, max_streak_bw, max_streak_num, max_streak_multi')
+        .limit(500);
+      if (error) throw error;
+      if (!allProfiles) {
+        myRecordsContent.innerHTML = '<div class="records-empty">暂无数据</div>';
+        return;
+      }
+
+      const myProfile = allProfiles.find(p => p.id === currentUser.id);
+      if (!myProfile) {
+        myRecordsContent.innerHTML = '<div class="records-empty">暂无数据</div>';
+        return;
+      }
+
+      let myStreak;
+      const dbStreak = tab === 'multi' ? myProfile.streak_multi
+                     : (tab === 'num' ? myProfile.streak_num : myProfile.streak_bw);
+      const dbStreakArr = Array.isArray(dbStreak) ? dbStreak : [];
+      const memStreak = tab === 'multi' ? streakMulti
+                     : (tab === 'num' ? streakNum : streakBw);
+
+      if (Array.isArray(memStreak) && memStreak.length > 0) {
+        myStreak = memStreak.slice();
+      } else {
+        myStreak = dbStreakArr;
+      }
+
+      const dbMaxStreak = (tab === 'multi' ? myProfile.max_streak_multi
+                       : (tab === 'num' ? myProfile.max_streak_num : myProfile.max_streak_bw)) || 0;
+      const maxStreak = Math.max(dbMaxStreak, myStreak.length);
+
+      const myRecordsRaw = tab === 'multi' ? myProfile.records_multi
+                         : (tab === 'num' ? myProfile.records_num : myProfile.records_bw);
+      const myRecords = (myRecordsRaw && typeof myRecordsRaw === 'object' && !Array.isArray(myRecordsRaw)) ? myRecordsRaw : {};
+
+      const curBest = calcBest(myStreak);
+      const curMo3 = calcMO3(myStreak);
+      const curAo5 = calcAO5(myStreak);
+      const curAo12 = calcAO12(myStreak);
+      const curStreak = myStreak.length;
+
+      const storedBest = (myRecords.best && typeof myRecords.best === 'object' && myRecords.best.elapsed != null)
+        ? myRecords.best.elapsed : null;
+
+      const best = {
+        best: storedBest != null ? storedBest : curBest,
+        mo3: (typeof myRecords.mo3 === 'number') ? myRecords.mo3 : curMo3,
+        ao5: (typeof myRecords.ao5 === 'number') ? myRecords.ao5 : curAo5,
+        ao12: (typeof myRecords.ao12 === 'number') ? myRecords.ao12 : curAo12,
+        streak: maxStreak
+      };
+      const current = {
+        best: curBest, mo3: curMo3, ao5: curAo5, ao12: curAo12,
+        streak: curStreak
+      };
+
+      const allUsers = allProfiles.map(p => {
+        const arrRaw = tab === 'multi' ? p.streak_multi : (tab === 'num' ? p.streak_num : p.streak_bw);
+        const arr = Array.isArray(arrRaw) ? arrRaw : [];
+        const recRaw = tab === 'multi' ? p.records_multi : (tab === 'num' ? p.records_num : p.records_bw);
+        const rec = (recRaw && typeof recRaw === 'object' && !Array.isArray(recRaw)) ? recRaw : {};
+        const sb = (rec.best && typeof rec.best === 'object' && rec.best.elapsed != null)
+          ? rec.best.elapsed : calcBest(arr);
+        return {
+          id: p.id,
+          best: sb,
+          mo3: (typeof rec.mo3 === 'number') ? rec.mo3 : calcMO3(arr),
+          ao5: (typeof rec.ao5 === 'number') ? rec.ao5 : calcAO5(arr),
+          ao12: (typeof rec.ao12 === 'number') ? rec.ao12 : calcAO12(arr),
+          streak: (tab === 'multi' ? p.max_streak_multi
+                : (tab === 'num' ? p.max_streak_num : p.max_streak_bw)) || 0
+        };
+      });
+
+      const rankOf = (key, desc) => {
+        const filtered = allUsers.filter(x => x[key] != null).sort((a, b) => {
+          return desc ? (b[key] - a[key]) : (a[key] - b[key]);
+        });
+        const idx = filtered.findIndex(x => x.id === currentUser.id);
+        return idx >= 0 ? idx + 1 : null;
+      };
+
+      const ranks = {
+        best: rankOf('best', false),
+        mo3: rankOf('mo3', false),
+        ao5: rankOf('ao5', false),
+        ao12: rankOf('ao12', false),
+        streak: rankOf('streak', true)
+      };
+
+      renderMyRecords(current, best, ranks);
+    } catch (e) {
+      console.error('加载个人纪录失败:', e);
+      myRecordsContent.innerHTML = '<div class="records-empty">加载失败</div>';
+    }
+  }
+
+  function renderMyRecords(current, best, ranks) {
+    const rows = [
+      { label: 'Best',   key: 'best',   unit: 'time' },
+      { label: 'MO3',    key: 'mo3',    unit: 'time' },
+      { label: 'AO5',    key: 'ao5',    unit: 'time' },
+      { label: 'AO12',   key: 'ao12',   unit: 'time' },
+      { label: 'Streak', key: 'streak', unit: 'count' }
+    ];
+    const fmt = (val, unit) => {
+      if (val == null) return '—';
+      if (unit === 'count') return val + ' 次';
+      return formatTimer(val);
+    };
+    let html = '<div class="records-grid">';
+    html += '<div class="records-cell header label">项目</div>';
+    html += '<div class="records-cell header">当前</div>';
+    html += '<div class="records-cell header">最好</div>';
+    html += '<div class="records-cell header">排名</div>';
+    rows.forEach(row => {
+      html += '<div class="records-cell label">' + row.label + '</div>';
+      html += '<div class="records-cell value-current">' + fmt(current[row.key], row.unit) + '</div>';
+      html += '<div class="records-cell value-best">' + fmt(best[row.key], row.unit) + '</div>';
+      html += '<div class="records-cell value-rank">' + (ranks[row.key] ? ('#' + ranks[row.key]) : '—') + '</div>';
+    });
+    html += '</div>';
+    myRecordsContent.innerHTML = html;
+  }
+
+  // ⭐ 进入游戏界面（不自动生成关卡；有进度则恢复，无进度则空白）
+  async function enterGameScreen() {
+    homeScreen.classList.add('hidden');
+    gameScreen.classList.add('active');
+
+    if (currentUser && supabase) {
+      await pullProgressFromCloud();
+    }
+
+    if (!loadProgressForCurrentMode()) {
+      showBlankState();
+    }
+    updateModeUI();
+  }
+
+  // ⭐ 进入每日挑战界面（不自动生成关卡，等用户点"新游戏"）
+  async function enterDailyChallengeScreen() {
+    homeScreen.classList.add('hidden');
+    gameScreen.classList.add('active');
+
+    if (currentUser && supabase) {
+      await pullProgressFromCloud();
+    }
+
+    const todaySeed = getDailySeed();
+    const existing = getProgressForMode('daily');
+
+    if (existing && existing.seed === todaySeed && !existing.solved && !existing.abandoned) {
+      if (!loadProgressForCurrentMode()) {
+        showBlankState();
+      }
+    } else {
+      showBlankState();
+    }
+    updateModeUI();
+  }
+
+  async function startMode(action) {
+    if (currentSeed && gameScreen.classList.contains('active')) {
+      saveProgress();
+    }
+
+    // ⭐ 未登录提醒
+    if (!currentUser) {
+      const ok = confirm(
+        '当前未登录。\n\n' +
+        '未登录状态下，游戏数据仅保存在当前设备本地，不会上传到云端，也无法跨设备同步。\n\n' +
+        '确定要进入吗？（可稍后登录）'
+      );
+      if (!ok) return;
+    }
+
+    if (action === 'practice-basic') {
+      const r = getProgressForMode('practice-random');
+      const s = getProgressForMode('practice-specify');
+      let key = 'practice-random';
+      if (r && s) key = (s.saved || 0) > (r.saved || 0) ? 'practice-specify' : 'practice-random';
+      else if (s) key = 'practice-specify';
+      gameMode = 'practice';
+      challengeSubMode = 'bw';
+      gameTypeKey = key;
+      digitalMode = false;
+      colorMode = false;
+      isRandomChallenge = key === 'practice-random';
+      await enterGameScreen();
+    } else if (action === 'practice-ternary') {
+      const r = getProgressForMode('practice-multi');
+      const s = getProgressForMode('practice-multi-specify');
+      let key = 'practice-multi';
+      if (r && s) key = (s.saved || 0) > (r.saved || 0) ? 'practice-multi-specify' : 'practice-multi';
+      else if (s) key = 'practice-multi-specify';
+      gameMode = 'practice';
+      challengeSubMode = 'bw';
+      gameTypeKey = key;
+      digitalMode = false;
+      colorMode = false;
+      isRandomChallenge = key === 'practice-multi';
+      await enterGameScreen();
+    } else if (action === 'challenge-bw') {
+      gameMode = 'challenge';
+      challengeSubMode = 'bw';
+      gameTypeKey = 'challenge-bw';
+      digitalMode = false;
+      colorMode = false;
+      isRandomChallenge = true;
+      await enterGameScreen();
+    } else if (action === 'challenge-num') {
+      gameMode = 'challenge';
+      challengeSubMode = 'num';
+      gameTypeKey = 'challenge-num';
+      digitalMode = true;
+      colorMode = false;
+      isRandomChallenge = true;
+      await enterGameScreen();
+    } else if (action === 'challenge-ternary') {
+      gameMode = 'challenge';
+      challengeSubMode = 'bw';
+      gameTypeKey = 'challenge-multi';
+      digitalMode = false;
+      colorMode = false;
+      isRandomChallenge = true;
+      await enterGameScreen();
+    } else if (action === 'daily') {
+      gameMode = 'challenge';
+      challengeSubMode = 'num';
+      gameTypeKey = 'daily';
+      digitalMode = true;
+      colorMode = false;
+      isRandomChallenge = false;
+      await enterDailyChallengeScreen();
+    }
+  }
+
+  function backToHome() {
+    if (currentSeed) saveProgress();
+    gameScreen.classList.remove('active');
+    homeScreen.classList.remove('hidden');
+    stopTimer();
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => startMode(btn.dataset.action));
+  });
+
+  btnBack.addEventListener('click', backToHome);
+  homeBtnHistory.addEventListener('click', openHistory);
+  homeBtnHelp.addEventListener('click', openRules);
+  btnHelp.addEventListener('click', openRules);
+  btnFullscreen.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', updateFullscreenIcon);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+  document.addEventListener('msfullscreenchange', updateFullscreenIcon);
+  rulesClose.addEventListener('click', closeRules);
+  rulesModal.addEventListener('click', (e) => { if (e.target === rulesModal) closeRules(); });
+
+  homeBtnLeaderboard.addEventListener('click', () => {
+    currentRankMode = 'bw';
+    currentRankTabBw = 'best';
+    currentRankTabNum = 'best';
+    currentRankTabMulti = 'best';
+    rankSubtabs.style.display = '';
+    document.querySelectorAll('.rank-mode-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === 'bw');
+    });
+    document.querySelectorAll('.rank-subtab').forEach(b => {
+      b.classList.toggle('active', b.dataset.rank === 'best');
+    });
+    leaderboardModal.classList.add('show');
+    loadRankingAll();
+  });
+
+  btnLeaderboard.addEventListener('click', () => {
+    currentRankMode = 'bw';
+    currentRankTabBw = 'best';
+    currentRankTabNum = 'best';
+    currentRankTabMulti = 'best';
+    rankSubtabs.style.display = '';
+    document.querySelectorAll('.rank-mode-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === 'bw');
+    });
+    document.querySelectorAll('.rank-subtab').forEach(b => {
+      b.classList.toggle('active', b.dataset.rank === 'best');
+    });
+    leaderboardModal.classList.add('show');
+    loadRankingAll();
+  });
+
+  leaderboardClose.addEventListener('click', () => leaderboardModal.classList.remove('show'));
+  leaderboardModal.addEventListener('click', (e) => { if (e.target === leaderboardModal) leaderboardModal.classList.remove('show'); });
+
+  homeBtnDaily.addEventListener('click', () => {
+    startMode('daily');
+  });
+
+  homeBtnTheme.addEventListener('click', toggleTheme);
+
+  homeBtnMyRecords.addEventListener('click', () => {
+    if (!currentUser) { alert('请先登录后再查看个人纪录'); return; }
+    currentRecordTab = 'bw';
+    myRecordTabs.forEach(t => t.classList.toggle('active', t.dataset.recordtab === 'bw'));
+    myRecordsModal.classList.add('show');
+    loadMyRecords('bw');
+  });
+  myRecordsClose.addEventListener('click', () => myRecordsModal.classList.remove('show'));
+  myRecordsModal.addEventListener('click', (e) => { if (e.target === myRecordsModal) myRecordsModal.classList.remove('show'); });
+  myRecordTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      myRecordTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentRecordTab = tab.dataset.recordtab;
+      loadMyRecords(currentRecordTab);
+    });
+  });
+
+  // ⭐ 挑战/每日模式：新游戏按钮
+  btnMainAction.addEventListener('click', async () => {
+    if (gameTypeKey === 'daily') {
+      // 每日挑战：点击后生成当日关卡（如已有进度，确认后重新开始）
+      if (!currentSeed) {
+        generateChallenge(getDailySeed(), false, false);
+      } else {
+        const ok = confirm('每日挑战已经开始。\n\n确定要重新开始吗？\n（重新通关不会覆盖已上传的首次成绩）');
+        if (!ok) return;
+        generateChallenge(getDailySeed(), false, false);
+      }
+      return;
+    }
+
+    if (gameMode === 'challenge') {
+      // 空白状态：直接生成新关卡
+      if (!currentSeed) {
+        generateChallenge(pickNewSeed(), false, true);
+        return;
+      }
+      // 已有进度：确认后放弃
+      if (isMultiColorMode()) {
+        if (!solved && !abandoned) {
+          const ok = confirm(
+            '当前挑战尚未完成。\n\n' +
+            '开始新游戏将放弃当前挑战并作废本局成绩。\n\n' +
+            '确定要开始新游戏吗？'
+          );
+          if (!ok) return;
+          abandoned = true;
+          stopTimer();
+          scheduleSaveProgress();
+        }
+        generateChallenge(pickNewSeed(), false, true);
+        return;
+      }
+      const curStreak = getCurrentStreakArr();
+      const hasStreak = Array.isArray(curStreak) && curStreak.length > 0;
+
+      if (!solved && !abandoned && hasStreak) {
+        const modeText = digitalMode ? '有数字' : '无数字';
+        const ok = confirm(
+          '当前挑战尚未完成。\n\n' +
+          '开始新游戏将放弃当前挑战，并打断你在「' + modeText + '」模式下的连续成绩记录。\n\n' +
+          '确定要开始新游戏吗？'
+        );
+        if (!ok) return;
+        await clearStreakOnServer(digitalMode ? 'num' : 'bw');
+        abandoned = true;
+        stopTimer();
+        resetStreakOnNextSolve = true;
+        scheduleSaveProgress();
+      } else if (!solved && !abandoned) {
+        abandoned = true;
+        stopTimer();
+        scheduleSaveProgress();
+      }
+      generateChallenge(pickNewSeed(), false, true);
+    }
+  });
+
+  // ⭐ 练习模式：随机生成
+  btnRandomNew.addEventListener('click', () => {
+    if (gameTypeKey === 'practice-specify') gameTypeKey = 'practice-random';
+    else if (gameTypeKey === 'practice-multi-specify') gameTypeKey = 'practice-multi';
+    isRandomChallenge = true;
+    updateModeUI();
+    generateChallenge(pickNewSeed(), false, true);
+  });
+
+  // ⭐ 练习模式：指定编号
+  btnSpecifyNew.addEventListener('click', async () => {
+    const input = await showInputModal('');
+    if (input === null) return;
+    const n = Number(String(input).trim());
+    if (!Number.isInteger(n) || n < 1 || n > 100000) {
+      alert('编号无效，请输入 1 ~ 100000 之间的整数。');
+      return;
+    }
+    if (!checkSeedAlreadySolved(n)) return;
+    if (gameTypeKey === 'practice-random') gameTypeKey = 'practice-specify';
+    else if (gameTypeKey === 'practice-multi') gameTypeKey = 'practice-multi-specify';
+    isRandomChallenge = false;
+    updateModeUI();
+    generateChallenge(n, false, false);
+  });
+
+  btnReset.addEventListener('click', resetBoard);
+  btnAnswer.addEventListener('click', toggleAnswerMode);
+  btnUndo.addEventListener('click', () => { if (answerMode) return; popUndo(); });
+  btnRedo.addEventListener('click', () => { if (answerMode) return; popRedo(); });
+
+  historyClose.addEventListener('click', closeHistory);
+  historyClear.addEventListener('click', () => {
+    if (!confirm('确定清空全部本地历史记录吗？（云端记录不会删除）')) return;
+    try {
+      localStorage.removeItem(getStorageKey(STORAGE_SUCCESS));
+      localStorage.removeItem(getStorageKey(STORAGE_PROGRESS));
+    } catch (e) {}
+    if (currentUser) pullRecordsFromCloud(true);
+    else renderHistory();
+  });
+  historyModal.addEventListener('click', (e) => { if (e.target === historyModal) closeHistory(); });
+
+  boardEl.addEventListener('pointerdown', onBoardPointerDown);
+  boardEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  digitSwitch.addEventListener('click', () => {
+    if (gameMode !== 'practice' || isMultiColorMode() || gameTypeKey === 'daily' || !currentSeed) return;
+    digitalMode = !digitalMode;
+    updateModeUI(); renderPool(); updateBoardView();
+    if (answerMode) renderPiecesLayer();
+    checkWin(); scheduleSaveProgress();
+  });
+
+  colorSwitch.addEventListener('click', () => {
+    if (isMultiColorMode() || !currentSeed) return;
+    colorMode = !colorMode;
+    updateModeUI(); renderPool(); updateBoardView();
+    if (answerMode) renderPiecesLayer();
+    scheduleSaveProgress();
+  });
+
+  targetSwitch.addEventListener('click', () => {
+    if (!targetGrid || answerMode || !currentSeed) return;
+    cancelPendingTap();
+    showingTarget = !showingTarget;
+    updateBoardView(); renderPiecesLayer(); updateModeUI();
+  });
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const prev = BOARD_CELL + '|' + POOL_SLOT;
+      computeSizes();
+      const next = BOARD_CELL + '|' + POOL_SLOT;
+      if (prev !== next) { buildBoard(); renderAll(); }
+    }, 160);
+  });
+
+  function initApp() {
+    initTheme();
+    computeSizes();
+    buildBoard();
+    renderAll();
+    updateUserUI();
+    updateFullscreenIcon();
+    poolEl.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  initApp();
+
+  waitForSupabase(50).then(() => {
+    updateUserUI();
+  });
+
+})();
+</script>
+</body>
+</html>
