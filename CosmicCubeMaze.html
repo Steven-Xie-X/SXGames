@@ -74,13 +74,13 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .status:before{content:"";width:8px;height:8px;border-radius:50%;background:#91a9c8;flex:0 0 auto}
 .status.warn{border-color:rgba(244,184,81,.3);color:#f4d9a8}.status.warn:before{background:#e9ac44}
 .status.success{border-color:rgba(64,215,147,.3);color:#a9f0ce}.status.success:before{background:#3dd392}
-.net-scroll{
+.net-mode-switch{display:none}\n.net-scroll{
   width:100%;min-width:0;max-width:100%;overflow:auto;padding:12px;border:1px solid rgba(177,202,232,.13);border-radius:13px;
   background:rgba(8,20,36,.35);overscroll-behavior:contain;scrollbar-width:thin;touch-action:none;position:relative;
 }
 .net{
   display:grid;grid-template-columns:repeat(4,var(--face));grid-template-rows:repeat(3,var(--face));
-  width:max-content;margin:0 auto;user-select:none;transform-origin:0 0;will-change:transform;touch-action:none;
+  width:max-content;margin:0 auto;user-select:none;transform-origin:0 0;touch-action:none;
 }
 .face{
   width:var(--face);height:var(--face);display:grid;position:relative;
@@ -249,6 +249,23 @@ select.setting-input{cursor:pointer;color-scheme:dark}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1100px){
   .content{grid-template-columns:1fr}.sidecol{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Keep the maze strictly inside its fixed viewing window on phones and tablets. */
+  .net-scroll{
+    width:100%;max-width:100%;height:min(62vh,620px);min-height:320px;
+    padding:8px;overflow:hidden;display:block;position:relative;
+    touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+    contain:paint;isolation:isolate;
+  }
+  .net{position:absolute;left:8px;top:8px;margin:0;touch-action:none}
+  .net-scroll,.net-scroll *{touch-action:none}
+  .net-mode-switch{
+    display:inline-flex;align-items:center;justify-content:center;position:absolute;
+    right:10px;top:10px;z-index:20;min-height:34px;padding:6px 11px;
+    border:1px solid rgba(174,201,235,.42);border-radius:9px;
+    background:rgba(12,27,46,.92);color:#eaf3ff;font-size:12px;font-weight:750;
+    letter-spacing:.2px;touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.2)
+  }
+  .net-mode-switch[aria-pressed="true"]{background:#367ce8;border-color:#75aaff;color:#fff}
 }
 @media(max-width:760px){
   html,body{width:100%;max-width:100%;overflow-x:hidden}
@@ -268,8 +285,22 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   .board-heading-title{width:100%;flex-wrap:wrap;align-items:center;justify-content:space-between}
   .board-heading h2{font-size:15px}
   .hint-pill{font-size:10px;padding:5px 7px}
-  .net-scroll{width:100%;max-width:100%;height:min(55vh,520px);min-height:280px;padding:8px;overflow:hidden;display:block;touch-action:none;overscroll-behavior:contain}
-  .net{flex:0 0 auto;margin:0;position:absolute;left:0;top:0}
+  .net-scroll{
+    width:100%;max-width:100%;height:min(62vh,620px);min-height:320px;
+    padding:8px;overflow:hidden;display:block;position:relative;
+    touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+  }
+  .net{flex:0 0 auto;margin:0;position:absolute;left:8px;top:8px;touch-action:none}
+  .net-scroll,.net-scroll *{touch-action:none}
+  .net-mode-switch{
+    display:inline-flex;align-items:center;justify-content:center;position:absolute;right:10px;top:10px;z-index:20;
+    min-height:34px;padding:6px 11px;border:1px solid rgba(174,201,235,.42);
+    border-radius:9px;background:rgba(12,27,46,.92);color:#eaf3ff;
+    font-size:12px;font-weight:750;letter-spacing:.2px;touch-action:manipulation;
+    box-shadow:0 2px 8px rgba(0,0,0,.2)
+  }
+  .net-mode-switch[aria-pressed="true"]{background:#367ce8;border-color:#75aaff;color:#fff}
+
   .legend{justify-content:center;gap:9px 13px;padding:10px 2px 0}
   .legend-item{font-size:11px}
   .legend-note{text-align:center;font-size:10px}
@@ -356,7 +387,10 @@ select.setting-input{cursor:pointer;color-scheme:dark}
 
       </div>
       <div class="status" id="status" role="status" aria-live="polite">请从两个紫色端点中任意一端出发，找出它们之间唯一的通路。</div>
-      <div class="net-scroll" id="net-scroll"><div class="net" id="net" aria-label="六面迷宫展开图"></div></div>
+      <div class="net-scroll" id="net-scroll">
+        <button class="net-mode-switch" id="netPanModeBtn" type="button" aria-pressed="false">✋ 移动视图</button>
+        <div class="net" id="net" aria-label="六面迷宫展开图"></div>
+      </div>
       <div class="legend">
         <span class="legend-item"><i class="swatch" style="background:var(--purple)"></i> 紫色端点</span>
         <span class="legend-item"><i class="swatch" style="background:#111"></i> 已绘制路径</span>
@@ -374,7 +408,7 @@ select.setting-input{cursor:pointer;color-scheme:dark}
 
       <section class="card side-card">
         <h3>3D 立体辅助观察</h3>
-        <p class="side-note">可拖动立方体旋转视角；当前贴片、紫格和已绘制黑格会同步显示。</p>
+        <p class="side-note">点击“移动视图”后可在展开图任意位置单指拖动；双指始终支持缩放和平移。切回“绘制路径”可单指绘制黑格。</p>
         <div class="cube-scene" id="cubeScene"><div class="cube" id="cube"></div></div>
         <p class="side-note cube-help">拖动魔方空白处可旋转视角；单击一个面可顺时针转动该面，按住该面左右滑动可选择转动方向。</p>
         <div class="side-actions cube-actions history-actions">
@@ -905,34 +939,62 @@ function patternCoordForDisplayFrame(tile,r,c,displayFrame){
 function patternCoordForDisplay(tile,r,c){
   return patternCoordForDisplayFrame(tile,r,c,FRAME[tile.face]);
 }
-let netZoom=1,netPanX=0,netPanY=0,netBaseCell=1;
+let netZoom=1,netPanX=0,netPanY=0,netBaseCell=1,netManualPan=false;
 function netViewportSize(){
   const el=$("net-scroll"),r=el?.getBoundingClientRect();
-  const mobile=window.matchMedia("(max-width:760px)").matches;
-  const width=Math.max(120,(r?.width||window.innerWidth)-16);
-  const height=mobile
-    ?Math.max(180,(r?.height||Math.min(window.innerHeight*.55,520))-16)
+  const compact=window.matchMedia("(max-width:1100px)").matches;
+  // On compact screens use the real clipping box (client size includes padding,
+  // excludes the border); this keeps centering and pan bounds tied to the panel.
+  const width=compact&&el?Math.max(120,el.clientWidth):Math.max(120,(r?.width||window.innerWidth)-24);
+  const height=compact&&el?Math.max(180,el.clientHeight)
     :Math.max(180,Math.min(window.innerHeight-360,Math.max(240,(r?.height||600)-24)));
   return {width,height};
 }
 function clampNetPan(){
-  const view=netViewportSize(),info=NET_INFOS[activeNetIndex],n=config.boardSize;
-  const w=info.width*3*n*netBaseCell*netZoom,h=info.height*3*n*netBaseCell*netZoom;
-  netPanX=Math.max(Math.min(0,view.width-w),Math.min(0,netPanX));
-  netPanY=Math.max(Math.min(0,view.height-h),Math.min(0,netPanY));
-  if(netZoom<=1.001){
-    if(window.matchMedia("(max-width:760px)").matches){
-      netPanX=Math.max(0,(view.width-w)/2);netPanY=Math.max(0,(view.height-h)/2);
-    }else{netPanX=0;netPanY=0;}
+  const view=netViewportSize();
+  // Use the live layout dimensions, not a pre-zoom estimate.
+  const w=net.offsetWidth||0,h=net.offsetHeight||0;
+  const compact=window.matchMedia("(max-width:1100px)").matches;
+  const baseLeft=compact?(net.offsetLeft||0):0;
+  const baseTop=compact?(net.offsetTop||0):0;
+
+  if(compact){
+    // Permit movement in both directions even at 100% when the net is smaller
+    // than the viewport, while never allowing it to escape the clipping panel.
+    const edgeX=view.width-baseLeft-w,edgeY=view.height-baseTop-h;
+    const minX=Math.min(-baseLeft,edgeX),maxX=Math.max(-baseLeft,edgeX);
+    const minY=Math.min(-baseTop,edgeY),maxY=Math.max(-baseTop,edgeY);
+    if(netZoom<=1.001&&!netManualPan){
+      netPanX=(view.width-w)/2-baseLeft;
+      netPanY=(view.height-h)/2-baseTop;
+    }else{
+      netPanX=Math.max(minX,Math.min(maxX,netPanX));
+      netPanY=Math.max(minY,Math.min(maxY,netPanY));
+    }
+  }else{
+    const minX=Math.min(0,view.width-w),minY=Math.min(0,view.height-h);
+    netPanX=Math.max(minX,Math.min(0,netPanX));
+    netPanY=Math.max(minY,Math.min(0,netPanY));
+    if(netZoom<=1.001){netPanX=0;netPanY=0;}
   }
 }
 function updateNetTransform(){
+  // Scale the grid's real CSS dimensions instead of scaling a composited bitmap.
+  // This keeps the maze edges and small cells sharp at every zoom level.
+  const cell=netBaseCell*netZoom,n=config.boardSize,sticker=cell*n,face=sticker*3;
+  const root=document.documentElement;
+  root.style.setProperty("--micro",`${cell}px`);
+  root.style.setProperty("--sticker",`${sticker}px`);
+  root.style.setProperty("--face",`${face}px`);
   clampNetPan();
-  net.style.transform=`translate(${netPanX}px,${netPanY}px) scale(${netZoom})`;
+  // Integer translation avoids sub-pixel antialiasing on the fine maze grid.
+  net.style.transform=`translate(${Math.round(netPanX)}px,${Math.round(netPanY)}px)`;
 }
 function setBoardDimensions(){
   const n=config.boardSize,info=NET_INFOS[activeNetIndex],view=netViewportSize();
-  const cellW=(view.width-4)/(info.width*3*n),cellH=(view.height-4)/(info.height*3*n);
+  const compact=window.matchMedia("(max-width:1100px)").matches;
+  const inset=compact?20:4;
+  const cellW=(view.width-inset)/(info.width*3*n),cellH=(view.height-inset)/(info.height*3*n);
   const fitScale=window.matchMedia("(max-width:760px)").matches ? 0.86 : 1;
   netBaseCell=Math.max(.85,Math.min(14,cellW,cellH)*fitScale);
   const sticker=netBaseCell*n,face=sticker*3;
@@ -1078,14 +1140,16 @@ function beginDraw(el){
   dragging=true;touched=new Set();drawMode=drawSet.has(k)?"erase":"fill";handleDrawCell(el);
 }
 net.addEventListener("pointerdown",e=>{
-  // Drawing belongs only to cells. If a background pan/pinch is already active,
-  // do not let a second finger that enters the net start a drawing stroke.
-  if(e.pointerType==="touch"&&activePointers.size>0)return;
+  // Touch screens use the native Touch Events handlers below; this path is mouse/pen only.
+  if(e.pointerType==="touch")return;
+  // Draw mode: single-finger strokes paint. Pan mode reserves the whole panel for movement.
+  if(netInteractionMode==="pan")return;
+  if(e.pointerType==="touch"&&activePointers.size>1)return;
   const el=e.target.closest(".micro.passage");if(!el)return;
   e.preventDefault();beginDraw(el);
 });
 window.addEventListener("pointermove",e=>{
-  if(!dragging)return;
+  if(e.pointerType==="touch"||!dragging)return;
   const under=document.elementFromPoint(e.clientX,e.clientY);
   const el=under&&under.closest?under.closest(".micro.passage"):null;
   if(el&&net.contains(el))handleDrawCell(el);
@@ -1095,8 +1159,8 @@ function stopDraw(){
   if(isSolved())checkProgress();
   else status("路径已更新。可继续单击或拖动绘制黑格，也可以点击“检查路径”。");
 }
-window.addEventListener("pointerup",stopDraw);
-window.addEventListener("pointercancel",stopDraw);
+window.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")stopDraw()});
+window.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")stopDraw()});
 net.addEventListener("keydown",e=>{
   const el=e.target.closest(".micro.passage");if(!el||!(e.key==="Enter"||e.key===" "))return;
   e.preventDefault();const k=el.dataset.cell;if(!k||endpointKeys.has(k))return;
@@ -1432,7 +1496,7 @@ function newGame(id){
   solutionCells=maze.solutionCells;
   tiles=base;scramble(tiles);
   activeNetIndex=config.netStyle==="random"?rand(NET_INFOS.length):Math.max(0,Math.min(10,Number(config.netStyle)-1));
-  netZoom=1;netPanX=0;netPanY=0;
+  netZoom=1;netPanX=0;netPanY=0;netManualPan=false;
   cubeMoveHistory=[];cubeRedoHistory=[];updateCubeHistoryButtons();
   endpointKeys=new Set([solutionCells[0].key,solutionCells[solutionCells.length-1].key]);
   solutionInner=new Set(solutionCells.slice(1,-1).map(c=>c.key));
@@ -1591,89 +1655,256 @@ function finishCubeGesture(e){
 cubeScene.addEventListener("pointerup",finishCubeGesture);
 cubeScene.addEventListener("pointercancel",e=>{if(cubeGesture?.pointerId===e.pointerId)cubeGesture=null});
 
-function changeNetZoom(delta){
-  netZoom=Math.max(.55,Math.min(2.2,Math.round((netZoom+delta)*100)/100));
-  setBoardDimensions();
-  renderMain();
-}
-$("netZoomIn").addEventListener("click",()=>changeNetZoom(.15));
-$("netZoomOut").addEventListener("click",()=>changeNetZoom(-.15));
-$("netZoomFit").addEventListener("click",()=>{
-  netZoom=1;
-  setBoardDimensions();
-  renderMain();
+// Fixed board-panel interaction model:
+// 1) The entire .net-scroll is the fixed interaction viewport.
+// 2) Two-finger pinch + two-finger translation works anywhere in this panel,
+//    including directly over the colored maze cells.
+// 3) A single finger on a white passage cell draws/erases.
+// 4) A single finger on the panel background (not a passage cell) pans when zoomed.
+// 5) When a second finger joins an in-progress stroke, the tentative stroke is rolled back.
+const netViewport=$("net-scroll");
+const netPanModeBtn=$("netPanModeBtn");
+netPanModeBtn.addEventListener("pointerdown",e=>e.stopPropagation());
+netPanModeBtn.addEventListener("click",()=>{
+  netInteractionMode=netInteractionMode==="draw"?"pan":"draw";
+  const pan=netInteractionMode==="pan";
+  netPanModeBtn.setAttribute("aria-pressed",String(pan));
+  netPanModeBtn.textContent=pan?"✋ 移动中":"✎ 绘制路径";
+  netPanModeBtn.title=pan?"单指拖动展开图移动视图；双指可缩放和平移":"单指点击或拖动白色通路绘制黑格；双指可缩放和平移";
 });
 
-// Interaction zones are deliberately separated:
-// - Inside a face (.face/.micro): draw or erase black cells.
-// - Outside every face, on the dark canvas: pinch to zoom and drag to pan.
-const netViewport=$("net-scroll");
-let activePointers=new Map(),gestureState=null;
+let activePointers=new Map(),gestureState=null,drawSnapshot=null;
+let netInteractionMode="draw";
+
 function pointInNetViewport(e){
   const r=netViewport.getBoundingClientRect();
   return{x:e.clientX-r.left,y:e.clientY-r.top};
 }
 function midpoint(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function applyZoomAt(z,cx,cy,contentX,contentY){
+function applyPanelZoom(z,centerX,centerY,contentX,contentY){
   netZoom=Math.max(1,Math.min(5,z));
-  netPanX=cx-contentX*netZoom;netPanY=cy-contentY*netZoom;
+  netManualPan=netZoom>1.001;
+  netPanX=centerX-(net.offsetLeft||0)-contentX*netZoom;
+  netPanY=centerY-(net.offsetTop||0)-contentY*netZoom;
   updateNetTransform();
 }
+
 netViewport.addEventListener("pointerdown",e=>{
-  // A real face is a drawing-only zone. Do not capture or prevent its pointer.
-  if(e.target.closest?.(".face"))return;
-  // If a cell stroke began first, a later finger outside the map must not pan.
-  if(dragging)return;
+  if(e.pointerType==="touch")return;
   const p=pointInNetViewport(e);
-  try{netViewport.setPointerCapture(e.pointerId)}catch{}
+  if(activePointers.size===0)drawSnapshot=new Set(drawSet);
   activePointers.set(e.pointerId,p);
+  try{netViewport.setPointerCapture(e.pointerId)}catch{}
+
   if(activePointers.size===1){
-    gestureState={kind:"one",start:p,panX:netPanX,panY:netPanY,moved:false};
+    const passage=e.target.closest?.(".micro.passage");
+    gestureState={
+      kind:(netInteractionMode==="pan"||!passage)?"pan":"draw",
+      start:p,
+      panX:netPanX,
+      panY:netPanY,
+      moved:false
+    };
   }else if(activePointers.size===2){
-    const pts=[...activePointers.values()],mid=midpoint(pts[0],pts[1]);
-    gestureState={kind:"pinch",dist:Math.max(1,distance(pts[0],pts[1])),zoom:netZoom,
-      contentX:(mid.x-netPanX)/netZoom,contentY:(mid.y-netPanY)/netZoom,moved:false};
+    // A second finger converts the interaction to a view gesture.
+    // Roll back any provisional single-finger drawing before zooming/panning.
+    if(dragging){
+      dragging=false;
+      touched.clear();
+      if(drawSnapshot)drawSet=new Set(drawSnapshot);
+      renderMain();
+    }
+    const pts=[...activePointers.values()];
+    const mid=midpoint(pts[0],pts[1]);
+    gestureState={
+      kind:"pinch",
+      startDistance:Math.max(1,distance(pts[0],pts[1])),
+      startZoom:netZoom,
+      startMid:mid,
+      contentX:(mid.x-(net.offsetLeft||0)-netPanX)/netZoom,
+      contentY:(mid.y-(net.offsetTop||0)-netPanY)/netZoom
+    };
+    e.preventDefault();
+  }else if(activePointers.size>2){
+    // Ignore extra fingers rather than destabilizing the active two-finger gesture.
     e.preventDefault();
   }
 },true);
+
 netViewport.addEventListener("pointermove",e=>{
   if(!activePointers.has(e.pointerId))return;
-  const p=pointInNetViewport(e);activePointers.set(e.pointerId,p);
+  const p=pointInNetViewport(e);
+  activePointers.set(e.pointerId,p);
+
   if(activePointers.size>=2&&gestureState?.kind==="pinch"){
-    const pts=[...activePointers.values()],mid=midpoint(pts[0],pts[1]);
-    const d=distance(pts[0],pts[1]);
-    applyZoomAt(gestureState.zoom*d/gestureState.dist,mid.x,mid.y,gestureState.contentX,gestureState.contentY);
-    gestureState.moved=true;
+    const pts=[...activePointers.values()].slice(0,2);
+    const mid=midpoint(pts[0],pts[1]);
+    const currentDistance=Math.max(1,distance(pts[0],pts[1]));
+    const nextZoom=gestureState.startZoom*currentDistance/gestureState.startDistance;
+
+    // Midpoint movement pans; distance change zooms. Both work simultaneously.
+    applyPanelZoom(
+      nextZoom,
+      mid.x,
+      mid.y,
+      gestureState.contentX,
+      gestureState.contentY
+    );
     e.preventDefault();
-  }else if(activePointers.size===1&&gestureState?.kind==="one"&&netZoom>1.001){
-    const dx=p.x-gestureState.start.x,dy=p.y-gestureState.start.y;
-    if(Math.abs(dx)+Math.abs(dy)>3)gestureState.moved=true;
-    netPanX=gestureState.panX+dx;netPanY=gestureState.panY+dy;
+  }else if(activePointers.size===1&&gestureState?.kind==="pan"){
+    const dx=p.x-gestureState.start.x;
+    const dy=p.y-gestureState.start.y;
+    if(Math.abs(dx)+Math.abs(dy)>2)gestureState.moved=true;
+    netPanX=gestureState.panX+dx;
+    netPanY=gestureState.panY+dy;
+    netManualPan=true;
     updateNetTransform();
     e.preventDefault();
   }
-});
-function finishNetPointer(e){
+},true);
+
+function finishPanelPointer(e){
   if(!activePointers.has(e.pointerId))return;
-  const wasLast=activePointers.size===1;
   activePointers.delete(e.pointerId);
-  if(wasLast){
+
+  if(activePointers.size===0){
     gestureState=null;
-  }else if(activePointers.size===1){
-    // Continue with a single-finger pan after lifting one finger from a pinch.
-    const p=[...activePointers.values()][0];
-    gestureState={kind:"one",start:p,panX:netPanX,panY:netPanY,moved:true};
+    drawSnapshot=null;
+    return;
+  }
+
+  if(activePointers.size===1){
+    // After a pinch, the remaining finger can continue panning the enlarged view.
+    const remaining=[...activePointers.entries()][0];
+    const p=remaining[1];
+    gestureState={
+      kind:"pan",
+      start:p,
+      panX:netPanX,
+      panY:netPanY,
+      moved:true
+    };
   }
 }
-netViewport.addEventListener("pointerup",finishNetPointer);
-netViewport.addEventListener("pointercancel",finishNetPointer);
+netViewport.addEventListener("pointerup",finishPanelPointer);
+netViewport.addEventListener("pointercancel",finishPanelPointer);
+
+
+// Native touch path for mobile browsers and embedded WebViews.
+// It intentionally handles pan/pinch/drawing in one place to avoid competing
+// pointer-capture and synthetic pointer events.
+let touchGestureState=null,touchDrawSnapshot=null;
+function localTouchPoint(t){
+  const r=netViewport.getBoundingClientRect();
+  return{x:t.clientX-r.left,y:t.clientY-r.top};
+}
+function touchPoints(list){
+  return Array.from(list).slice(0,2).map(localTouchPoint);
+}
+function beginTouchPinch(touches){
+  if(dragging){
+    dragging=false;
+    touched.clear();
+    if(touchDrawSnapshot)drawSet=new Set(touchDrawSnapshot);
+    renderMain();
+  }
+  const pts=touchPoints(touches);
+  if(pts.length<2)return;
+  const mid=midpoint(pts[0],pts[1]);
+  touchGestureState={
+    kind:"pinch",
+    startDistance:Math.max(1,distance(pts[0],pts[1])),
+    startZoom:netZoom,
+    contentX:(mid.x-(net.offsetLeft||0)-netPanX)/netZoom,
+    contentY:(mid.y-(net.offsetTop||0)-netPanY)/netZoom
+  };
+}
+netViewport.addEventListener("touchstart",e=>{
+  if(e.target.closest?.("#netPanModeBtn"))return;
+  if(e.cancelable)e.preventDefault();
+  if(e.touches.length>=2){
+    beginTouchPinch(e.touches);
+    return;
+  }
+  if(e.touches.length!==1)return;
+  touchDrawSnapshot=new Set(drawSet);
+  const t=e.touches[0],p=localTouchPoint(t);
+  if(netInteractionMode==="pan"){
+    touchGestureState={kind:"pan",start:p,panX:netPanX,panY:netPanY,moved:false};
+  }else{
+    const under=document.elementFromPoint(t.clientX,t.clientY);
+    const cell=under?.closest?.(".micro.passage");
+    if(cell&&net.contains(cell)){
+      touchGestureState={kind:"draw"};
+      beginDraw(cell);
+    }else{
+      touchGestureState={kind:"idle"};
+    }
+  }
+},{passive:false});
+netViewport.addEventListener("touchmove",e=>{
+  if(!touchGestureState)return;
+  if(e.cancelable)e.preventDefault();
+  if(e.touches.length>=2){
+    if(touchGestureState.kind!=="pinch")beginTouchPinch(e.touches);
+    if(touchGestureState.kind!=="pinch")return;
+    const pts=touchPoints(e.touches),mid=midpoint(pts[0],pts[1]);
+    const currentDistance=Math.max(1,distance(pts[0],pts[1]));
+    applyPanelZoom(
+      touchGestureState.startZoom*currentDistance/touchGestureState.startDistance,
+      mid.x,mid.y,touchGestureState.contentX,touchGestureState.contentY
+    );
+    return;
+  }
+  if(e.touches.length!==1)return;
+  const t=e.touches[0],p=localTouchPoint(t);
+  if(touchGestureState.kind==="pan"){
+    const dx=p.x-touchGestureState.start.x,dy=p.y-touchGestureState.start.y;
+    if(Math.abs(dx)+Math.abs(dy)>2){
+      touchGestureState.moved=true;
+      netManualPan=true;
+    }
+    netPanX=touchGestureState.panX+dx;
+    netPanY=touchGestureState.panY+dy;
+    updateNetTransform();
+  }else if(touchGestureState.kind==="draw"&&dragging){
+    const under=document.elementFromPoint(t.clientX,t.clientY);
+    const cell=under?.closest?.(".micro.passage");
+    if(cell&&net.contains(cell))handleDrawCell(cell);
+  }
+},{passive:false});
+function finishNativeTouch(e){
+  if(!touchGestureState)return;
+  if(e.cancelable)e.preventDefault();
+  if(e.touches.length===1&&touchGestureState.kind==="pinch"){
+    const t=e.touches[0],p=localTouchPoint(t);
+    touchGestureState={kind:"pan",start:p,panX:netPanX,panY:netPanY,moved:true};
+    return;
+  }
+  if(e.touches.length===0){
+    if(dragging)stopDraw();
+    touchGestureState=null;
+    touchDrawSnapshot=null;
+  }
+}
+netViewport.addEventListener("touchend",finishNativeTouch,{passive:false});
+netViewport.addEventListener("touchcancel",e=>{
+  if(dragging)stopDraw();
+  touchGestureState=null;
+  touchDrawSnapshot=null;
+},{passive:false});
+
 netViewport.addEventListener("wheel",e=>{
-  // Wheel zoom is also restricted to the blank canvas outside the faces.
-  if(e.target.closest?.(".face")||(!e.ctrlKey&&!e.metaKey))return;
+  if(!e.ctrlKey&&!e.metaKey)return;
   e.preventDefault();
-  const p=pointInNetViewport(e),cx=(p.x-netPanX)/netZoom,cy=(p.y-netPanY)/netZoom;
-  applyZoomAt(netZoom*(e.deltaY<0?1.12:.89),p.x,p.y,cx,cy);
+  const p=pointInNetViewport(e);
+  const contentX=(p.x-netPanX)/netZoom;
+  const contentY=(p.y-netPanY)/netZoom;
+  applyPanelZoom(
+    netZoom*(e.deltaY<0?1.12:.89),
+    p.x,p.y,contentX,contentY
+  );
 },{passive:false});
 window.addEventListener("resize",()=>{
   setBoardDimensions();
