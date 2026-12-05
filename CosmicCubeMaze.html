@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乾坤秘境 | Cosmic Cube Maze</title>
+<style>
+:root{
+  --navy:#172a45; --navy2:#1d3555; --panel:#203651; --panel2:#182b43;
+  --line:rgba(176,202,233,.22); --text:#edf4ff; --muted:#9eb3ce;
+  --blue:#4388f5; --green:#36d18b; --purple:#9459ef; --black:#111;
+  --micro:12px; --sticker:180px; --face:544px; --board-size:5;
+  --cube-sticker:36px; --cube-micro:4px; --cube-face:108px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--navy);color:var(--text)}
+body{
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC",
+  "Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -25%,rgba(65,126,201,.24),transparent 52rem),
+    linear-gradient(145deg,#1b304d 0%,#14243b 100%);
+}
+button,input{font:inherit}
+button{color:inherit}
+.app{width:min(1540px,calc(100% - 34px));margin:0 auto;padding:18px 0 34px}
+.topbar{position:relative;min-height:132px;display:flex;align-items:flex-start;justify-content:space-between}
+.icon-group{display:flex;gap:9px;z-index:2}
+.icon-btn{
+  width:54px;height:54px;border-radius:17px;border:1px solid rgba(185,211,242,.18);
+  background:rgba(210,229,255,.075);display:grid;place-items:center;cursor:pointer;
+  box-shadow:inset 0 1px rgba(255,255,255,.04);transition:.16s ease;
+}
+.icon-btn:hover{background:rgba(210,229,255,.15);transform:translateY(-1px)}
+.icon-btn svg{width:23px;height:23px;stroke:#d8e7fb;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.title-center{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(560px,65%);text-align:center}
+h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spacing:.08em;line-height:1.18;text-shadow:0 2px 18px rgba(0,0,0,.12)}
+.main-actions{display:flex;justify-content:center;gap:14px}
+.big-btn{
+  min-width:212px;height:56px;border:0;border-radius:15px;color:#102a3b;
+  font-size:19px;font-weight:900;letter-spacing:.03em;cursor:pointer;
+  box-shadow:0 6px 13px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.28);
+  transition:transform .16s ease,filter .16s ease;
+}
+.big-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.big-btn.start{background:linear-gradient(120deg,#57e5a4,#20c981)}
+.big-btn.specify{background:linear-gradient(120deg,#65a9ff,#3679ef);color:#10294b}
+.statsbar{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
+  min-height:56px;padding:10px 18px;border:1px solid rgba(174,202,236,.22);
+  border-radius:17px;background:rgba(27,46,71,.68);box-shadow:inset 0 1px rgba(255,255,255,.035);
+  margin:3px 0 18px;
+}
+.stat{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:13px}
+.stat span{color:#9eb5d1}.stat strong{color:#f4f8ff;font-weight:850}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.card{
+  border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(155deg,rgba(36,59,88,.97),rgba(27,45,69,.98));
+  box-shadow:0 16px 38px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035);
+}
+.board-card{padding:16px}
+.board-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.board-heading h2{font-size:16px;margin:0;font-weight:850}
+.hint-pill{font-size:11px;color:#b9cce5;border:1px solid rgba(174,202,236,.2);background:rgba(9,24,43,.2);padding:6px 10px;border-radius:999px}
+.status{
+  min-height:42px;display:flex;align-items:center;gap:9px;padding:10px 13px;
+  border:1px solid rgba(164,193,229,.17);border-radius:11px;
+  color:#c2d2e8;background:rgba(11,26,45,.32);font-size:12px;line-height:1.55;margin-bottom:12px
+}
+.status:before{content:"";width:8px;height:8px;border-radius:50%;background:#91a9c8;flex:0 0 auto}
+.status.warn{border-color:rgba(244,184,81,.3);color:#f4d9a8}.status.warn:before{background:#e9ac44}
+.status.success{border-color:rgba(64,215,147,.3);color:#a9f0ce}.status.success:before{background:#3dd392}
+.net-scroll{
+  overflow:auto;padding:12px;border:1px solid rgba(177,202,232,.13);border-radius:13px;
+  background:rgba(8,20,36,.35);overscroll-behavior:contain;
+}
+.net{
+  display:grid;grid-template-columns:repeat(4,var(--face));grid-template-rows:repeat(3,var(--face));
+  width:max-content;margin:0 auto;user-select:none;touch-action:pan-x pan-y;
+}
+.face{
+  width:var(--face);height:var(--face);display:grid;position:relative;
+  grid-template-columns:repeat(3,var(--sticker));grid-template-rows:repeat(3,var(--sticker));
+  border:0;outline:1px solid #080d16;outline-offset:0;background:transparent;overflow:hidden;
+}
+.face[data-face="U"]{grid-column:2;grid-row:1}
+.face[data-face="L"]{grid-column:1;grid-row:2}
+.face[data-face="F"]{grid-column:2;grid-row:2}
+.face[data-face="R"]{grid-column:3;grid-row:2}
+.face[data-face="B"]{grid-column:4;grid-row:2}
+.face[data-face="D"]{grid-column:2;grid-row:3}
+.sticker{
+  width:var(--sticker);height:var(--sticker);
+  border:0;background:#fff;overflow:hidden;
+}
+/* 只在每个面的 3×3 大格子内部画细线；面与面接触处不画边框 */
+.sticker:not(:nth-child(3n)){border-right:1px solid #111;}
+.sticker:nth-child(-n+6){border-bottom:1px solid #111;}
+.micro-grid{
+  display:grid;width:100%;height:100%;
+  grid-template-columns:repeat(var(--board-size),minmax(0,1fr));
+  grid-template-rows:repeat(var(--board-size),minmax(0,1fr));gap:0;
+}
+.micro{min-width:0;min-height:0;margin:-.55px;padding:0;border:0;display:block;position:relative}
+.micro.wall{background:var(--wall)}
+.micro.passage{background:#fff;cursor:crosshair;touch-action:none}
+.micro.passage:hover{box-shadow:none}
+.micro.purple{background:var(--purple)!important;box-shadow:none;cursor:default}
+.micro.drawn{background:#111!important;box-shadow:none}
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 17px;padding:12px 3px 0;color:#afc1d9;font-size:11px}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend-note{flex-basis:100%;line-height:1.6;color:#92a9c7}
+.sidecol{display:grid;gap:15px}
+.side-card{padding:15px}
+.side-card h3{margin:0 0 8px;font-size:14px}
+.mini-style{float:right;color:#86b7f5;font-size:11px;font-weight:700}
+.side-note{font-size:11px;line-height:1.65;color:#9fb3ce;margin:0 0 10px}
+.mini-net{display:grid;gap:2px;width:max-content;max-width:100%;margin:0 auto;justify-content:center}
+.mini-face{
+  width:40px;height:40px;border:1px solid rgba(211,228,249,.45);border-radius:5px;
+  background:rgba(12,28,48,.55);display:grid;place-items:center;color:#d7e6f8;font-size:11px;font-weight:850
+}
+
+
+
+
+
+
+.cube-scene{width:245px;height:220px;perspective:850px;display:grid;place-items:center;margin:0 auto;touch-action:none;cursor:grab}
+.cube-scene:active{cursor:grabbing}
+.cube{position:relative;width:var(--cube-face);height:var(--cube-face);transform-style:preserve-3d;transition:transform .18s ease}
+ .cube-face{
+  position:absolute;width:var(--cube-face);height:var(--cube-face);overflow:hidden;cursor:pointer;
+  display:grid;grid-template-columns:repeat(3,var(--cube-sticker));grid-template-rows:repeat(3,var(--cube-sticker));
+  background:#fff;border:0;box-shadow:none
+}
+.cube-face[data-cface="F"]{transform:translateZ(calc(var(--cube-face)/2))}
+.cube-face[data-cface="B"]{transform:rotateY(180deg) translateZ(calc(var(--cube-face)/2))}
+.cube-face[data-cface="R"]{transform:rotateY(90deg) translateZ(calc(var(--cube-face)/2))}
+.cube-face[data-cface="L"]{transform:rotateY(-90deg) translateZ(calc(var(--cube-face)/2))}
+.cube-face[data-cface="U"]{transform:rotateX(90deg) translateZ(calc(var(--cube-face)/2))}
+.cube-face[data-cface="D"]{transform:rotateX(-90deg) translateZ(calc(var(--cube-face)/2))}
+.cube-sticker{
+  width:var(--cube-sticker);height:var(--cube-sticker);
+  border:0;background:#fff;overflow:hidden;
+}
+/* 3D 视图同样只保留每个面的 3×3 大格子细分线 */
+.cube-sticker:not(:nth-child(3n)){border-right:1px solid #111;}
+.cube-sticker:nth-child(-n+6){border-bottom:1px solid #111;}
+.cube-micro-grid{display:grid;width:100%;height:100%;grid-template-columns:repeat(var(--board-size),minmax(0,1fr));grid-template-rows:repeat(var(--board-size),minmax(0,1fr))}
+.cube-micro{min-width:0;min-height:0;margin:-.45px;position:relative}
+.cube-micro.wall{background:var(--wall)}.cube-micro.passage{background:#fff}
+.cube-micro.purple{background:var(--purple)!important}.cube-micro.drawn{background:#111!important}
+.cube-help{margin-top:10px}
+.cube-actions{grid-template-columns:1fr 1fr}
+.history-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.history-btn{
+  height:38px;border-radius:10px;border:1px solid rgba(174,202,236,.24);
+  background:rgba(10,26,45,.34);color:#d9e8fb;display:grid;place-items:center;
+  cursor:pointer;transition:background .15s ease,color .15s ease,opacity .15s ease;
+}
+.history-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.history-btn:hover:not(:disabled){background:rgba(87,129,184,.24)}
+.history-btn:disabled{color:#718096;background:rgba(10,20,34,.22);border-color:rgba(130,151,179,.10);opacity:.48;cursor:not-allowed}
+.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.small-btn{height:36px;border-radius:9px;border:1px solid rgba(174,202,236,.22);background:rgba(10,26,45,.3);color:#d8e6f8;font-size:11px;font-weight:750;cursor:pointer}
+.small-btn:hover{background:rgba(87,129,184,.2)}
+.footer-note{margin:13px 3px 0;color:#8098b7;font-size:10px;line-height:1.65}
+
+/* Dialogs */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(5,12,23,.72);backdrop-filter:blur(8px)
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  position:relative;width:min(640px,100%);max-height:min(92vh,900px);overflow:auto;
+  border:1px solid rgba(172,199,233,.22);border-radius:19px;
+  background:#202f47;box-shadow:0 25px 80px rgba(0,0,0,.42);
+  padding:23px 25px 24px;
+}
+.modal.answer-modal{width:min(1280px,calc(100vw - 24px));height:min(94vh,960px);display:flex;flex-direction:column;padding:20px 22px}
+.answer-modal h2{margin-bottom:14px}
+.answer-modal .answer-switch{margin:-2px 0 9px}
+.answer-modal .answer-caption{margin-bottom:8px}
+.modal h2{margin:0 0 23px;text-align:center;font-size:23px;font-weight:900;letter-spacing:.02em}
+.close-btn{
+  position:absolute;right:13px;top:12px;width:42px;height:42px;border:0;border-radius:12px;
+  background:rgba(171,198,231,.13);color:#e7f0fc;font-size:24px;line-height:1;cursor:pointer
+}
+.close-btn:hover{background:rgba(171,198,231,.23)}
+.settings-grid{display:grid;grid-template-columns:minmax(0,1fr) 188px;gap:20px 24px;align-items:center}
+.setting-label{font-size:16px;font-weight:850;color:#e0eaf7}
+.setting-help{font-size:12px;line-height:1.55;color:#9eb2cd;margin-top:6px}
+.setting-input{
+  width:100%;height:56px;border-radius:12px;border:1px solid rgba(174,202,236,.28);
+  background:#101d2e;color:#f4f8ff;text-align:center;font-size:21px;font-weight:850;outline:none;
+}
+.setting-input:focus{border-color:#5797f7;box-shadow:0 0 0 3px rgba(68,136,245,.15)}
+select.setting-input{cursor:pointer;color-scheme:dark}
+.mode-row{display:flex;align-items:center;justify-content:center;gap:15px;margin:24px 0 28px}
+.mode-name{font-size:16px;font-weight:900;color:#8193ad}
+.mode-name.active.challenge{color:#70b2ff}.mode-name.active.practice{color:#65e0ad}
+.switch{
+  width:72px;height:40px;border:0;border-radius:999px;background:#397fe8;padding:4px;
+  cursor:pointer;transition:background .18s ease;display:flex;align-items:center;justify-content:flex-start
+}
+.switch .knob{width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .18s ease}
+.switch.practice{background:#32c989}
+.switch.practice .knob{transform:translateX(32px)}
+.modal-actions{display:flex;justify-content:center;gap:13px;margin-top:10px}
+.modal-btn{min-width:125px;height:54px;border:0;border-radius:13px;font-size:17px;font-weight:900;cursor:pointer}
+.modal-btn.cancel{background:#4a6077;color:#f1f5fb}.modal-btn.apply{background:#3c83f1;color:#fff}
+.modal-btn:hover{filter:brightness(1.08)}
+.rules-list{display:grid;gap:13px;color:#c7d7eb;font-size:13px;line-height:1.8}
+.rules-list strong{color:#fff}
+.number-box{display:grid;gap:12px}
+.number-box label{font-size:14px;color:#c6d7ec;font-weight:800}
+.answer-switch{display:flex;justify-content:center;gap:9px;margin:-7px 0 14px;flex-wrap:wrap}
+.answer-mode{
+  height:39px;padding:0 18px;border-radius:10px;border:1px solid rgba(173,202,237,.24);
+  color:#c6d8ed;background:rgba(10,25,43,.38);font-size:13px;font-weight:850;cursor:pointer
+}
+.answer-mode.active{background:#3c83f1;border-color:#3c83f1;color:#fff}
+.answer-caption{text-align:center;color:#a8bdd8;font-size:12px;margin:0 0 11px}
+.answer-scroll{flex:1;min-height:0;overflow:hidden;border-radius:12px;background:#101f33;padding:8px;display:flex;align-items:center;justify-content:center}
+.answer-net{
+  --answer-face:180px; --answer-sticker:58px;
+  display:grid;grid-template-columns:repeat(4,var(--answer-face));grid-template-rows:repeat(3,var(--answer-face));
+  width:max-content;max-width:100%;margin:0 auto;flex:0 0 auto
+}
+.answer-net .face{
+  width:var(--answer-face);height:var(--answer-face);
+  grid-template-columns:repeat(3,var(--answer-sticker));grid-template-rows:repeat(3,var(--answer-sticker));
+  pointer-events:none
+}
+.answer-net .sticker{width:var(--answer-sticker);height:var(--answer-sticker)}
+.toast{
+  position:fixed;z-index:90;left:50%;bottom:25px;transform:translate(-50%,20px);
+  padding:10px 16px;border-radius:10px;background:#e8f2ff;color:#1b3554;
+  box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:13px;font-weight:800;
+  opacity:0;pointer-events:none;transition:.2s ease
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){
+  .content{grid-template-columns:1fr}.sidecol{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .app{width:calc(100% - 16px);padding-top:10px}
+  .topbar{min-height:145px;justify-content:center}
+  .icon-group{position:absolute;top:0;gap:5px}.icon-group.left{left:0}.icon-group.right{right:0}
+  .icon-btn{width:39px;height:39px;border-radius:12px}.icon-btn svg{width:19px;height:19px}
+  .title-center{top:49px;width:100%}
+  h1{font-size:27px;margin-bottom:10px}
+  .big-btn{min-width:0;width:42%;height:43px;font-size:14px;border-radius:11px}
+  .main-actions{gap:9px}
+  .statsbar{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 7px;gap:10px 4px}
+  .stat{font-size:11px;gap:4px}
+  .board-card{padding:10px}
+  .board-heading{align-items:flex-start;flex-direction:column}
+  .sidecol{grid-template-columns:1fr}
+  .modal{padding:22px 15px 18px}
+  .settings-grid{grid-template-columns:minmax(0,1fr) 116px;gap:16px 12px}
+  .setting-label{font-size:13px}.setting-input{height:48px;font-size:18px}
+  .mode-row{gap:9px}.mode-name{font-size:13px}
+  .modal-btn{min-width:110px;height:48px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="icon-group left">
+      <button class="icon-btn" id="settingsOpen" type="button" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>
+      </button>
+      <button class="icon-btn" id="rulesOpen" type="button" title="规则" aria-label="规则">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.2 1.6c-1.1 1.1-1.9 1.4-1.9 3"/><path d="M12 17.2h.01"/></svg>
+      </button>
+      <button class="icon-btn" id="fullscreenBtn" type="button" title="全屏" aria-label="全屏">
+        <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+
+    <div class="title-center">
+      <h1>乾坤秘境</h1>
+      <div class="main-actions">
+        <button class="big-btn start" id="startBtn" type="button">开始游戏</button>
+        <button class="big-btn specify" id="specifyBtn" type="button">指定编号</button>
+      </div>
+    </div>
+
+    <div class="icon-group right">
+      <button class="icon-btn" id="shareBtn" type="button" title="分享" aria-label="分享">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.72-1.72"/></svg>
+      </button>
+      <button class="icon-btn" id="answerOpen" type="button" title="查看答案" aria-label="查看答案">
+        <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4.2 12.6c.8.6 1.2 1.3 1.2 2.1h6c0-.8.4-1.5 1.2-2.1A7 7 0 0 0 12 3Z"/><path d="M9.5 21h5M10 18h4M12 7v4M10 9h4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="statsbar">
+    <div class="stat"><span>题目编号</span><strong id="puzzleId">——</strong></div>
+    <div class="stat"><span>贴片规格</span><strong id="gridSpec">3 × 3 · 5 × 5</strong></div>
+    <div class="stat"><span>紫色端点</span><strong>2 个</strong></div>
+    <div class="stat"><span>作答时间</span><strong id="timer">00:00:00</strong></div>
+    <div class="stat"><span>累计局数</span><strong id="roundCount">0</strong></div>
+    <div class="stat"><span>游戏模式</span><strong id="modeText">挑战模式</strong></div>
+  </section>
+
+  <section class="content">
+    <section class="card board-card">
+      <div class="board-heading">
+        <h2>六面迷宫展开图</h2>
+        <span class="hint-pill">单击切换黑白 · 按住拖动连续绘制</span>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">请从两个紫色端点中任意一端出发，找出它们之间唯一的通路。</div>
+      <div class="net-scroll"><div class="net" id="net" aria-label="六面迷宫展开图"></div></div>
+      <div class="legend">
+        <span class="legend-item"><i class="swatch" style="background:var(--purple)"></i> 紫色端点</span>
+        <span class="legend-item"><i class="swatch" style="background:#111"></i> 已绘制路径</span>
+        <span class="legend-item"><i class="swatch" style="background:#fff;border:1px solid #a8b8cc"></i> 白色通路</span>
+        <span class="legend-note">紫色格不区分起点和终点。黑格可通过单击或拖动绘制；再次单击黑格会恢复白色。墙壁格不能绘制。</span>
+      </div>
+    </section>
+
+    <aside class="sidecol">
+      <section class="card side-card">
+        <h3>面位缩略图 <span class="mini-style" id="miniNetStyle">样式 1 / 11</span></h3>
+        <p class="side-note">辅助识别当前展开图中六个面的相对位置；每种样式均对应合法的正方体展开图。</p>
+        <div class="mini-net" id="miniNet" aria-label="当前六面展开图样式"></div>
+      </section>
+
+      <section class="card side-card">
+        <h3>3D 立体辅助观察</h3>
+        <p class="side-note">可拖动立方体旋转视角；当前贴片、紫格和已绘制黑格会同步显示。</p>
+        <div class="cube-scene" id="cubeScene"><div class="cube" id="cube"></div></div>
+        <p class="side-note cube-help">拖动魔方空白处可旋转视角；单击一个面可顺时针转动该面，按住该面左右滑动可选择转动方向。</p>
+        <div class="side-actions cube-actions history-actions">
+          <button class="history-btn" id="undoCubeBtn" type="button" aria-label="撤回上一步" title="撤回上一步" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-1"/></svg>
+          </button>
+          <button class="history-btn" id="redoCubeBtn" type="button" aria-label="前进一步" title="前进一步" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h1"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="card side-card">
+        <h3>操作</h3>
+        <p class="side-note">可随时清空当前涂画，或检查你找到的路径。</p>
+        <div class="side-actions">
+          <button class="small-btn" id="clearBtn" type="button">清空黑格</button>
+          <button class="small-btn" id="checkBtn" type="button">检查路径</button>
+        </div>
+      </section>
+    </aside>
+  </section>
+</main>
+
+<!-- Settings -->
+<div class="modal-backdrop" id="settingsModal">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <button class="close-btn" data-close="settingsModal" type="button" aria-label="关闭">×</button>
+    <h2 id="settingsTitle">⚙ 游戏设置</h2>
+    <div class="settings-grid">
+      <div>
+        <div class="setting-label">每个大方格的小方格行列数（5-8）</div>
+        <div class="setting-help">例如输入 6，表示每个大方格内部划分为 6 行 6 列。支持 5×5、6×6、7×7、8×8；四种规格均采用无 2×2 同色墙块及答案块的生成规则。</div>
+      </div>
+      <input class="setting-input" id="settingBoardSize" type="number" min="5" max="8" step="1" value="5">
+      <div>
+        <div class="setting-label">支路密度</div>
+        <div class="setting-help">0-1 小数。标准答案路径将占全部白色通路格的 70%-80%；密度越高，非答案支路越多。</div>
+      </div>
+      <input class="setting-input" id="settingDensity" type="number" min="0" max="1" step="0.05" value="0.25">
+      <div>
+        <div class="setting-label">展开图样式（11种）</div>
+        <div class="setting-help">随机模式会在每道新题中从11种标准正方体展开图中选择一种；也可以固定使用指定样式。</div>
+      </div>
+      <select class="setting-input" id="settingNetStyle">
+        <option value="random">随机（11种）</option>
+        <option value="1">样式 1</option>
+        <option value="2">样式 2</option>
+        <option value="3">样式 3</option>
+        <option value="4">样式 4</option>
+        <option value="5">样式 5</option>
+        <option value="6">样式 6</option>
+        <option value="7">样式 7</option>
+        <option value="8">样式 8</option>
+        <option value="9">样式 9</option>
+        <option value="10">样式 10</option>
+        <option value="11">样式 11</option>
+      </select>
+    </div>
+    <div class="mode-row">
+      <span class="mode-name active challenge" id="challengeLabel">挑战模式</span>
+      <button class="switch" id="modeSwitch" type="button" role="switch" aria-checked="false" aria-label="切换挑战模式和练习模式"><span class="knob"></span></button>
+      <span class="mode-name" id="practiceLabel">练习模式</span>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" data-close="settingsModal" type="button">取消</button>
+      <button class="modal-btn apply" id="applySettings" type="button">应用</button>
+    </div>
+  </section>
+</div>
+
+<!-- Rules -->
+<div class="modal-backdrop" id="rulesModal">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <button class="close-btn" data-close="rulesModal" type="button" aria-label="关闭">×</button>
+    <h2 id="rulesTitle">游戏规则</h2>
+    <div class="rules-list">
+      <div><strong>1. 迷宫结构</strong><br>魔方共有六个面，每面由 3×3 个大方格组成；每个大方格内部为设置的 N×N 个小方块（默认 5×5）。彩色小方块是墙，白色小方块是通路。六面展开图支持正方体的全部 11 种标准展开形状。</div>
+      <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。请在脑海中复原魔方，找出两个紫色端点之间的唯一通路。两个端点没有起点、终点之分。</div>
+      <div><strong>3. 绘制路径</strong><br>在白色通路上单击即可切换黑白；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。彩色墙格和紫色端点不能涂改。</div>
+      <div><strong>4. 查看答案</strong><br>答案窗口提供两种视图：“未复原答案”显示打乱状态下的正确路径；“复原后答案”显示魔方回到标准位置后的正确路径。</div>
+      <div><strong>5. 魔方操作</strong><br>拖动立体图空白处可旋转观察视角；单击某个面可转动该面，左右滑动可选择顺时针或逆时针。点击“撤回上一步”可撤销最近一次转面操作。</div>
+      <div><strong>6. 挑战与练习</strong><br>挑战模式只提示是否完成；练习模式会在检查时显示当前黑格与正确路径的匹配数量。</div>
+    </div>
+  </section>
+</div>
+
+<!-- Answer -->
+<div class="modal-backdrop" id="answerModal">
+  <section class="modal answer-modal" role="dialog" aria-modal="true" aria-labelledby="answerTitle">
+    <button class="close-btn" data-close="answerModal" type="button" aria-label="关闭">×</button>
+    <h2 id="answerTitle">查看答案</h2>
+    <div class="answer-switch">
+      <button class="answer-mode active" data-answer-mode="scrambled" type="button">未复原的答案</button>
+      <button class="answer-mode" data-answer-mode="restored" type="button">复原后的答案</button>
+    </div>
+    <p class="answer-caption" id="answerCaption">显示当前打乱展开图中的标准路径。</p>
+    <div class="answer-scroll"><div class="answer-net" id="answerNet"></div></div>
+  </section>
+</div>
+
+<!-- Specify puzzle -->
+<div class="modal-backdrop" id="numberModal">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="numberTitle">
+    <button class="close-btn" data-close="numberModal" type="button" aria-label="关闭">×</button>
+    <h2 id="numberTitle">指定题目编号</h2>
+    <div class="number-box">
+      <label for="numberInput">输入题目编号（相同编号会生成相同题目）</label>
+      <input class="setting-input" id="numberInput" type="text" maxlength="24" placeholder="例如：20261204">
+    </div>
+    <div class="modal-actions" style="margin-top:24px">
+      <button class="modal-btn cancel" data-close="numberModal" type="button">取消</button>
+      <button class="modal-btn apply" id="loadNumber" type="button">生成题目</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+
+const FACE_ORDER=["U","L","F","R","B","D"];
+const FRAME={
+  F:{n:[0,0,1],u:[1,0,0],v:[0,-1,0]},
+  B:{n:[0,0,-1],u:[-1,0,0],v:[0,-1,0]},
+  R:{n:[1,0,0],u:[0,0,-1],v:[0,-1,0]},
+  L:{n:[-1,0,0],u:[0,0,1],v:[0,-1,0]},
+  U:{n:[0,1,0],u:[1,0,0],v:[0,0,1]},
+  D:{n:[0,-1,0],u:[1,0,0],v:[0,0,-1]}
+};
+const COLORS={U:"#f2b800",L:"#ece800",F:"#f11616",R:"#8cc94f",B:"#8a8a8a",D:"#1baae3"};
+const DIRS=["N","E","S","W"];
+const OPP={N:"S",E:"W",S:"N",W:"E"};
+
+const NET_LAYOUTS = [
+  [[0,0],[0,1],[0,2],[1,1],[2,1],[3,1]],
+  [[0,0],[0,1],[0,2],[1,2],[1,3],[1,4]],
+  [[0,0],[0,1],[1,1],[1,2],[1,3],[2,1]],
+  [[0,0],[0,1],[1,1],[1,2],[1,3],[2,2]],
+  [[0,0],[0,1],[1,1],[1,2],[1,3],[2,3]],
+  [[0,0],[0,1],[1,1],[1,2],[2,1],[3,1]],
+  [[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]],
+  [[0,0],[0,1],[1,1],[2,1],[2,2],[3,1]],
+  [[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]],
+  [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]],
+  [[0,1],[1,0],[1,1],[1,2],[1,3],[2,2]]
+];
+
+
+const $=id=>document.getElementById(id);
+const net=$("net"),cube=$("cube"),cubeScene=$("cubeScene"),statusEl=$("status");
+const answerNet=$("answerNet");
+const normalToFace=new Map(Object.entries(FRAME).map(([face,f])=>[key(f.n),face]));
+
+let tiles=[],solutionCells=[],endpointKeys=new Set(),solutionInner=new Set(),drawSet=new Set();
+let config={boardSize:5,branchDensity:.25,mode:"challenge",netStyle:"random"};
+let activeNetIndex=0;
+let puzzleId="——",roundCount=0,startedAt=Date.now(),elapsed=0;
+let answerMode="scrambled",dragging=false,drawMode="fill",touched=new Set(),draftMode="challenge";
+let cubeRX=-28,cubeRY=-38,cubeDrag=null,cubeMoveHistory=[],cubeRedoHistory=[];
+let cubeGesture=null;
+let random=Math.random;
+
+function key(v){return v.join(",")}
+function add(a,b){return[a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
+function scale(a,k){return[a[0]*k,a[1]*k,a[2]*k]}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+function same(a,b){return a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]}
+
+function neg(v){return[-v[0],-v[1],-v[2]]}
+function buildNetInfo(cells){
+  const cellSet=new Set(cells.map(([x,y])=>`${x},${y}`));
+  const root=cells[0],frames=new Map();
+  frames.set(`${root[0]},${root[1]}`,{n:[0,0,1],u:[1,0,0],v:[0,-1,0]});
+  const queue=[root],steps=[[1,0,"E"],[-1,0,"W"],[0,1,"S"],[0,-1,"N"]];
+  for(let qi=0;qi<queue.length;qi++){
+    const [x,y]=queue[qi],f=frames.get(`${x},${y}`);
+    for(const [dx,dy,dir] of steps){
+      const nx=x+dx,ny=y+dy,nk=`${nx},${ny}`;
+      if(!cellSet.has(nk))continue;
+      let nf;
+      if(dir==="E")nf={n:f.u,u:neg(f.n),v:f.v};
+      else if(dir==="W")nf={n:neg(f.u),u:f.n,v:f.v};
+      else if(dir==="S")nf={n:f.v,u:f.u,v:neg(f.n)};
+      else nf={n:neg(f.v),u:f.u,v:f.n};
+      if(!frames.has(nk)){frames.set(nk,nf);queue.push([nx,ny])}
+    }
+  }
+  const entries=cells.map(([x,y])=>{
+    const frame=frames.get(`${x},${y}`);
+    const face=frame&&normalToFace.get(key(frame.n));
+    if(!frame||!face)throw new Error("展开图折叠方向计算失败");
+    return{x,y,frame,face};
+  });
+  const faces=new Set(entries.map(e=>e.face));
+  if(entries.length!==6||faces.size!==6)throw new Error("展开图不是合法的正方体展开图");
+  return{
+    cells:entries,
+    width:Math.max(...cells.map(p=>p[0]))+1,
+    height:Math.max(...cells.map(p=>p[1]))+1
+  };
+}
+const NET_INFOS=NET_LAYOUTS.map(buildNetInfo);
+
+function rand(n){return Math.floor(random()*n)}
+function choice(a){return a[rand(a.length)]}
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b}
+function tileId(face,row,col){return`${face}_${row}_${col}`}
+function roomId(id,row,col){return`${id}#${row}_${col}`}
+function status(message,type=""){statusEl.className=`status${type?" "+type:""}`;statusEl.textContent=message}
+function showToast(message){const t=$("toast");t.textContent=message;t.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove("show"),1900)}
+function seedFromString(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function setSeed(str){
+  let a=seedFromString(String(str))||0x6d2b79f5;
+  random=()=>{a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296};
+}
+function newRandomId(){return String(Math.floor(Math.random()*900000)+100000)}
+function formatTime(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return[h,m,sec].map(v=>String(v).padStart(2,"0")).join(":")}
+function updateTimer(){elapsed=Math.floor((Date.now()-startedAt)/1000);$("timer").textContent=formatTime(elapsed)}
+setInterval(updateTimer,1000);
+
+function centerPositions(){
+  const n=config.boardSize;
+  if(n===5)return[0,2,4];
+  if(n===6)return[0,2,5];
+  return[1,Math.round((n-1)/2),n-2];
+}
+function sideVector(face,side){
+  const f=FRAME[face];
+  if(side==="N")return scale(f.v,-1);
+  if(side==="E")return f.u;
+  if(side==="S")return f.v;
+  return scale(f.u,-1);
+}
+function sideTangent(face,side){return(side==="N"||side==="S")?FRAME[face].u:FRAME[face].v}
+function createTiles(){
+  const n=config.boardSize;
+  const list=[];
+  for(const face of FACE_ORDER){
+    const f=FRAME[face];
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+      const pos=add(add(f.n,scale(f.u,col-1)),scale(f.v,row-1));
+      list.push({
+        id:tileId(face,row,col),originFace:face,homeFace:face,homeRow:row,homeCol:col,
+        face,row,col,pos:pos.slice(),normal:f.n.slice(),right:f.u.slice(),down:f.v.slice(),
+        color:COLORS[face],pattern:Array.from({length:n},()=>Array(n).fill(true))
+      });
+    }
+  }
+  return list;
+}
+function tileNeighbor(tile,side,byId){
+  let row=tile.row,col=tile.col;
+  if(side==="N")row--;if(side==="S")row++;if(side==="W")col--;if(side==="E")col++;
+  if(row>=0&&row<3&&col>=0&&col<3)return{tile:byId.get(tileId(tile.face,row,col)),side:OPP[side]};
+  const targetFace=normalToFace.get(key(sideVector(tile.face,side)));
+  const tf=FRAME[targetFace];
+  const targetRow=Math.round(dot(tile.pos,tf.v)+1);
+  const targetCol=Math.round(dot(tile.pos,tf.u)+1);
+  const targetSide=DIRS.find(d=>same(sideVector(targetFace,d),FRAME[tile.face].n));
+  return{tile:byId.get(tileId(targetFace,targetRow,targetCol)),side:targetSide};
+}
+function roomAtSide(side,k){
+  if(side==="N")return[0,k];
+  if(side==="S")return[2,k];
+  if(side==="W")return[k,0];
+  return[k,2];
+}
+function roomCenter(id,r,c){
+  const p=centerPositions();
+  return{tileId:id,row:p[r],col:p[c]};
+}
+function boundaryCells(tileIdValue,side,k){
+  const p=centerPositions(),n=config.boardSize,arr=[];
+  if(side==="N"){for(let r=p[0]-1;r>=0;r--)arr.push({tileId:tileIdValue,row:r,col:p[k]});}
+  if(side==="S"){for(let r=p[2]+1;r<n;r++)arr.push({tileId:tileIdValue,row:r,col:p[k]});}
+  if(side==="W"){for(let c=p[0]-1;c>=0;c--)arr.push({tileId:tileIdValue,row:p[k],col:c});}
+  if(side==="E"){for(let c=p[2]+1;c<n;c++)arr.push({tileId:tileIdValue,row:p[k],col:c});}
+  return arr;
+}
+function buildRoomGraph(allTiles){
+  const p=centerPositions(),byId=new Map(allTiles.map(t=>[t.id,t])),nodes=[],adjacency=new Map();
+  const addEdge=(a,b,midCells)=>{
+    const edge={a,b,midCells};
+    adjacency.get(a).push({to:b,edge});
+    adjacency.get(b).push({to:a,edge});
+  };
+  for(const tile of allTiles)for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    const id=roomId(tile.id,r,c);
+    nodes.push({id,tileId:tile.id,row:r,col:c,originFace:tile.originFace});
+    adjacency.set(id,[]);
+  }
+
+  // 每个 N×N 贴片内部，连接 3×3 个房间中心。
+  for(const tile of allTiles)for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    const here=roomId(tile.id,r,c);
+    if(c<2){
+      const cells=[];
+      for(let x=p[c]+1;x<p[c+1];x++)cells.push({tileId:tile.id,row:p[r],col:x});
+      addEdge(here,roomId(tile.id,r,c+1),cells);
+    }
+    if(r<2){
+      const cells=[];
+      for(let y=p[r]+1;y<p[r+1];y++)cells.push({tileId:tile.id,row:y,col:p[c]});
+      addEdge(here,roomId(tile.id,r+1,c),cells);
+    }
+  }
+
+  // 贴片边缘及魔方棱边：从房间中心连续铺到相邻贴片的房间中心。
+  const seen=new Set();
+  for(const tile of allTiles)for(const side of DIRS){
+    const neighbor=tileNeighbor(tile,side,byId);
+    const other=neighbor.tile;
+    const pair=[tile.id,other.id].sort().join("~");
+    if(seen.has(pair))continue;
+    seen.add(pair);
+    const sameDir=dot(sideTangent(tile.face,side),sideTangent(other.face,neighbor.side))>0;
+    for(let k=0;k<3;k++){
+      const k2=sameDir?k:2-k;
+      const [ar,ac]=roomAtSide(side,k);
+      const [br,bc]=roomAtSide(neighbor.side,k2);
+      const cellsA=boundaryCells(tile.id,side,k);
+      const cellsB=boundaryCells(other.id,neighbor.side,k2);
+      addEdge(
+        roomId(tile.id,ar,ac),
+        roomId(other.id,br,bc),
+        [...cellsA,...cellsB.reverse()]
+      );
+    }
+  }
+  return{nodes,adjacency,byId};
+}
+function findLongRoute(graph){
+  const nodeById=new Map(graph.nodes.map(n=>[n.id,n]));
+  const maxNodes=Math.floor(graph.nodes.length*.58);
+  let best=null,bestScore=-Infinity;
+
+  // 多次随机启发式寻路，优先走向可选出口较少的节点，尽量拉长主路线。
+  for(let attempt=0;attempt<28;attempt++){
+    const start=choice(graph.nodes);
+    const ids=[start.id],edges=[],visited=new Set(ids);
+    let current=start.id;
+
+    while(ids.length<maxNodes){
+      const options=graph.adjacency.get(current).filter(e=>{
+        if(visited.has(e.to))return false;
+        // 空中间格的边代表两房间格直接相邻；避免新格同时贴邻两个已走过的节点而产生环路。
+        return !graph.adjacency.get(e.to).some(back=>
+          back.to!==current&&visited.has(back.to)&&back.edge.midCells.length===0
+        );
+      });
+      if(!options.length)break;
+
+      const ranked=options.map(item=>({
+        item,
+        onward:graph.adjacency.get(item.to).filter(e=>!visited.has(e.to)).length
+      }));
+      const minOnward=Math.min(...ranked.map(x=>x.onward));
+      const pool=ranked.filter(x=>x.onward<=minOnward+(random()<.18?1:0));
+      const next=choice(pool).item;
+      visited.add(next.to);
+      ids.push(next.to);
+      edges.push(next.edge);
+      current=next.to;
+    }
+
+    const faces=new Set(ids.map(id=>nodeById.get(id).originFace)).size;
+    const differentEnds=nodeById.get(ids[0]).originFace!==nodeById.get(ids[ids.length-1]).originFace;
+    const score=ids.length*10+faces*3+(differentEnds?12:0);
+    if(score>bestScore){bestScore=score;best={ids,edges};}
+    if(best&&best.ids.length===maxNodes&&new Set(best.ids.map(id=>nodeById.get(id).originFace)).size===6)break;
+  }
+
+  if(!best||best.ids.length<2)throw new Error("无法生成足够长的迷宫主路线");
+  return best;
+}
+function carveLongMaze(graph,density){
+  const route=findLongRoute(graph);
+  const nodeById=new Map(graph.nodes.map(n=>[n.id,n]));
+  const openCellKeys=new Set();
+  const openNodeIds=new Set(route.ids);
+  const selectedEdgePairs=new Set();
+  const routeCells=[];
+
+  function cellKey(cell){return`${cell.tileId}|${cell.row}|${cell.col}`;}
+  function edgeKey(a,b){return[a,b].sort().join("~");}
+  function carveCell(cell,targetArray){
+    const k=cellKey(cell);
+    if(openCellKeys.has(k))return false;
+    openCellKeys.add(k);
+    graph.byId.get(cell.tileId).pattern[cell.row][cell.col]=false;
+    if(targetArray)targetArray.push({...cell,key:k});
+    return true;
+  }
+  function orientedMidCells(from,edge){
+    return edge.a===from?edge.midCells:edge.midCells.slice().reverse();
+  }
+
+  // 先刻画长主路线。
+  const first=nodeById.get(route.ids[0]);
+  carveCell(roomCenter(first.tileId,first.row,first.col),routeCells);
+  for(let i=1;i<route.ids.length;i++){
+    const from=route.ids[i-1],to=route.ids[i],edge=route.edges[i-1];
+    selectedEdgePairs.add(edgeKey(from,to));
+    for(const cell of orientedMidCells(from,edge))carveCell(cell,routeCells);
+    const node=nodeById.get(to);
+    carveCell(roomCenter(node.tileId,node.row,node.col),routeCells);
+  }
+
+  const routeCellCount=routeCells.length;
+  const targetRatio=.8-.1*Math.max(0,Math.min(1,density));
+  const targetBranchCells=routeCellCount*(1/targetRatio-1);
+  const minBranchCells=routeCellCount*.25;
+  const maxBranchCells=routeCellCount*(1/.70-1);
+  let branchCells=0;
+  let guard=0;
+
+  // 从主路线向外接入树枝；每次只把一个未开放节点接到已有树上。
+  while(branchCells<targetBranchCells&&guard++<graph.nodes.length*3){
+    const candidates=[];
+    for(const from of openNodeIds){
+      for(const item of graph.adjacency.get(from)){
+        if(openNodeIds.has(item.to))continue;
+        const mids=orientedMidCells(from,item.edge);
+        if(mids.some(cell=>openCellKeys.has(cellKey(cell))))continue;
+
+        // 新节点不能通过另一条已经全白的边直接连到树上的其他节点。
+        const hasSecondOpenConnection=graph.adjacency.get(item.to).some(back=>{
+          if(back.to===from||!openNodeIds.has(back.to))return false;
+          return back.edge.midCells.every(cell=>openCellKeys.has(cellKey(cell)));
+        });
+        if(hasSecondOpenConnection)continue;
+
+        const node=nodeById.get(item.to);
+        const center=roomCenter(node.tileId,node.row,node.col);
+        if(openCellKeys.has(cellKey(center)))continue;
+        candidates.push({from,to:item.to,edge:item.edge,mids,cost:mids.length+1});
+      }
+    }
+    if(!candidates.length)break;
+
+    candidates.sort((a,b)=>a.cost-b.cost);
+    const remaining=targetBranchCells-branchCells;
+    let eligible=candidates.filter(c=>c.cost<=remaining);
+    if(!eligible.length){
+      if(branchCells>=minBranchCells)break;
+      eligible=candidates.filter(c=>branchCells+c.cost<=maxBranchCells);
+      if(!eligible.length)break;
+      const minCost=Math.min(...eligible.map(c=>c.cost));
+      eligible=eligible.filter(c=>c.cost===minCost);
+    }else{
+      const minCost=Math.min(...eligible.map(c=>c.cost));
+      eligible=eligible.filter(c=>c.cost<=minCost+1);
+    }
+
+    const chosen=choice(eligible);
+    selectedEdgePairs.add(edgeKey(chosen.from,chosen.to));
+    for(const cell of chosen.mids)carveCell(cell,null);
+    const node=nodeById.get(chosen.to);
+    carveCell(roomCenter(node.tileId,node.row,node.col),null);
+    openNodeIds.add(chosen.to);
+    branchCells+=chosen.cost;
+  }
+
+  // 验证：开放图必须是树；否则说明存在未计划的相邻白格，重新生成前直接报错。
+  if(selectedEdgePairs.size!==openNodeIds.size-1)throw new Error("迷宫路径结构不是树");
+  for(const from of openNodeIds){
+    for(const item of graph.adjacency.get(from)){
+      if(!openNodeIds.has(item.to))continue;
+      const pair=edgeKey(from,item.to);
+      const physicallyOpen=item.edge.midCells.every(cell=>openCellKeys.has(cellKey(cell)));
+      if(physicallyOpen&&!selectedEdgePairs.has(pair))throw new Error("迷宫出现额外连通边");
+    }
+  }
+
+  const ratio=routeCellCount/openCellKeys.size;
+  if(ratio<.70||ratio>.80)throw new Error(`主路线比例超出范围：${Math.round(ratio*100)}%`);
+  return{
+    solutionCells:routeCells,
+    whiteCellCount:openCellKeys.size,
+    routeCellCount,
+    branchCellCount:branchCells,
+    routeRatio:ratio,
+    routeNodeCount:route.ids.length,
+    openNodeCount:openNodeIds.size
+  };
+}
+function rotateVector(v,axis,sign){return add(scale(axis,dot(axis,v)),scale(cross(axis,v),sign))}
+function turnFace(allTiles,face,sign){
+  const axis=FRAME[face].n;
+  for(const tile of allTiles)if(dot(tile.pos,axis)===1){
+    tile.pos=rotateVector(tile.pos,axis,sign);tile.normal=rotateVector(tile.normal,axis,sign);
+    tile.right=rotateVector(tile.right,axis,sign);tile.down=rotateVector(tile.down,axis,sign);
+    tile.face=normalToFace.get(key(tile.normal));
+    tile.row=Math.round(dot(tile.pos,FRAME[tile.face].v)+1);
+    tile.col=Math.round(dot(tile.pos,FRAME[tile.face].u)+1);
+  }
+}
+function scramble(allTiles){
+  // 六个面均参与打乱，每个面至少转动一次。
+  let previous="";
+  for(const face of shuffle(FACE_ORDER)){
+    const sign=random()<.5?1:-1;
+    turnFace(allTiles,face,sign);
+    previous=face;
+  }
+  for(let move=0;move<20;move++){
+    const face=choice(FACE_ORDER.filter(f=>f!==previous));
+    const sign=random()<.5?1:-1;
+    const turns=random()<.16?2:1;
+    for(let i=0;i<turns;i++)turnFace(allTiles,face,sign);
+    previous=face;
+  }
+  const occupied=new Set(allTiles.map(t=>tileId(t.face,t.row,t.col)));
+  if(occupied.size!==54)throw new Error("魔方转动后贴片位置异常");
+}
+function patternCoordForDisplayFrame(tile,r,c,displayFrame){
+  const center=(config.boardSize-1)/2;
+  const offset=add(scale(displayFrame.u,c-center),scale(displayFrame.v,r-center));
+  return{
+    row:Math.max(0,Math.min(config.boardSize-1,Math.round(dot(offset,tile.down)+center))),
+    col:Math.max(0,Math.min(config.boardSize-1,Math.round(dot(offset,tile.right)+center)))
+  };
+}
+function patternCoordForDisplay(tile,r,c){
+  return patternCoordForDisplayFrame(tile,r,c,FRAME[tile.face]);
+}
+function setBoardDimensions(){
+  const n=config.boardSize,info=NET_INFOS[activeNetIndex];
+  const card=document.querySelector(".board-card");
+  const availableWidth=Math.max(260,(card?.clientWidth||window.innerWidth)-54);
+  const availableHeight=Math.max(240,window.innerHeight-310);
+  const cell=Math.max(1.8,Math.min(14,(availableWidth-18)/(info.width*3*n),(availableHeight-18)/(info.height*3*n)));
+  const sticker=cell*n,face=sticker*3;
+  const root=document.documentElement;
+  root.style.setProperty("--board-size",String(n));
+  root.style.setProperty("--micro",`${cell}px`);
+  root.style.setProperty("--sticker",`${sticker}px`);
+  root.style.setProperty("--face",`${face}px`);
+}
+function setAnswerDimensions(){
+  const n=config.boardSize,info=NET_INFOS[activeNetIndex];
+  const area=document.querySelector(".answer-scroll");
+  if(!area)return;
+  const availableWidth=Math.max(120,area.clientWidth-20);
+  const availableHeight=Math.max(120,area.clientHeight-20);
+  const cell=Math.max(1,Math.min(14,(availableWidth-18)/(info.width*3*n),(availableHeight-18)/(info.height*3*n)));
+  const sticker=cell*n,face=sticker*3;
+  answerNet.style.setProperty("--answer-sticker",`${sticker}px`);
+  answerNet.style.setProperty("--answer-face",`${face}px`);
+}
+function tileMapForLayout(layout){
+  const list=tiles.map(t=>{
+    if(layout==="restored")return{...t,face:t.homeFace,row:t.homeRow,col:t.homeCol,normal:FRAME[t.homeFace].n.slice(),right:FRAME[t.homeFace].u.slice(),down:FRAME[t.homeFace].v.slice()};
+    return t;
+  });
+  return new Map(list.map(t=>[tileId(t.face,t.row,t.col),t]));
+}
+function cellMarkup(tile,r,c,drawKeys,interactive,displayFrame){
+  const p=patternCoordForDisplayFrame(tile,r,c,displayFrame),wall=tile.pattern[p.row][p.col];
+  const k=`${tile.id}|${p.row}|${p.col}`,purple=endpointKeys.has(k),drawn=drawKeys&&drawKeys.has(k);
+  let cls=`micro ${wall?"wall":"passage"}`;
+  if(purple)cls+=" purple";else if(drawn)cls+=" drawn";
+  const attrs=interactive&&!wall?` data-cell="${k}" tabindex="0" role="button" aria-label="${purple?"紫色端点":"可绘制通路"}"`:"";
+  return`<div class="${cls}" style="--wall:${tile.color}"${attrs}></div>`;
+}
+function tileForNetCell(byPosition,netCell,tr,tc){
+  const face=netCell.face,base=FRAME[face],frame=netCell.frame;
+  const offset=add(scale(frame.u,tc-1),scale(frame.v,tr-1));
+  const row=Math.round(dot(offset,base.v)+1),col=Math.round(dot(offset,base.u)+1);
+  const tile=byPosition.get(tileId(face,row,col));
+  if(!tile)throw new Error(`展开图贴片映射失败：${face} ${row},${col}`);
+  return tile;
+}
+function renderNetInto(container,layout,drawKeys,interactive=false){
+  const byPosition=tileMapForLayout(layout),info=NET_INFOS[activeNetIndex];
+  const isAnswer=container===answerNet;
+  const faceVar=isAnswer?"--answer-face":"--face";
+  container.style.gridTemplateColumns=`repeat(${info.width},var(${faceVar}))`;
+  container.style.gridTemplateRows=`repeat(${info.height},var(${faceVar}))`;
+  let html="";
+  for(const netCell of info.cells){
+    const face=netCell.face;
+    html+=`<section class="face" data-face="${face}" aria-label="${face} 面" style="grid-column:${netCell.x+1};grid-row:${netCell.y+1}">`;
+    for(let tr=0;tr<3;tr++)for(let tc=0;tc<3;tc++){
+      const tile=tileForNetCell(byPosition,netCell,tr,tc);
+      html+='<div class="sticker"><div class="micro-grid">';
+      for(let r=0;r<config.boardSize;r++)for(let c=0;c<config.boardSize;c++)
+        html+=cellMarkup(tile,r,c,drawKeys,interactive,netCell.frame);
+      html+="</div></div>";
+    }
+    html+="</section>";
+  }
+  container.innerHTML=html;
+}
+function renderMiniNet(){
+  const info=NET_INFOS[activeNetIndex],mini=$("miniNet");
+  if(!mini)return;
+  mini.style.gridTemplateColumns=`repeat(${info.width},40px)`;
+  mini.style.gridTemplateRows=`repeat(${info.height},40px)`;
+  mini.innerHTML=info.cells.map(cell=>
+    `<div class="mini-face" data-face="${cell.face}" style="grid-column:${cell.x+1};grid-row:${cell.y+1}">${cell.face}</div>`
+  ).join("");
+  $("miniNetStyle").textContent=`样式 ${activeNetIndex+1} / 11`;
+}
+function renderMain(){
+  renderNetInto(net,"scrambled",drawSet,true);
+  renderMiniNet();
+  renderCube();
+}
+function renderCube(){
+  const byPosition=tileMapForLayout("scrambled");let html="";
+  for(const face of FACE_ORDER){
+    html+=`<section class="cube-face" data-cface="${face}">`;
+    for(let tr=0;tr<3;tr++)for(let tc=0;tc<3;tc++){
+      const tile=byPosition.get(tileId(face,tr,tc));
+      html+='<div class="cube-sticker"><div class="cube-micro-grid">';
+      for(let r=0;r<config.boardSize;r++)for(let c=0;c<config.boardSize;c++){
+        const p=patternCoordForDisplay(tile,r,c),wall=tile.pattern[p.row][p.col],k=`${tile.id}|${p.row}|${p.col}`;
+        const purple=endpointKeys.has(k),drawn=drawSet.has(k);
+        let cls=`cube-micro ${wall?"wall":"passage"}`;if(purple)cls+=" purple";else if(drawn)cls+=" drawn";
+        html+=`<div class="${cls}" data-cell="${k}" style="--wall:${tile.color}"></div>`;
+      }
+      html+="</div></div>";
+    }
+    html+="</section>";
+  }
+  cube.innerHTML=html;updateCube();
+}
+function updateCube(){cube.style.transform=`rotateX(${cubeRX}deg) rotateY(${cubeRY}deg)`}
+function renderAnswer(mode){
+  answerMode=mode;
+  setAnswerDimensions();
+  document.querySelectorAll(".answer-mode").forEach(b=>b.classList.toggle("active",b.dataset.answerMode===mode));
+  $("answerCaption").textContent=mode==="scrambled"?"显示当前打乱展开图中的标准路径。":"显示魔方复原后的标准路径。";
+  renderNetInto(answerNet,mode==="scrambled"?"scrambled":"restored",new Set(solutionCells.map(c=>c.key)),false);
+}
+function openModal(id){$(id).classList.add("open")}
+function closeModal(id){$(id).classList.remove("open")}
+function applyCellVisual(k){
+  const drawn=drawSet.has(k);
+  document.querySelectorAll(`#net [data-cell="${CSS.escape(k)}"], #cube [data-cell="${CSS.escape(k)}"]`).forEach(el=>el.classList.toggle("drawn",drawn));
+}
+function isSolved(){
+  if(drawSet.size!==solutionInner.size)return false;
+  for(const k of drawSet)if(!solutionInner.has(k))return false;
+  return true;
+}
+function checkProgress(){
+  if(isSolved()){
+    status("恭喜完成！两个紫色端点之间的唯一路径已经全部找出。","success");
+    return true;
+  }
+  if(config.mode==="practice"){
+    let correct=0;for(const k of drawSet)if(solutionInner.has(k))correct++;
+    status(`练习提示：已涂黑 ${drawSet.size} 格，其中 ${correct} 格属于正确路径；标准路径还需要 ${solutionInner.size} 格。`,"warn");
+  }else{
+    status("尚未完成。挑战模式不会显示具体错误位置，请继续检查两个紫色端点之间的连通路线。","warn");
+  }
+  return false;
+}
+function handleDrawCell(el){
+  if(!el)return;
+  const k=el.dataset.cell;
+  if(!k||endpointKeys.has(k)||touched.has(k))return;
+  touched.add(k);
+  if(drawMode==="fill"){if(!drawSet.has(k)){drawSet.add(k);applyCellVisual(k)}}
+  else if(drawSet.has(k)){drawSet.delete(k);applyCellVisual(k)}
+}
+function beginDraw(el){
+  if(!el||!el.classList.contains("passage"))return;
+  const k=el.dataset.cell;if(!k||endpointKeys.has(k))return;
+  dragging=true;touched=new Set();drawMode=drawSet.has(k)?"erase":"fill";handleDrawCell(el);
+}
+net.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".micro.passage");if(!el)return;
+  e.preventDefault();beginDraw(el);
+});
+window.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const under=document.elementFromPoint(e.clientX,e.clientY);
+  const el=under&&under.closest?under.closest(".micro.passage"):null;
+  if(el&&net.contains(el))handleDrawCell(el);
+});
+function stopDraw(){
+  if(!dragging)return;dragging=false;touched.clear();
+  if(isSolved())checkProgress();
+  else status("路径已更新。可继续单击或拖动绘制黑格，也可以点击“检查路径”。");
+}
+window.addEventListener("pointerup",stopDraw);
+window.addEventListener("pointercancel",stopDraw);
+net.addEventListener("keydown",e=>{
+  const el=e.target.closest(".micro.passage");if(!el||!(e.key==="Enter"||e.key===" "))return;
+  e.preventDefault();const k=el.dataset.cell;if(!k||endpointKeys.has(k))return;
+  if(drawSet.has(k))drawSet.delete(k);else drawSet.add(k);
+  applyCellVisual(k);if(isSolved())checkProgress();
+});
+
+
+// 基于六面贴片哈密顿路径生成树形迷宫。
+// 每个 5×5 贴片的局部主路覆盖所有 2×2 窗口，但自身不形成 2×2 通路块；
+// 54 个贴片按一条哈密顿路径串接，因此全局白色通路是一棵树（实际为一条主干）。
+function generateCubeTreeMaze(allTiles,density){
+  const n=config.boardSize,byId=new Map(allTiles.map(t=>[t.id,t]));
+  const fixedOrder=[
+    "F_0_1","U_2_1","U_2_2","F_0_2","R_0_0","R_1_0","R_1_1","R_1_2","R_0_2",
+    "R_0_1","U_1_2","U_1_1","U_0_1","U_0_2","B_0_0","B_1_0","B_1_1","B_0_1",
+    "B_0_2","B_1_2","B_2_2","L_2_0","D_2_0","D_2_1","B_2_1","B_2_0","D_2_2",
+    "R_2_2","R_2_1","D_1_2","D_1_1","D_0_1","D_0_2","R_2_0","F_2_2","F_1_2",
+    "F_1_1","F_2_1","F_2_0","D_0_0","D_1_0","L_2_1","L_2_2","L_1_2","F_1_0",
+    "F_0_0","L_0_2","U_2_0","U_1_0","L_0_1","L_1_1","L_1_0","L_0_0","U_0_0"
+  ];
+  if(fixedOrder.length!==54||fixedOrder.some(id=>!byId.has(id)))throw new Error("六面贴片路径表不完整");
+  const tileAdj=new Map(allTiles.map(t=>[t.id,DIRS.map(side=>{
+    const nb=tileNeighbor(t,side,byId);
+    return{to:nb.tile.id,side,otherSide:nb.side};
+  })]));
+  function sideTo(fromId,toId){
+    const edge=tileAdj.get(fromId).find(x=>x.to===toId);
+    if(!edge)throw new Error(`贴片 ${fromId} 与 ${toId} 不相邻`);
+    return edge.side;
+  }
+
+  function makeBaseTemplates(){
+    const startRow=n%2===0?0:1;
+    const rows=[];
+    for(let r=startRow;r<=n-2;r+=2)rows.push(r);
+    const snake=[];
+    for(let i=0;i<rows.length;i++){
+      const cols=[];
+      if(i%2===0){for(let c=1;c<=n-2;c++)cols.push(c)}
+      else{for(let c=n-2;c>=1;c--)cols.push(c)}
+      for(const c of cols)snake.push([rows[i],c]);
+      if(i<rows.length-1)snake.push([rows[i]+1,cols[cols.length-1]]);
+    }
+    const core=(startRow===0?snake:[[0,1],...snake]).map(p=>p.slice());
+    const last=core[core.length-1];
+    const opposite=core.map(p=>p.slice());
+    if(last[0]<n-1)opposite.push([n-1,last[1]]);
+    const adjacent=core.map(p=>p.slice());
+    const sideCol=last[1]===1?0:n-1;
+    if(last[1]!==sideCol)adjacent.push([last[0],sideCol]);
+    const result=[opposite,adjacent];
+    // 6×6、7×7 需要额外的相邻边同编号通道模板，以保证54块贴片
+    // 在魔方各棱上的入口/出口都能连续衔接。
+    if(n===6)result.push([
+      [0,1],[0,2],[1,2],[2,2],[2,1],[3,1],[4,1],
+      [4,2],[4,3],[4,4],[3,4],[2,4],[1,4],[1,5]
+    ]);
+    if(n===7)result.push([
+      [0,1],[1,1],[1,2],[2,2],[3,2],[3,1],[4,1],
+      [5,1],[5,2],[5,3],[5,4],[5,5],[4,5],[3,5],
+      [3,4],[2,4],[1,4],[1,5],[1,6]
+    ]);
+    return result;
+  }
+  function sideOfPoint([r,c]){
+    if(r===0)return"N";
+    if(r===n-1)return"S";
+    if(c===0)return"W";
+    if(c===n-1)return"E";
+    return null;
+  }
+  function indexOnSide([r,c],side){return side==="N"||side==="S"?c:r}
+  function buildTemplates(){
+    const unique=new Map();
+    for(const base of makeBaseTemplates()){
+      for(let reflect=0;reflect<2;reflect++)for(let rot=0;rot<4;rot++){
+        const pts=base.map(([r0,c0])=>{
+          let r=r0,c=reflect?n-1-c0:c0;
+          for(let k=0;k<rot;k++)[r,c]=[c,n-1-r];
+          return[r,c];
+        });
+        const ends=[pts[0],pts[pts.length-1]],sides=ends.map(sideOfPoint);
+        if(sides.some(x=>!x)||sides[0]===sides[1])continue;
+        const signature=pts.map(p=>p.join(",")).join(";");
+        if(!unique.has(signature))unique.set(signature,{
+          pts,sides,indices:ends.map((p,i)=>indexOnSide(p,sides[i]))
+        });
+      }
+    }
+    return Array.from(unique.values());
+  }
+  const templates=buildTemplates();
+
+  function assignTemplates(order){
+    if(order.length!==54)return null;
+    const candidateLists=order.map((id,i)=>{
+      const required=[];
+      if(i>0)required.push(sideTo(id,order[i-1]));
+      if(i<order.length-1)required.push(sideTo(id,order[i+1]));
+      return templates.filter(t=>required.length===2
+        ? t.sides.includes(required[0])&&t.sides.includes(required[1])
+        : t.sides.includes(required[0]));
+    });
+    if(candidateLists.some(list=>!list.length))return null;
+    function compatible(i,a,b){
+      const edge=tileAdj.get(order[i]).find(x=>x.to===order[i+1]);
+      const sameDirection=dot(sideTangent(byId.get(order[i]).face,edge.side),
+        sideTangent(byId.get(order[i+1]).face,edge.otherSide))>0;
+      const ai=a.indices[a.sides.indexOf(edge.side)];
+      const bi=b.indices[b.sides.indexOf(edge.otherSide)];
+      return bi===(sameDirection?ai:n-1-ai);
+    }
+    const reachable=candidateLists.map(list=>list.map(()=>false));
+    const previous=candidateLists.map(list=>list.map(()=>-1));
+    reachable[0].fill(true);
+    for(let i=1;i<candidateLists.length;i++){
+      for(let j=0;j<candidateLists[i].length;j++){
+        for(let k=0;k<candidateLists[i-1].length;k++){
+          if(reachable[i-1][k]&&compatible(i-1,candidateLists[i-1][k],candidateLists[i][j])){
+            reachable[i][j]=true;previous[i][j]=k;break;
+          }
+        }
+      }
+    }
+    const last=reachable[reachable.length-1].findIndex(Boolean);
+    if(last<0)return null;
+    const chosen=new Array(order.length);
+    let cursor=last;
+    for(let i=order.length-1;i>=0;i--){
+      chosen[i]=candidateLists[i][cursor];
+      cursor=i?previous[i][cursor]:-1;
+    }
+    return chosen;
+  }
+
+  let tileOrder=null,chosen=null;
+  for(const order of [fixedOrder,fixedOrder.slice().reverse()]){
+    const assignment=assignTemplates(order);
+    if(assignment){tileOrder=order;chosen=assignment;break;}
+  }
+  // 若固定贴片顺序不适配当前 N×N 的边界关系，执行带局部模板约束的
+  // 深度优先搜索。搜索时同步验证每一条贴片接缝的入口/出口小格坐标。
+  if(!chosen){
+    const ids=allTiles.map(t=>t.id),visited=new Set(),path=[],pathTemplates=[];
+    let budget=2400000;
+    function laneOnTemplate(t,side){
+      const index=t.sides.indexOf(side);
+      return index<0?null:t.indices[index];
+    }
+    function mappedLane(fromId,toId,side,lane){
+      const edge=tileAdj.get(fromId).find(x=>x.to===toId);
+      const aligned=dot(sideTangent(byId.get(fromId).face,edge.side),
+        sideTangent(byId.get(toId).face,edge.otherSide))>0;
+      return aligned?lane:n-1-lane;
+    }
+    function templateOptions(id,entrySide,entryLane,exitSide){
+      return templates.filter(t=>{
+        if(exitSide&&!t.sides.includes(exitSide))return false;
+        if(entrySide){
+          if(!t.sides.includes(entrySide))return false;
+          if(laneOnTemplate(t,entrySide)!==entryLane)return false;
+        }
+        return !entrySide||entrySide!==exitSide;
+      });
+    }
+    function dfs(current,entrySide,entryLane){
+      if(--budget<=0)return false;
+      if(path.length===ids.length){
+        const finals=templates.filter(t=>t.sides.includes(entrySide)&&laneOnTemplate(t,entrySide)===entryLane);
+        if(!finals.length)return false;
+        pathTemplates.push(finals[0]);
+        tileOrder=path.slice();chosen=pathTemplates.slice();
+        pathTemplates.pop();
+        return true;
+      }
+      const options=[];
+      for(const edge of tileAdj.get(current)){
+        if(visited.has(edge.to))continue;
+        const currentTemplates=templateOptions(current,entrySide,entryLane,edge.side);
+        if(!currentTemplates.length)continue;
+        const nextLaneSet=new Set(currentTemplates.map(t=>mappedLane(current,edge.to,edge.side,laneOnTemplate(t,edge.side))));
+        const nextSide=edge.otherSide;
+        const feasible=[];
+        for(const lane of nextLaneSet){
+          if(templates.some(t=>t.sides.includes(nextSide)&&laneOnTemplate(t,nextSide)===lane&&
+            t.sides.some(side=>side!==nextSide)))feasible.push(lane);
+        }
+        if(feasible.length)options.push({edge,currentTemplates,lanes:feasible,
+          onward:tileAdj.get(edge.to).filter(x=>!visited.has(x.to)&&x.to!==current).length});
+      }
+      options.sort((a,b)=>a.onward-b.onward);
+      for(const option of options){
+        for(const t of option.currentTemplates){
+          const lane=mappedLane(current,option.edge.to,option.edge.side,laneOnTemplate(t,option.edge.side));
+          if(!option.lanes.includes(lane))continue;
+          visited.add(option.edge.to);path.push(option.edge.to);pathTemplates.push(t);
+          if(dfs(option.edge.to,option.edge.otherSide,lane))return true;
+          pathTemplates.pop();path.pop();visited.delete(option.edge.to);
+          if(budget<=0)return false;
+        }
+      }
+      return false;
+    }
+    for(const startId of shuffle(ids)){
+      const firstEdges=shuffle(tileAdj.get(startId));
+      for(const edge of firstEdges){
+        const starts=templates.filter(t=>t.sides.includes(edge.side));
+        for(const t of starts){
+          const lane=mappedLane(startId,edge.to,edge.side,laneOnTemplate(t,edge.side));
+          visited.clear();path.length=0;pathTemplates.length=0;
+          visited.add(startId);visited.add(edge.to);
+          path.push(startId,edge.to);pathTemplates.push(t);
+          if(dfs(edge.to,edge.otherSide,lane))break;
+          if(budget<=0)break;
+        }
+        if(chosen||budget<=0)break;
+      }
+      if(chosen||budget<=0)break;
+    }
+  }
+  if(!chosen)throw new Error("无法找到边界连续的六面迷宫路径");
+
+  const solutionCells=[];
+  for(let i=0;i<tileOrder.length;i++){
+    const id=tileOrder[i],tile=byId.get(id),candidate=chosen[i];
+    let pts=candidate.pts.map(p=>p.slice());
+    const prevSide=i>0?sideTo(id,tileOrder[i-1]):null;
+    const nextSide=i<tileOrder.length-1?sideTo(id,tileOrder[i+1]):null;
+    if(prevSide){
+      if(candidate.sides[0]!==prevSide)pts.reverse();
+    }else if(nextSide){
+      if(candidate.sides[1]!==nextSide)pts.reverse();
+    }
+    for(const [r,c] of pts){
+      if(r<0||r>=n||c<0||c>=n)throw new Error("迷宫贴片坐标越界");
+      tile.pattern[r][c]=false;
+      solutionCells.push({tileId:id,row:r,col:c,key:`${id}|${r}|${c}`});
+    }
+  }
+
+  function neighborKeys(tile,r,c){
+    const out=[];
+    for(const side of DIRS){
+      let rr=r,cc=c;
+      if(side==="N")rr--;if(side==="S")rr++;if(side==="W")cc--;if(side==="E")cc++;
+      if(rr>=0&&rr<n&&cc>=0&&cc<n){out.push(`${tile.id}|${rr}|${cc}`);continue}
+      const nb=tileNeighbor(tile,side,byId),other=nb.tile;
+      const along=side==="N"||side==="S"?c:r;
+      const aligned=dot(sideTangent(tile.face,side),sideTangent(other.face,nb.side))>0;
+      const k=aligned?along:n-1-along;
+      if(nb.side==="N")out.push(`${other.id}|0|${k}`);
+      else if(nb.side==="S")out.push(`${other.id}|${n-1}|${k}`);
+      else if(nb.side==="W")out.push(`${other.id}|${k}|0`);
+      else out.push(`${other.id}|${k}|${n-1}`);
+    }
+    return out;
+  }
+  function cellFromKey(k){
+    const [id,rs,cs]=k.split("|");
+    return{tile:byId.get(id),row:Number(rs),col:Number(cs)};
+  }
+  // 基础主干必须在每个贴片内打破全部 2×2 墙块，同时不能形成 2×2 白格块。
+  for(const tile of allTiles){
+    for(let r=0;r<n-1;r++)for(let c=0;c<n-1;c++){
+      const vals=[[r,c],[r+1,c],[r,c+1],[r+1,c+1]].map(([y,x])=>tile.pattern[y][x]);
+      if(vals.every(Boolean))throw new Error("基础迷宫仍有 2×2 彩色墙");
+      if(vals.every(v=>!v))throw new Error("基础答案路径出现 2×2 黑格");
+    }
+  }
+
+  const targetRatio=.8-.1*Math.max(0,Math.min(1,density));
+  const targetBranchCells=Math.round(solutionCells.length*(1/targetRatio-1));
+  const endpointKeys=new Set([solutionCells[0].key,solutionCells[solutionCells.length-1].key]);
+  let branchCells=0;
+  const candidates=[],candidateIndex=new Map();
+  function openNeighborCount(tile,r,c){
+    let count=0;
+    for(const nk of neighborKeys(tile,r,c)){
+      const cell=cellFromKey(nk);
+      if(cell&&!cell.tile.pattern[cell.row][cell.col])count++;
+    }
+    return count;
+  }
+  function removeCandidate(k){
+    const index=candidateIndex.get(k);
+    if(index===undefined)return;
+    const last=candidates.pop();
+    candidateIndex.delete(k);
+    if(index<candidates.length){
+      candidates[index]=last;
+      candidateIndex.set(last.k,index);
+    }
+  }
+  function addCandidate(tile,r,c){
+    if(!tile.pattern[r][c])return;
+    const k=`${tile.id}|${r}|${c}`;
+    if(endpointKeys.has(k)||candidateIndex.has(k))return;
+    if(openNeighborCount(tile,r,c)===1){
+      candidateIndex.set(k,candidates.length);
+      candidates.push({tile,r,c,k});
+    }
+  }
+  for(const tile of allTiles)for(let r=0;r<n;r++)for(let c=0;c<n;c++)addCandidate(tile,r,c);
+  while(branchCells<targetBranchCells&&candidates.length){
+    const index=rand(candidates.length),pick=candidates[index];
+    removeCandidate(pick.k);
+    pick.tile.pattern[pick.r][pick.c]=false;
+    branchCells++;
+    // 新开格只会改变其四邻格的候选状态，因此局部更新即可。
+    for(const nk of neighborKeys(pick.tile,pick.r,pick.c)){
+      const cell=cellFromKey(nk);
+      if(!cell||!cell.tile.pattern[cell.row][cell.col])continue;
+      const count=openNeighborCount(cell.tile,cell.row,cell.col);
+      if(count===1)addCandidate(cell.tile,cell.row,cell.col);
+      else removeCandidate(nk);
+    }
+  }
+  const whiteCellCount=solutionCells.length+branchCells;
+  const routeRatio=solutionCells.length/whiteCellCount;
+  if(routeRatio<.70||routeRatio>.80)throw new Error(`支路不足，主路线比例为 ${Math.round(routeRatio*100)}%`);
+  return{
+    solutionCells,whiteCellCount,routeCellCount:solutionCells.length,
+    branchCellCount:branchCells,routeRatio,routeNodeCount:tileOrder.length,openNodeCount:tileOrder.length
+  };
+}
+
+function newGame(id){
+  puzzleId=String(id??newRandomId());setSeed(puzzleId);
+  const base=createTiles();
+  // 5×5 至 8×8 全部使用同一套无 2×2 墙块/答案块约束的树形生成器。
+  const maze=generateCubeTreeMaze(base,config.branchDensity);
+  solutionCells=maze.solutionCells;
+  tiles=base;scramble(tiles);
+  activeNetIndex=config.netStyle==="random"?rand(NET_INFOS.length):Math.max(0,Math.min(10,Number(config.netStyle)-1));
+  cubeMoveHistory=[];cubeRedoHistory=[];updateCubeHistoryButtons();
+  endpointKeys=new Set([solutionCells[0].key,solutionCells[solutionCells.length-1].key]);
+  solutionInner=new Set(solutionCells.slice(1,-1).map(c=>c.key));
+  drawSet=new Set();roundCount++;startedAt=Date.now();elapsed=0;
+  $("puzzleId").textContent=puzzleId;
+  $("modeText").textContent=config.mode==="challenge"?"挑战模式":"练习模式";
+  $("roundCount").textContent=roundCount;
+  $("gridSpec").textContent=`3 × 3 · ${config.boardSize} × ${config.boardSize}`;
+  setBoardDimensions();renderMain();updateTimer();
+  const pct=Math.round(maze.routeRatio*100);
+  status(`新题目已生成（展开图样式 ${activeNetIndex+1}/11）。主路线占全部白色通路格的约 ${pct}%；已限制 2×2 同色墙块和答案块。`);
+  closeModal("answerModal");
+  console.info("Maze generation:",{
+    routeCells:maze.routeCellCount,whiteCells:maze.whiteCellCount,
+    routeRatio:maze.routeRatio,routeNodes:maze.routeNodeCount,openNodes:maze.openNodeCount,
+    branchCells:maze.branchCellCount, noSolid2x2:true
+  });
+}
+function clearPath(){drawSet.clear();renderMain();status("已清空所有黑格，可以重新绘制路径。")}
+function openAnswer(){openModal("answerModal");requestAnimationFrame(()=>renderAnswer("scrambled"))}
+function toggleMode(){
+  draftMode=draftMode==="challenge"?"practice":"challenge";
+  const practice=draftMode==="practice";
+  $("modeSwitch").classList.toggle("practice",practice);
+  $("modeSwitch").setAttribute("aria-checked",String(practice));
+  $("challengeLabel").classList.toggle("active",!practice);
+  $("challengeLabel").classList.toggle("challenge",!practice);
+  $("practiceLabel").classList.toggle("active",practice);
+  $("practiceLabel").classList.toggle("practice",practice);
+}
+function syncSettingsInputs(){
+  draftMode=config.mode;
+  $("settingBoardSize").value=config.boardSize;
+  $("settingDensity").value=config.branchDensity;
+  $("settingNetStyle").value=config.netStyle||"random";
+  const practice=config.mode==="practice";
+  $("modeSwitch").classList.toggle("practice",practice);
+  $("modeSwitch").setAttribute("aria-checked",String(practice));
+  $("challengeLabel").classList.toggle("active",!practice);
+  $("challengeLabel").classList.toggle("challenge",!practice);
+  $("practiceLabel").classList.toggle("active",practice);
+  $("practiceLabel").classList.toggle("practice",practice);
+}
+$("settingsOpen").addEventListener("click",()=>{syncSettingsInputs();openModal("settingsModal")});
+$("rulesOpen").addEventListener("click",()=>openModal("rulesModal"));
+$("answerOpen").addEventListener("click",openAnswer);
+$("startBtn").addEventListener("click",()=>newGame());
+$("specifyBtn").addEventListener("click",()=>{ $("numberInput").value="";openModal("numberModal");$("numberInput").focus() });
+$("loadNumber").addEventListener("click",()=>{
+  const id=$("numberInput").value.trim();
+  if(!id){showToast("请输入题目编号");return}
+  newGame(id);closeModal("numberModal");
+});
+$("numberInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("loadNumber").click()});
+$("modeSwitch").addEventListener("click",toggleMode);
+$("applySettings").addEventListener("click",()=>{
+  const board=Number($("settingBoardSize").value),density=Number($("settingDensity").value);
+  if(!Number.isInteger(board)||board<5||board>8){showToast("每个大方格的小方格行列数请输入 5-8 的整数");return}
+  if(!Number.isFinite(density)||density<0||density>1){showToast("支路密度请输入 0-1 之间的数值");return}
+  config.boardSize=board;config.branchDensity=density;config.mode=draftMode;config.netStyle=$("settingNetStyle").value;
+  closeModal("settingsModal");newGame();showToast("设置已应用");
+});
+$("clearBtn").addEventListener("click",clearPath);
+$("checkBtn").addEventListener("click",checkProgress);
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+document.querySelectorAll(".modal-backdrop").forEach(back=>back.addEventListener("click",e=>{if(e.target===back)back.classList.remove("open")}));
+document.querySelectorAll(".answer-mode").forEach(b=>b.addEventListener("click",()=>renderAnswer(b.dataset.answerMode)));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"))});
+$("fullscreenBtn").addEventListener("click",async()=>{
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
+  catch(e){showToast("当前浏览器不支持全屏")}
+});
+$("shareBtn").addEventListener("click",async()=>{
+  const text=`我正在玩《乾坤秘境》，题目编号：${puzzleId}。来挑战六面迷宫吧！`;
+  try{
+    if(navigator.share)await navigator.share({title:"乾坤秘境",text});
+    else if(navigator.clipboard){await navigator.clipboard.writeText(text);showToast("分享文字已复制")}
+    else{window.prompt("复制下面的分享文字：",text)}
+  }catch(e){if(e.name!=="AbortError")window.prompt("复制下面的分享文字：",text)}
+});
+function cubeIsRestored(){
+  return tiles.every(t=>t.face===t.homeFace&&t.row===t.homeRow&&t.col===t.homeCol);
+}
+function updateCubeMoveStatus(){
+  if(cubeIsRestored())status("魔方已复原！六个面的贴片位置均已回到初始状态。","success");
+  else status(`魔方操作已记录（${cubeMoveHistory.length} 步）。继续转动各面，尝试复原魔方。`);
+}
+function updateCubeHistoryButtons(){
+  const undo=$("undoCubeBtn"),redo=$("redoCubeBtn");
+  if(undo)undo.disabled=cubeMoveHistory.length===0;
+  if(redo)redo.disabled=cubeRedoHistory.length===0;
+}
+function turnCubeFace(face,sign){
+  turnFace(tiles,face,sign);
+  cubeMoveHistory.push({face,sign});
+  // 新操作会使原先的“前进”分支失效。
+  cubeRedoHistory=[];
+  renderMain();
+  updateCubeHistoryButtons();
+  updateCubeMoveStatus();
+}
+function undoCubeMove(){
+  const move=cubeMoveHistory.pop();
+  if(!move)return;
+  turnFace(tiles,move.face,-move.sign);
+  cubeRedoHistory.push(move);
+  renderMain();
+  updateCubeHistoryButtons();
+  updateCubeMoveStatus();
+}
+function redoCubeMove(){
+  const move=cubeRedoHistory.pop();
+  if(!move)return;
+  turnFace(tiles,move.face,move.sign);
+  cubeMoveHistory.push(move);
+  renderMain();
+  updateCubeHistoryButtons();
+  updateCubeMoveStatus();
+}
+$("undoCubeBtn").addEventListener("click",undoCubeMove);
+$("redoCubeBtn").addEventListener("click",redoCubeMove);
+updateCubeHistoryButtons();
+
+cubeScene.addEventListener("pointerdown",e=>{
+  const faceEl=e.target.closest(".cube-face");
+  cubeGesture={
+    pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,
+    lastX:e.clientX,lastY:e.clientY,
+    face:faceEl?.dataset.cface||null,
+    view:!faceEl||e.altKey,
+    moved:false,rx:cubeRX,ry:cubeRY
+  };
+  cubeScene.setPointerCapture?.(e.pointerId);
+});
+cubeScene.addEventListener("pointermove",e=>{
+  if(!cubeGesture||cubeGesture.pointerId!==e.pointerId)return;
+  const dx=e.clientX-cubeGesture.startX,dy=e.clientY-cubeGesture.startY;
+  if(Math.hypot(dx,dy)>7)cubeGesture.moved=true;
+  if(cubeGesture.view&&cubeGesture.moved){
+    cubeRY=cubeGesture.ry+dx*.55;
+    cubeRX=cubeGesture.rx-dy*.55;
+    updateCube();
+  }
+});
+function finishCubeGesture(e){
+  if(!cubeGesture||cubeGesture.pointerId!==e.pointerId)return;
+  const g=cubeGesture;cubeGesture=null;
+  if(g.view||!g.face)return;
+  const dx=e.clientX-g.startX,dy=e.clientY-g.startY;
+  let sign=1;
+  if(Math.abs(dx)>=Math.abs(dy))sign=dx<0?-1:1;
+  else sign=dy<0?-1:1;
+  // 单击默认顺时针；拖动按手势方向决定顺/逆时针。
+  turnCubeFace(g.face,sign);
+}
+cubeScene.addEventListener("pointerup",finishCubeGesture);
+cubeScene.addEventListener("pointercancel",e=>{if(cubeGesture?.pointerId===e.pointerId)cubeGesture=null});
+
+window.addEventListener("resize",()=>{
+  setBoardDimensions();
+  renderMain();
+  if($("answerModal").classList.contains("open"))renderAnswer(answerMode);
+});
+try{newGame("100001")}catch(e){console.error("乾坤秘境初始化失败：",e);status(`初始化失败：${e?.message||"未知错误"}。请刷新页面重试。`,"warn")}
+})();
+</script>
+</body>
+</html>
