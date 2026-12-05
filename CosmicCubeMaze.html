@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>乾坤秘境 | Cosmic Cube Maze</title>
+<title>乾坤秘境</title>
 <style>
 :root{
   --navy:#172a45; --navy2:#1d3555; --panel:#203651; --panel2:#182b43;
@@ -53,8 +53,9 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 }
 .stat{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-size:13px}
 .stat span{color:#9eb5d1}.stat strong{color:#f4f8ff;font-weight:850}
-.content{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start;min-width:0}
 .card{
+  min-width:0;max-width:100%;
   border:1px solid var(--line);border-radius:18px;
   background:linear-gradient(155deg,rgba(36,59,88,.97),rgba(27,45,69,.98));
   box-shadow:0 16px 38px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035);
@@ -62,6 +63,18 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .board-card{padding:16px}
 .board-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .board-heading h2{font-size:16px;margin:0;font-weight:850}
+
+.board-heading-title{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1}
+.net-zoom-controls{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto}
+.zoom-btn,.zoom-fit{
+  height:34px;min-width:34px;padding:0 9px;border:1px solid rgba(174,202,236,.24);
+  border-radius:9px;background:rgba(9,24,43,.34);color:#e4efff;font-weight:850;cursor:pointer
+}
+.zoom-btn{font-size:20px;line-height:1}
+.zoom-fit{font-size:11px}
+.zoom-value{min-width:42px;text-align:center;color:#b9cce5;font-size:11px;font-variant-numeric:tabular-nums}
+.zoom-btn:active,.zoom-fit:active{transform:scale(.96);background:rgba(67,136,245,.22)}
+
 .hint-pill{font-size:11px;color:#b9cce5;border:1px solid rgba(174,202,236,.2);background:rgba(9,24,43,.2);padding:6px 10px;border-radius:999px}
 .status{
   min-height:42px;display:flex;align-items:center;gap:9px;padding:10px 13px;
@@ -72,8 +85,8 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .status.warn{border-color:rgba(244,184,81,.3);color:#f4d9a8}.status.warn:before{background:#e9ac44}
 .status.success{border-color:rgba(64,215,147,.3);color:#a9f0ce}.status.success:before{background:#3dd392}
 .net-scroll{
-  overflow:auto;padding:12px;border:1px solid rgba(177,202,232,.13);border-radius:13px;
-  background:rgba(8,20,36,.35);overscroll-behavior:contain;
+  width:100%;min-width:0;max-width:100%;overflow:auto;padding:12px;border:1px solid rgba(177,202,232,.13);border-radius:13px;
+  background:rgba(8,20,36,.35);overscroll-behavior:contain;scrollbar-width:thin;
 }
 .net{
   display:grid;grid-template-columns:repeat(4,var(--face));grid-template-rows:repeat(3,var(--face));
@@ -112,12 +125,12 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .legend-item{display:inline-flex;align-items:center;gap:6px}
 .swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
 .legend-note{flex-basis:100%;line-height:1.6;color:#92a9c7}
-.sidecol{display:grid;gap:15px}
-.side-card{padding:15px}
+.sidecol{display:grid;gap:15px;min-width:0;max-width:100%}
+.side-card{padding:15px;min-width:0;text-align:center}
 .side-card h3{margin:0 0 8px;font-size:14px}
 .mini-style{float:right;color:#86b7f5;font-size:11px;font-weight:700}
 .side-note{font-size:11px;line-height:1.65;color:#9fb3ce;margin:0 0 10px}
-.mini-net{display:grid;gap:2px;width:max-content;max-width:100%;margin:0 auto;justify-content:center}
+.mini-net{display:grid;gap:2px;width:100%;max-width:100%;margin:0 auto;justify-content:center;align-content:center;overflow:visible}
 .mini-face{
   width:40px;height:40px;border:1px solid rgba(211,228,249,.45);border-radius:5px;
   background:rgba(12,28,48,.55);display:grid;place-items:center;color:#d7e6f8;font-size:11px;font-weight:850
@@ -128,7 +141,7 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 
 
 
-.cube-scene{width:245px;height:220px;perspective:850px;display:grid;place-items:center;margin:0 auto;touch-action:none;cursor:grab}
+.cube-scene{width:min(245px,100%);max-width:100%;height:220px;perspective:850px;display:grid;place-items:center;margin:0 auto;touch-action:none;cursor:grab;overflow:visible}
 .cube-scene:active{cursor:grabbing}
 .cube{position:relative;width:var(--cube-face);height:var(--cube-face);transform-style:preserve-3d;transition:transform .18s ease}
  .cube-face{
@@ -248,24 +261,57 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   .content{grid-template-columns:1fr}.sidecol{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
-  .app{width:calc(100% - 16px);padding-top:10px}
-  .topbar{min-height:145px;justify-content:center}
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .app{width:calc(100% - 16px);max-width:100%;padding:10px 0 24px;overflow:visible}
+  .topbar{min-height:145px;justify-content:center;width:100%;min-width:0}
   .icon-group{position:absolute;top:0;gap:5px}.icon-group.left{left:0}.icon-group.right{right:0}
-  .icon-btn{width:39px;height:39px;border-radius:12px}.icon-btn svg{width:19px;height:19px}
-  .title-center{top:49px;width:100%}
-  h1{font-size:27px;margin-bottom:10px}
-  .big-btn{min-width:0;width:42%;height:43px;font-size:14px;border-radius:11px}
+  .icon-btn{width:37px;height:37px;border-radius:11px}.icon-btn svg{width:18px;height:18px}
+  .title-center{top:48px;width:100%;max-width:100%}
+  h1{font-size:26px;margin-bottom:9px}
+  .big-btn{min-width:0;width:42%;height:42px;font-size:14px;border-radius:11px}
   .main-actions{gap:9px}
-  .statsbar{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 7px;gap:10px 4px}
-  .stat{font-size:11px;gap:4px}
-  .board-card{padding:10px}
-  .board-heading{align-items:flex-start;flex-direction:column}
-  .sidecol{grid-template-columns:1fr}
-  .modal{padding:22px 15px 18px}
+  .statsbar{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 7px;gap:10px 4px;width:100%;min-width:0}
+  .stat{font-size:11px;gap:4px;min-width:0;white-space:normal;text-align:center}
+  .content{grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0}
+  .board-card{padding:10px;width:100%;min-width:0}
+  .board-heading{align-items:stretch;flex-direction:column;gap:9px}
+  .board-heading-title{width:100%;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .board-heading h2{font-size:15px}
+  .hint-pill{font-size:10px;padding:5px 7px}
+  .net-zoom-controls{width:100%;justify-content:center}
+  .zoom-btn,.zoom-fit{height:32px}
+  .net-scroll{width:100%;max-width:100%;padding:8px;overflow:auto;display:flex;justify-content:center;align-items:flex-start}
+  .net{flex:0 0 auto;margin:0 auto}
+  .legend{justify-content:center;gap:9px 13px;padding:10px 2px 0}
+  .legend-item{font-size:11px}
+  .legend-note{text-align:center;font-size:10px}
+  .sidecol{grid-template-columns:minmax(0,1fr);width:100%;min-width:0;gap:12px}
+  .side-card{padding:14px 12px;width:100%;min-width:0;text-align:center}
+  .side-card h3{text-align:center}
+  .side-note{text-align:center;overflow-wrap:anywhere}
+  .mini-net{margin:8px auto 2px;justify-content:center}
+  .mini-face{width:38px;height:38px}
+  .cube-scene{width:min(245px,100%);height:205px;margin:0 auto}
+  .cube-help{text-align:center}
+  .history-actions{max-width:180px;margin:10px auto 0}
+  .side-actions:not(.history-actions){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal{width:calc(100% - 20px);max-width:560px;max-height:calc(100dvh - 24px);overflow:auto;padding:22px 15px 18px}
   .settings-grid{grid-template-columns:minmax(0,1fr) 116px;gap:16px 12px}
   .setting-label{font-size:13px}.setting-input{height:48px;font-size:18px}
   .mode-row{gap:9px}.mode-name{font-size:13px}
   .modal-btn{min-width:110px;height:48px;font-size:15px}
+  .answer-modal{width:calc(100% - 16px);height:min(88dvh,900px);max-height:calc(100dvh - 16px);padding:18px 10px 12px}
+  .answer-scroll{padding:5px;min-width:0;width:100%}
+  .answer-net{margin:0 auto}
+}
+@media(max-width:390px){
+  .app{width:calc(100% - 12px)}
+  .icon-btn{width:34px;height:34px}
+  h1{font-size:23px}
+  .hint-pill{max-width:100%;white-space:normal}
+  .net-scroll{padding:5px}
+  .mini-face{width:34px;height:34px}
+  .settings-grid{grid-template-columns:minmax(0,1fr) 100px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
@@ -315,8 +361,16 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   <section class="content">
     <section class="card board-card">
       <div class="board-heading">
-        <h2>六面迷宫展开图</h2>
-        <span class="hint-pill">单击切换黑白 · 按住拖动连续绘制</span>
+        <div class="board-heading-title">
+          <h2>六面迷宫展开图</h2>
+          <span class="hint-pill">单击切换黑白 · 按住拖动连续绘制</span>
+        </div>
+        <div class="net-zoom-controls" role="group" aria-label="展开图缩放">
+          <button class="zoom-btn" id="netZoomOut" type="button" aria-label="缩小展开图" title="缩小">−</button>
+          <span class="zoom-value" id="netZoomLabel">100%</span>
+          <button class="zoom-btn" id="netZoomIn" type="button" aria-label="放大展开图" title="放大">＋</button>
+          <button class="zoom-fit" id="netZoomFit" type="button">适应屏幕</button>
+        </div>
       </div>
       <div class="status" id="status" role="status" aria-live="polite">请从两个紫色端点中任意一端出发，找出它们之间唯一的通路。</div>
       <div class="net-scroll"><div class="net" id="net" aria-label="六面迷宫展开图"></div></div>
@@ -868,18 +922,26 @@ function patternCoordForDisplayFrame(tile,r,c,displayFrame){
 function patternCoordForDisplay(tile,r,c){
   return patternCoordForDisplayFrame(tile,r,c,FRAME[tile.face]);
 }
+let netZoom=1;
 function setBoardDimensions(){
   const n=config.boardSize,info=NET_INFOS[activeNetIndex];
+  const scroll=document.querySelector(".net-scroll");
   const card=document.querySelector(".board-card");
-  const availableWidth=Math.max(260,(card?.clientWidth||window.innerWidth)-54);
-  const availableHeight=Math.max(240,window.innerHeight-310);
-  const cell=Math.max(1.8,Math.min(14,(availableWidth-18)/(info.width*3*n),(availableHeight-18)/(info.height*3*n)));
+  const availableWidth=Math.max(150,(scroll?.clientWidth||card?.clientWidth||window.innerWidth)-28);
+  const mobile=window.matchMedia("(max-width:760px)").matches;
+  const availableHeight=mobile
+    ?Math.max(220,Math.min(window.innerHeight*.48,window.innerHeight-300))
+    :Math.max(240,window.innerHeight-310);
+  const fitCell=Math.min(14,(availableWidth-4)/(info.width*3*n),(availableHeight-4)/(info.height*3*n));
+  const cell=Math.max(.85,fitCell*netZoom);
   const sticker=cell*n,face=sticker*3;
   const root=document.documentElement;
   root.style.setProperty("--board-size",String(n));
   root.style.setProperty("--micro",`${cell}px`);
   root.style.setProperty("--sticker",`${sticker}px`);
   root.style.setProperty("--face",`${face}px`);
+  const label=$("netZoomLabel");
+  if(label)label.textContent=`${Math.round(netZoom*100)}%`;
 }
 function setAnswerDimensions(){
   const n=config.boardSize,info=NET_INFOS[activeNetIndex];
@@ -1367,6 +1429,7 @@ function newGame(id){
   solutionCells=maze.solutionCells;
   tiles=base;scramble(tiles);
   activeNetIndex=config.netStyle==="random"?rand(NET_INFOS.length):Math.max(0,Math.min(10,Number(config.netStyle)-1));
+  netZoom=1;
   cubeMoveHistory=[];cubeRedoHistory=[];updateCubeHistoryButtons();
   endpointKeys=new Set([solutionCells[0].key,solutionCells[solutionCells.length-1].key]);
   solutionInner=new Set(solutionCells.slice(1,-1).map(c=>c.key));
@@ -1525,6 +1588,18 @@ function finishCubeGesture(e){
 cubeScene.addEventListener("pointerup",finishCubeGesture);
 cubeScene.addEventListener("pointercancel",e=>{if(cubeGesture?.pointerId===e.pointerId)cubeGesture=null});
 
+function changeNetZoom(delta){
+  netZoom=Math.max(.55,Math.min(2.2,Math.round((netZoom+delta)*100)/100));
+  setBoardDimensions();
+  renderMain();
+}
+$("netZoomIn").addEventListener("click",()=>changeNetZoom(.15));
+$("netZoomOut").addEventListener("click",()=>changeNetZoom(-.15));
+$("netZoomFit").addEventListener("click",()=>{
+  netZoom=1;
+  setBoardDimensions();
+  renderMain();
+});
 window.addEventListener("resize",()=>{
   setBoardDimensions();
   renderMain();
