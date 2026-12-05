@@ -65,16 +65,6 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .board-heading h2{font-size:16px;margin:0;font-weight:850}
 
 .board-heading-title{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1}
-.net-zoom-controls{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto}
-.zoom-btn,.zoom-fit{
-  height:34px;min-width:34px;padding:0 9px;border:1px solid rgba(174,202,236,.24);
-  border-radius:9px;background:rgba(9,24,43,.34);color:#e4efff;font-weight:850;cursor:pointer
-}
-.zoom-btn{font-size:20px;line-height:1}
-.zoom-fit{font-size:11px}
-.zoom-value{min-width:42px;text-align:center;color:#b9cce5;font-size:11px;font-variant-numeric:tabular-nums}
-.zoom-btn:active,.zoom-fit:active{transform:scale(.96);background:rgba(67,136,245,.22)}
-
 .hint-pill{font-size:11px;color:#b9cce5;border:1px solid rgba(174,202,236,.2);background:rgba(9,24,43,.2);padding:6px 10px;border-radius:999px}
 .status{
   min-height:42px;display:flex;align-items:center;gap:9px;padding:10px 13px;
@@ -86,11 +76,11 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .status.success{border-color:rgba(64,215,147,.3);color:#a9f0ce}.status.success:before{background:#3dd392}
 .net-scroll{
   width:100%;min-width:0;max-width:100%;overflow:auto;padding:12px;border:1px solid rgba(177,202,232,.13);border-radius:13px;
-  background:rgba(8,20,36,.35);overscroll-behavior:contain;scrollbar-width:thin;
+  background:rgba(8,20,36,.35);overscroll-behavior:contain;scrollbar-width:thin;touch-action:none;position:relative;
 }
 .net{
   display:grid;grid-template-columns:repeat(4,var(--face));grid-template-rows:repeat(3,var(--face));
-  width:max-content;margin:0 auto;user-select:none;touch-action:pan-x pan-y;
+  width:max-content;margin:0 auto;user-select:none;transform-origin:0 0;will-change:transform;touch-action:none;
 }
 .face{
   width:var(--face);height:var(--face);display:grid;position:relative;
@@ -278,10 +268,8 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   .board-heading-title{width:100%;flex-wrap:wrap;align-items:center;justify-content:space-between}
   .board-heading h2{font-size:15px}
   .hint-pill{font-size:10px;padding:5px 7px}
-  .net-zoom-controls{width:100%;justify-content:center}
-  .zoom-btn,.zoom-fit{height:32px}
-  .net-scroll{width:100%;max-width:100%;padding:8px;overflow:auto;display:flex;justify-content:center;align-items:flex-start}
-  .net{flex:0 0 auto;margin:0 auto}
+  .net-scroll{width:100%;max-width:100%;height:min(55vh,520px);min-height:280px;padding:8px;overflow:hidden;display:block;touch-action:none;overscroll-behavior:contain}
+  .net{flex:0 0 auto;margin:0;position:absolute;left:0;top:0}
   .legend{justify-content:center;gap:9px 13px;padding:10px 2px 0}
   .legend-item{font-size:11px}
   .legend-note{text-align:center;font-size:10px}
@@ -365,15 +353,10 @@ select.setting-input{cursor:pointer;color-scheme:dark}
           <h2>六面迷宫展开图</h2>
           <span class="hint-pill">单击切换黑白 · 按住拖动连续绘制</span>
         </div>
-        <div class="net-zoom-controls" role="group" aria-label="展开图缩放">
-          <button class="zoom-btn" id="netZoomOut" type="button" aria-label="缩小展开图" title="缩小">−</button>
-          <span class="zoom-value" id="netZoomLabel">100%</span>
-          <button class="zoom-btn" id="netZoomIn" type="button" aria-label="放大展开图" title="放大">＋</button>
-          <button class="zoom-fit" id="netZoomFit" type="button">适应屏幕</button>
-        </div>
+
       </div>
       <div class="status" id="status" role="status" aria-live="polite">请从两个紫色端点中任意一端出发，找出它们之间唯一的通路。</div>
-      <div class="net-scroll"><div class="net" id="net" aria-label="六面迷宫展开图"></div></div>
+      <div class="net-scroll" id="net-scroll"><div class="net" id="net" aria-label="六面迷宫展开图"></div></div>
       <div class="legend">
         <span class="legend-item"><i class="swatch" style="background:var(--purple)"></i> 紫色端点</span>
         <span class="legend-item"><i class="swatch" style="background:#111"></i> 已绘制路径</span>
@@ -922,26 +905,42 @@ function patternCoordForDisplayFrame(tile,r,c,displayFrame){
 function patternCoordForDisplay(tile,r,c){
   return patternCoordForDisplayFrame(tile,r,c,FRAME[tile.face]);
 }
-let netZoom=1;
-function setBoardDimensions(){
-  const n=config.boardSize,info=NET_INFOS[activeNetIndex];
-  const scroll=document.querySelector(".net-scroll");
-  const card=document.querySelector(".board-card");
-  const availableWidth=Math.max(150,(scroll?.clientWidth||card?.clientWidth||window.innerWidth)-28);
+let netZoom=1,netPanX=0,netPanY=0,netBaseCell=1;
+function netViewportSize(){
+  const el=$("net-scroll"),r=el?.getBoundingClientRect();
   const mobile=window.matchMedia("(max-width:760px)").matches;
-  const availableHeight=mobile
-    ?Math.max(220,Math.min(window.innerHeight*.48,window.innerHeight-300))
-    :Math.max(240,window.innerHeight-310);
-  const fitCell=Math.min(14,(availableWidth-4)/(info.width*3*n),(availableHeight-4)/(info.height*3*n));
-  const cell=Math.max(.85,fitCell*netZoom);
-  const sticker=cell*n,face=sticker*3;
+  const width=Math.max(120,(r?.width||window.innerWidth)-16);
+  const height=mobile
+    ?Math.max(180,(r?.height||Math.min(window.innerHeight*.55,520))-16)
+    :Math.max(180,Math.min(window.innerHeight-360,Math.max(240,(r?.height||600)-24)));
+  return {width,height};
+}
+function clampNetPan(){
+  const view=netViewportSize(),info=NET_INFOS[activeNetIndex],n=config.boardSize;
+  const w=info.width*3*n*netBaseCell*netZoom,h=info.height*3*n*netBaseCell*netZoom;
+  netPanX=Math.max(Math.min(0,view.width-w),Math.min(0,netPanX));
+  netPanY=Math.max(Math.min(0,view.height-h),Math.min(0,netPanY));
+  if(netZoom<=1.001){
+    if(window.matchMedia("(max-width:760px)").matches){
+      netPanX=Math.max(0,(view.width-w)/2);netPanY=Math.max(0,(view.height-h)/2);
+    }else{netPanX=0;netPanY=0;}
+  }
+}
+function updateNetTransform(){
+  clampNetPan();
+  net.style.transform=`translate(${netPanX}px,${netPanY}px) scale(${netZoom})`;
+}
+function setBoardDimensions(){
+  const n=config.boardSize,info=NET_INFOS[activeNetIndex],view=netViewportSize();
+  const cellW=(view.width-4)/(info.width*3*n),cellH=(view.height-4)/(info.height*3*n);
+  netBaseCell=Math.max(.85,Math.min(14,cellW,cellH));
+  const sticker=netBaseCell*n,face=sticker*3;
   const root=document.documentElement;
   root.style.setProperty("--board-size",String(n));
-  root.style.setProperty("--micro",`${cell}px`);
+  root.style.setProperty("--micro",`${netBaseCell}px`);
   root.style.setProperty("--sticker",`${sticker}px`);
   root.style.setProperty("--face",`${face}px`);
-  const label=$("netZoomLabel");
-  if(label)label.textContent=`${Math.round(netZoom*100)}%`;
+  updateNetTransform();
 }
 function setAnswerDimensions(){
   const n=config.boardSize,info=NET_INFOS[activeNetIndex];
@@ -1078,6 +1077,8 @@ function beginDraw(el){
   dragging=true;touched=new Set();drawMode=drawSet.has(k)?"erase":"fill";handleDrawCell(el);
 }
 net.addEventListener("pointerdown",e=>{
+  // A second touch is reserved for pinch zoom; a zoomed single touch is a tap/pan gesture.
+  if(netZoom>1.001||(e.pointerType==="touch"&&activePointers.size>1))return;
   const el=e.target.closest(".micro.passage");if(!el)return;
   e.preventDefault();beginDraw(el);
 });
@@ -1429,7 +1430,7 @@ function newGame(id){
   solutionCells=maze.solutionCells;
   tiles=base;scramble(tiles);
   activeNetIndex=config.netStyle==="random"?rand(NET_INFOS.length):Math.max(0,Math.min(10,Number(config.netStyle)-1));
-  netZoom=1;
+  netZoom=1;netPanX=0;netPanY=0;
   cubeMoveHistory=[];cubeRedoHistory=[];updateCubeHistoryButtons();
   endpointKeys=new Set([solutionCells[0].key,solutionCells[solutionCells.length-1].key]);
   solutionInner=new Set(solutionCells.slice(1,-1).map(c=>c.key));
@@ -1600,6 +1601,104 @@ $("netZoomFit").addEventListener("click",()=>{
   setBoardDimensions();
   renderMain();
 });
+
+// Mobile gestures: two fingers pinch-zoom; one finger pans when zoomed.
+// At the fit size, one-finger drawing keeps the original continuous path behavior.
+const netViewport=$("net-scroll");
+let activePointers=new Map(),gestureState=null,suppressNextNetClick=false,netTouchDrawSnapshot=null;
+function pointInNetViewport(e){
+  const r=netViewport.getBoundingClientRect();
+  return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function midpoint(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function applyZoomAt(z,cx,cy,contentX,contentY){
+  netZoom=Math.max(1,Math.min(5,z));
+  netPanX=cx-contentX*netZoom;netPanY=cy-contentY*netZoom;
+  updateNetTransform();
+}
+netViewport.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="touch"&&activePointers.size===0)netTouchDrawSnapshot=new Set(drawSet);
+  const p=pointInNetViewport(e);
+  try{netViewport.setPointerCapture(e.pointerId)}catch{}
+  activePointers.set(e.pointerId,p);
+  if(activePointers.size===1){
+    gestureState={kind:"one",start:p,last:p,panX:netPanX,panY:netPanY,moved:false,
+      zoomedAtStart:netZoom>1.001,cellTarget:e.target.closest?.(".micro.passage")||null};
+  }else if(activePointers.size===2){
+    // The first finger may have started drawing at 1x; undo that tentative stroke
+    // because this interaction is now a pinch gesture.
+    if(dragging){
+      dragging=false;touched.clear();
+      if(netTouchDrawSnapshot)drawSet=new Set(netTouchDrawSnapshot);
+      renderMain();
+    }
+    const pts=[...activePointers.values()],mid=midpoint(pts[0],pts[1]);
+    gestureState={kind:"pinch",dist:Math.max(1,distance(pts[0],pts[1])),zoom:netZoom,
+      contentX:(mid.x-netPanX)/netZoom,contentY:(mid.y-netPanY)/netZoom,moved:false};
+    e.preventDefault();
+  }
+},true);
+netViewport.addEventListener("pointermove",e=>{
+  if(!activePointers.has(e.pointerId))return;
+  const p=pointInNetViewport(e);activePointers.set(e.pointerId,p);
+  if(activePointers.size>=2){
+    const pts=[...activePointers.values()],mid=midpoint(pts[0],pts[1]);
+    if(gestureState?.kind!=="pinch"){
+      gestureState={kind:"pinch",dist:Math.max(1,distance(pts[0],pts[1])),zoom:netZoom,
+        contentX:(mid.x-netPanX)/netZoom,contentY:(mid.y-netPanY)/netZoom,moved:false};
+    }else{
+      const d=distance(pts[0],pts[1]);
+      applyZoomAt(gestureState.zoom*d/gestureState.dist,mid.x,mid.y,gestureState.contentX,gestureState.contentY);
+      gestureState.moved=true;suppressNextNetClick=true;
+    }
+    e.preventDefault();
+  }else if(gestureState?.kind==="one"&&netZoom>1.001){
+    const dx=p.x-gestureState.start.x,dy=p.y-gestureState.start.y;
+    if(Math.abs(dx)+Math.abs(dy)>3)gestureState.moved=true;
+    netPanX=gestureState.panX+dx;netPanY=gestureState.panY+dy;
+    updateNetTransform();suppressNextNetClick=gestureState.moved;
+    e.preventDefault();
+  }
+});
+function finishNetPointer(e){
+  if(!activePointers.has(e.pointerId))return;
+  const before=gestureState;
+  const wasLast=activePointers.size===1;
+  activePointers.delete(e.pointerId);
+  if(wasLast){
+    if(before?.kind==="one"&&before.zoomedAtStart&&!before.moved&&netZoom>1.001){
+      const target=document.elementFromPoint(e.clientX,e.clientY);
+      const cell=target?.closest?.(".micro.passage");
+      if(cell&&net.contains(cell)){
+        const k=cell.dataset.cell;
+        if(k&&!endpointKeys.has(k)){
+          if(drawSet.has(k))drawSet.delete(k);else drawSet.add(k);
+          applyCellVisual(k);
+          if(isSolved())checkProgress();
+        }
+      }
+    }
+    if(before?.moved)suppressNextNetClick=true;
+    gestureState=null;netTouchDrawSnapshot=null;
+  }else if(activePointers.size===1){
+    const remaining=[...activePointers.values()][0];
+    gestureState={kind:"one",start:remaining,last:remaining,panX:netPanX,panY:netPanY,moved:true,zoomedAtStart:netZoom>1.001};
+  }
+}
+netViewport.addEventListener("pointerup",finishNetPointer);
+netViewport.addEventListener("pointercancel",finishNetPointer);
+netViewport.addEventListener("click",e=>{
+  if(suppressNextNetClick){
+    e.preventDefault();e.stopImmediatePropagation();suppressNextNetClick=false;
+  }
+},true);
+netViewport.addEventListener("wheel",e=>{
+  if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();
+  const p=pointInNetViewport(e),cx=(p.x-netPanX)/netZoom,cy=(p.y-netPanY)/netZoom;
+  applyZoomAt(netZoom*(e.deltaY<0?1.12:.89),p.x,p.y,cx,cy);
+},{passive:false});
 window.addEventListener("resize",()=>{
   setBoardDimensions();
   renderMain();
