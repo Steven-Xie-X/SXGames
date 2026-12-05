@@ -933,7 +933,8 @@ function updateNetTransform(){
 function setBoardDimensions(){
   const n=config.boardSize,info=NET_INFOS[activeNetIndex],view=netViewportSize();
   const cellW=(view.width-4)/(info.width*3*n),cellH=(view.height-4)/(info.height*3*n);
-  netBaseCell=Math.max(.85,Math.min(14,cellW,cellH));
+  const fitScale=window.matchMedia("(max-width:760px)").matches ? 0.86 : 1;
+  netBaseCell=Math.max(.85,Math.min(14,cellW,cellH)*fitScale);
   const sticker=netBaseCell*n,face=sticker*3;
   const root=document.documentElement;
   root.style.setProperty("--board-size",String(n));
@@ -1077,8 +1078,9 @@ function beginDraw(el){
   dragging=true;touched=new Set();drawMode=drawSet.has(k)?"erase":"fill";handleDrawCell(el);
 }
 net.addEventListener("pointerdown",e=>{
-  // A second touch is reserved for pinch zoom; a zoomed single touch is a tap/pan gesture.
-  if(netZoom>1.001||(e.pointerType==="touch"&&activePointers.size>1))return;
+  // Drawing belongs only to cells. If a background pan/pinch is already active,
+  // do not let a second finger that enters the net start a drawing stroke.
+  if(e.pointerType==="touch"&&activePointers.size>0)return;
   const el=e.target.closest(".micro.passage");if(!el)return;
   e.preventDefault();beginDraw(el);
 });
@@ -1602,10 +1604,11 @@ $("netZoomFit").addEventListener("click",()=>{
   renderMain();
 });
 
-// Mobile gestures: two fingers pinch-zoom; one finger pans when zoomed.
-// At the fit size, one-finger drawing keeps the original continuous path behavior.
+// Interaction zones are deliberately separated:
+// - Inside a face (.face/.micro): draw or erase black cells.
+// - Outside every face, on the dark canvas: pinch to zoom and drag to pan.
 const netViewport=$("net-scroll");
-let activePointers=new Map(),gestureState=null,suppressNextNetClick=false,netTouchDrawSnapshot=null;
+let activePointers=new Map(),gestureState=null;
 function pointInNetViewport(e){
   const r=netViewport.getBoundingClientRect();
   return{x:e.clientX-r.left,y:e.clientY-r.top};
@@ -1618,21 +1621,16 @@ function applyZoomAt(z,cx,cy,contentX,contentY){
   updateNetTransform();
 }
 netViewport.addEventListener("pointerdown",e=>{
-  if(e.pointerType==="touch"&&activePointers.size===0)netTouchDrawSnapshot=new Set(drawSet);
+  // A real face is a drawing-only zone. Do not capture or prevent its pointer.
+  if(e.target.closest?.(".face"))return;
+  // If a cell stroke began first, a later finger outside the map must not pan.
+  if(dragging)return;
   const p=pointInNetViewport(e);
   try{netViewport.setPointerCapture(e.pointerId)}catch{}
   activePointers.set(e.pointerId,p);
   if(activePointers.size===1){
-    gestureState={kind:"one",start:p,last:p,panX:netPanX,panY:netPanY,moved:false,
-      zoomedAtStart:netZoom>1.001,cellTarget:e.target.closest?.(".micro.passage")||null};
+    gestureState={kind:"one",start:p,panX:netPanX,panY:netPanY,moved:false};
   }else if(activePointers.size===2){
-    // The first finger may have started drawing at 1x; undo that tentative stroke
-    // because this interaction is now a pinch gesture.
-    if(dragging){
-      dragging=false;touched.clear();
-      if(netTouchDrawSnapshot)drawSet=new Set(netTouchDrawSnapshot);
-      renderMain();
-    }
     const pts=[...activePointers.values()],mid=midpoint(pts[0],pts[1]);
     gestureState={kind:"pinch",dist:Math.max(1,distance(pts[0],pts[1])),zoom:netZoom,
       contentX:(mid.x-netPanX)/netZoom,contentY:(mid.y-netPanY)/netZoom,moved:false};
@@ -1642,59 +1640,37 @@ netViewport.addEventListener("pointerdown",e=>{
 netViewport.addEventListener("pointermove",e=>{
   if(!activePointers.has(e.pointerId))return;
   const p=pointInNetViewport(e);activePointers.set(e.pointerId,p);
-  if(activePointers.size>=2){
+  if(activePointers.size>=2&&gestureState?.kind==="pinch"){
     const pts=[...activePointers.values()],mid=midpoint(pts[0],pts[1]);
-    if(gestureState?.kind!=="pinch"){
-      gestureState={kind:"pinch",dist:Math.max(1,distance(pts[0],pts[1])),zoom:netZoom,
-        contentX:(mid.x-netPanX)/netZoom,contentY:(mid.y-netPanY)/netZoom,moved:false};
-    }else{
-      const d=distance(pts[0],pts[1]);
-      applyZoomAt(gestureState.zoom*d/gestureState.dist,mid.x,mid.y,gestureState.contentX,gestureState.contentY);
-      gestureState.moved=true;suppressNextNetClick=true;
-    }
+    const d=distance(pts[0],pts[1]);
+    applyZoomAt(gestureState.zoom*d/gestureState.dist,mid.x,mid.y,gestureState.contentX,gestureState.contentY);
+    gestureState.moved=true;
     e.preventDefault();
-  }else if(gestureState?.kind==="one"&&netZoom>1.001){
+  }else if(activePointers.size===1&&gestureState?.kind==="one"&&netZoom>1.001){
     const dx=p.x-gestureState.start.x,dy=p.y-gestureState.start.y;
     if(Math.abs(dx)+Math.abs(dy)>3)gestureState.moved=true;
     netPanX=gestureState.panX+dx;netPanY=gestureState.panY+dy;
-    updateNetTransform();suppressNextNetClick=gestureState.moved;
+    updateNetTransform();
     e.preventDefault();
   }
 });
 function finishNetPointer(e){
   if(!activePointers.has(e.pointerId))return;
-  const before=gestureState;
   const wasLast=activePointers.size===1;
   activePointers.delete(e.pointerId);
   if(wasLast){
-    if(before?.kind==="one"&&before.zoomedAtStart&&!before.moved&&netZoom>1.001){
-      const target=document.elementFromPoint(e.clientX,e.clientY);
-      const cell=target?.closest?.(".micro.passage");
-      if(cell&&net.contains(cell)){
-        const k=cell.dataset.cell;
-        if(k&&!endpointKeys.has(k)){
-          if(drawSet.has(k))drawSet.delete(k);else drawSet.add(k);
-          applyCellVisual(k);
-          if(isSolved())checkProgress();
-        }
-      }
-    }
-    if(before?.moved)suppressNextNetClick=true;
-    gestureState=null;netTouchDrawSnapshot=null;
+    gestureState=null;
   }else if(activePointers.size===1){
-    const remaining=[...activePointers.values()][0];
-    gestureState={kind:"one",start:remaining,last:remaining,panX:netPanX,panY:netPanY,moved:true,zoomedAtStart:netZoom>1.001};
+    // Continue with a single-finger pan after lifting one finger from a pinch.
+    const p=[...activePointers.values()][0];
+    gestureState={kind:"one",start:p,panX:netPanX,panY:netPanY,moved:true};
   }
 }
 netViewport.addEventListener("pointerup",finishNetPointer);
 netViewport.addEventListener("pointercancel",finishNetPointer);
-netViewport.addEventListener("click",e=>{
-  if(suppressNextNetClick){
-    e.preventDefault();e.stopImmediatePropagation();suppressNextNetClick=false;
-  }
-},true);
 netViewport.addEventListener("wheel",e=>{
-  if(!e.ctrlKey&&!e.metaKey)return;
+  // Wheel zoom is also restricted to the blank canvas outside the faces.
+  if(e.target.closest?.(".face")||(!e.ctrlKey&&!e.metaKey))return;
   e.preventDefault();
   const p=pointInNetViewport(e),cx=(p.x-netPanX)/netZoom,cy=(p.y-netPanY)/netZoom;
   applyZoomAt(netZoom*(e.deltaY<0?1.12:.89),p.x,p.y,cx,cy);
