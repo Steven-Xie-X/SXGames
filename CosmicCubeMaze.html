@@ -74,7 +74,7 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .status:before{content:"";width:8px;height:8px;border-radius:50%;background:#91a9c8;flex:0 0 auto}
 .status.warn{border-color:rgba(244,184,81,.3);color:#f4d9a8}.status.warn:before{background:#e9ac44}
 .status.success{border-color:rgba(64,215,147,.3);color:#a9f0ce}.status.success:before{background:#3dd392}
-.net-mode-switch{display:none}\n.net-scroll{
+.net-scroll{
   width:100%;min-width:0;max-width:100%;overflow:auto;padding:12px;border:1px solid rgba(177,202,232,.13);border-radius:13px;
   background:rgba(8,20,36,.35);overscroll-behavior:contain;scrollbar-width:thin;touch-action:none;position:relative;
 }
@@ -85,7 +85,7 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .face{
   width:var(--face);height:var(--face);display:grid;position:relative;
   grid-template-columns:repeat(3,var(--sticker));grid-template-rows:repeat(3,var(--sticker));
-  border:0;outline:1px solid #080d16;outline-offset:0;background:transparent;overflow:hidden;
+  border:0;outline:1px solid var(--purple);outline-offset:0;background:transparent;overflow:hidden;
 }
 .face[data-face="U"]{grid-column:2;grid-row:1}
 .face[data-face="L"]{grid-column:1;grid-row:2}
@@ -98,8 +98,8 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
   border:0;background:#fff;overflow:hidden;
 }
 /* 只在每个面的 3×3 大格子内部画细线；面与面接触处不画边框 */
-.sticker:not(:nth-child(3n)){border-right:1px solid #111;}
-.sticker:nth-child(-n+6){border-bottom:1px solid #111;}
+.sticker:not(:nth-child(3n)){border-right:1px solid var(--purple);}
+.sticker:nth-child(-n+6){border-bottom:1px solid var(--purple);}
 .micro-grid{
   display:grid;width:100%;height:100%;
   grid-template-columns:repeat(var(--board-size),minmax(0,1fr));
@@ -125,15 +125,64 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
   width:40px;height:40px;border:1px solid rgba(211,228,249,.45);border-radius:5px;
   background:rgba(12,28,48,.55);display:grid;place-items:center;color:#d7e6f8;font-size:11px;font-weight:850
 }
+.mini-face{
+  background:var(--mini-face-color);color:var(--mini-face-ink);
+  border-color:rgba(12,28,48,.35);text-shadow:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.mini-color-legend{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 9px;
+  margin:11px auto 0;width:min(100%,260px);text-align:left;
+}
+.mini-color-item{
+  display:flex;align-items:center;gap:6px;min-width:0;
+  color:#d9e7f8;font-size:10px;line-height:1.3;white-space:nowrap;
+}
+.mini-color-dot{
+  width:12px;height:12px;flex:0 0 12px;border-radius:4px;
+  background:var(--mini-face-color);border:1px solid rgba(255,255,255,.3);
+}
+.mini-color-item strong{font-weight:900;color:#f2f7ff}
+.mini-color-note{
+  margin:8px 0 0;color:#829bb9;font-size:9px;line-height:1.5;
+}
 
 
 
 
 
 
-.cube-scene{width:min(245px,100%);max-width:100%;height:220px;perspective:850px;display:grid;place-items:center;margin:0 auto;touch-action:none;cursor:grab;overflow:visible}
+
+.cube-observer{
+  width:min(100%,340px);margin:0 auto;display:flex;align-items:center;
+  justify-content:center;gap:8px;min-width:0;
+}
+.cube-scene{
+  width:auto;max-width:245px;min-width:0;flex:1 1 245px;height:220px;
+  perspective:850px;display:grid;place-items:center;margin:0;
+  touch-action:none;cursor:grab;overflow:visible;position:relative;
+}
 .cube-scene:active{cursor:grabbing}
-.cube{position:relative;width:var(--cube-face);height:var(--cube-face);transform-style:preserve-3d;transition:transform .18s ease}
+.cube-axis-gizmo{
+  position:relative;left:auto;bottom:auto;width:72px;height:72px;flex:0 0 72px;z-index:1;
+  pointer-events:none;border-radius:12px;
+  background:rgba(10,24,42,.62);border:1px solid rgba(184,210,240,.2);
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+@media(max-width:380px){
+  .cube-observer{gap:5px}
+  .cube-axis-gizmo{width:62px;height:62px;flex-basis:62px}
+  .cube-scene{height:205px}
+}
+.cube-axis-gizmo svg{display:block;width:100%;height:100%;overflow:visible}
+.cube-axis-gizmo line{stroke-width:3.2;stroke-linecap:round}
+.cube-axis-gizmo text{
+  font:900 12px ui-sans-serif,system-ui,sans-serif;
+  paint-order:stroke;stroke:#10243b;stroke-width:2.8px;stroke-linejoin:round;
+  fill:#fff;text-anchor:middle;dominant-baseline:middle;
+}
+
+.cube{position:relative;width:var(--cube-face);height:var(--cube-face);transform-style:preserve-3d;transition:none;will-change:transform}
  .cube-face{
   position:absolute;width:var(--cube-face);height:var(--cube-face);overflow:hidden;cursor:pointer;
   display:grid;grid-template-columns:repeat(3,var(--cube-sticker));grid-template-rows:repeat(3,var(--cube-sticker));
@@ -150,8 +199,8 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
   border:0;background:#fff;overflow:hidden;
 }
 /* 3D 视图同样只保留每个面的 3×3 大格子细分线 */
-.cube-sticker:not(:nth-child(3n)){border-right:1px solid #111;}
-.cube-sticker:nth-child(-n+6){border-bottom:1px solid #111;}
+.cube-sticker:not(:nth-child(3n)){border-right:1px solid var(--purple);}
+.cube-sticker:nth-child(-n+6){border-bottom:1px solid var(--purple);}
 .cube-micro-grid{display:grid;width:100%;height:100%;grid-template-columns:repeat(var(--board-size),minmax(0,1fr));grid-template-rows:repeat(var(--board-size),minmax(0,1fr))}
 .cube-micro{min-width:0;min-height:0;margin:-.45px;position:relative}
 .cube-micro.wall{background:var(--wall)}.cube-micro.passage{background:#fff}
@@ -186,7 +235,6 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 }
 .modal.answer-modal{width:min(1280px,calc(100vw - 24px));height:min(94vh,960px);display:flex;flex-direction:column;padding:20px 22px}
 .answer-modal h2{margin-bottom:14px}
-.answer-modal .answer-switch{margin:-2px 0 9px}
 .answer-modal .answer-caption{margin-bottom:8px}
 .modal h2{margin:0 0 23px;text-align:center;font-size:23px;font-weight:900;letter-spacing:.02em}
 .close-btn{
@@ -221,12 +269,6 @@ select.setting-input{cursor:pointer;color-scheme:dark}
 .rules-list strong{color:#fff}
 .number-box{display:grid;gap:12px}
 .number-box label{font-size:14px;color:#c6d7ec;font-weight:800}
-.answer-switch{display:flex;justify-content:center;gap:9px;margin:-7px 0 14px;flex-wrap:wrap}
-.answer-mode{
-  height:39px;padding:0 18px;border-radius:10px;border:1px solid rgba(173,202,237,.24);
-  color:#c6d8ed;background:rgba(10,25,43,.38);font-size:13px;font-weight:850;cursor:pointer
-}
-.answer-mode.active{background:#3c83f1;border-color:#3c83f1;color:#fff}
 .answer-caption{text-align:center;color:#a8bdd8;font-size:12px;margin:0 0 11px}
 .answer-scroll{flex:1;min-height:0;overflow:hidden;border-radius:12px;background:#101f33;padding:8px;display:flex;align-items:center;justify-content:center}
 .answer-net{
@@ -240,6 +282,49 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   pointer-events:none
 }
 .answer-net .sticker{width:var(--answer-sticker);height:var(--answer-sticker)}
+
+.answer-demo{
+  flex:0 0 auto;display:grid;grid-template-columns:168px minmax(0,1fr);gap:14px;
+  align-items:center;padding:9px 13px;margin:0 0 10px;border-radius:12px;
+  border:1px solid rgba(174,202,236,.16);background:rgba(9,24,42,.55);
+}
+.answer-demo-scene{
+  height:142px;display:grid;place-items:center;perspective:850px;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.answer-demo-cube{--cube-face:104px;--cube-sticker:34.6667px;position:relative;width:var(--cube-face);height:var(--cube-face);transform-style:preserve-3d;transition:transform .18s ease}
+.answer-demo-info{min-width:0}
+.answer-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.answer-demo-heading strong{font-weight:900}
+.answer-demo-heading span{color:#9fc1ee;font-size:12px;font-weight:800;white-space:nowrap}
+.answer-demo-info p{margin:7px 0 8px;color:#9eb3ce;font-size:12px;line-height:1.5}
+.answer-demo-controls{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%}
+.answer-demo-controls .history-btn{width:36px;height:34px;flex:0 0 36px;padding:0}
+.answer-demo-controls .history-btn svg{width:19px;height:19px}
+.answer-demo-track{height:4px;border-radius:9px;background:rgba(157,181,211,.18);overflow:hidden;margin-top:9px}
+.answer-demo-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#35d18b,#4388f5);transition:width .15s ease}
+.middle-layer-tools{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px;
+  align-items:center
+}
+.middle-layer-tools span{grid-column:1/-1;color:#9eb3ce;font-size:11px;font-weight:800}
+.middle-layer-tools button{
+  min-height:30px;border-radius:8px;border:1px solid rgba(174,202,236,.2);
+  background:rgba(10,26,45,.3);color:#dceaff;font-size:12px;font-weight:850;cursor:pointer
+}
+.middle-layer-tools button:hover{background:rgba(67,136,245,.2);border-color:rgba(110,166,245,.5)}
+.answer-modal .answer-scroll{flex:1;min-height:100px}
+@media(max-width:650px){
+  .answer-demo{grid-template-columns:112px minmax(0,1fr);gap:8px;padding:8px}
+  .answer-demo-scene{height:122px}
+  .answer-demo-cube{--cube-face:84px;--cube-sticker:28px}
+  .answer-demo-heading{font-size:12px}
+  .answer-demo-info p{font-size:10px}
+  .answer-demo-controls{gap:4px}
+  .answer-demo-controls .history-btn{width:30px;height:32px;flex-basis:30px}
+  .answer-demo-controls .history-btn svg{width:17px;height:17px}
+}
+
 .toast{
   position:fixed;z-index:90;left:50%;bottom:25px;transform:translate(-50%,20px);
   padding:10px 16px;border-radius:10px;background:#e8f2ff;color:#1b3554;
@@ -258,14 +343,6 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   }
   .net{position:absolute;left:8px;top:8px;margin:0;touch-action:none}
   .net-scroll,.net-scroll *{touch-action:none}
-  .net-mode-switch{
-    display:inline-flex;align-items:center;justify-content:center;position:absolute;
-    right:10px;top:10px;z-index:20;min-height:34px;padding:6px 11px;
-    border:1px solid rgba(174,201,235,.42);border-radius:9px;
-    background:rgba(12,27,46,.92);color:#eaf3ff;font-size:12px;font-weight:750;
-    letter-spacing:.2px;touch-action:manipulation;box-shadow:0 2px 8px rgba(0,0,0,.2)
-  }
-  .net-mode-switch[aria-pressed="true"]{background:#367ce8;border-color:#75aaff;color:#fff}
 }
 @media(max-width:760px){
   html,body{width:100%;max-width:100%;overflow-x:hidden}
@@ -292,14 +369,6 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   }
   .net{flex:0 0 auto;margin:0;position:absolute;left:8px;top:8px;touch-action:none}
   .net-scroll,.net-scroll *{touch-action:none}
-  .net-mode-switch{
-    display:inline-flex;align-items:center;justify-content:center;position:absolute;right:10px;top:10px;z-index:20;
-    min-height:34px;padding:6px 11px;border:1px solid rgba(174,201,235,.42);
-    border-radius:9px;background:rgba(12,27,46,.92);color:#eaf3ff;
-    font-size:12px;font-weight:750;letter-spacing:.2px;touch-action:manipulation;
-    box-shadow:0 2px 8px rgba(0,0,0,.2)
-  }
-  .net-mode-switch[aria-pressed="true"]{background:#367ce8;border-color:#75aaff;color:#fff}
 
   .legend{justify-content:center;gap:9px 13px;padding:10px 2px 0}
   .legend-item{font-size:11px}
@@ -382,20 +451,19 @@ select.setting-input{cursor:pointer;color-scheme:dark}
       <div class="board-heading">
         <div class="board-heading-title">
           <h2>六面迷宫展开图</h2>
-          <span class="hint-pill">单击切换黑白 · 按住拖动连续绘制</span>
+          <span class="hint-pill">图内绘制 · 外侧空白处拖动移动 · 双指缩放</span>
         </div>
 
       </div>
       <div class="status" id="status" role="status" aria-live="polite">请从两个紫色端点中任意一端出发，找出它们之间唯一的通路。</div>
       <div class="net-scroll" id="net-scroll">
-        <button class="net-mode-switch" id="netPanModeBtn" type="button" aria-pressed="false">✋ 移动视图</button>
         <div class="net" id="net" aria-label="六面迷宫展开图"></div>
       </div>
       <div class="legend">
         <span class="legend-item"><i class="swatch" style="background:var(--purple)"></i> 紫色端点</span>
         <span class="legend-item"><i class="swatch" style="background:#111"></i> 已绘制路径</span>
         <span class="legend-item"><i class="swatch" style="background:#fff;border:1px solid #a8b8cc"></i> 白色通路</span>
-        <span class="legend-note">紫色格不区分起点和终点。黑格可通过单击或拖动绘制；再次单击黑格会恢复白色。墙壁格不能绘制。</span>
+        <span class="legend-note">紫色格不区分起点和终点。图内白色通路可单击或拖动绘制黑格；再次点击可恢复白色。展开图外侧空白处拖动可移动观察区域，双指捏合可缩放、双指移动可平移。</span>
       </div>
     </section>
 
@@ -404,12 +472,23 @@ select.setting-input{cursor:pointer;color-scheme:dark}
         <h3>面位缩略图 <span class="mini-style" id="miniNetStyle">样式 1 / 11</span></h3>
         <p class="side-note">辅助识别当前展开图中六个面的相对位置；每种样式均对应合法的正方体展开图。</p>
         <div class="mini-net" id="miniNet" aria-label="当前六面展开图样式"></div>
+        <div class="mini-color-legend" id="miniColorLegend" aria-label="六面颜色说明"></div>
+        <p class="mini-color-note">色块表示六个面的初始识别色；魔方打乱后，贴片颜色会随旋转改变位置。</p>
       </section>
 
       <section class="card side-card">
         <h3>3D 立体辅助观察</h3>
-        <p class="side-note">点击“移动视图”后可在展开图任意位置单指拖动；双指始终支持缩放和平移。切回“绘制路径”可单指绘制黑格。</p>
-        <div class="cube-scene" id="cubeScene"><div class="cube" id="cube"></div></div>
+        <p class="side-note">可拖动立方体旋转视角；当前贴片、紫格和已绘制黑格会同步显示。</p>
+        <div class="cube-observer">
+          <div class="cube-scene" id="cubeScene">
+            <div class="cube" id="cube"></div>
+          </div>
+          <div class="cube-axis-gizmo" id="cubeAxisGizmo" aria-label="XYZ方向轴">
+            <svg viewBox="0 0 92 92" role="img" aria-label="X红色、Y绿色、Z蓝色">
+              <g id="cubeAxisLines"></g>
+            </svg>
+          </div>
+        </div>
         <p class="side-note cube-help">拖动魔方空白处可旋转视角；单击一个面可顺时针转动该面，按住该面左右滑动可选择转动方向。</p>
         <div class="side-actions cube-actions history-actions">
           <button class="history-btn" id="undoCubeBtn" type="button" aria-label="撤回上一步" title="撤回上一步" disabled>
@@ -418,6 +497,15 @@ select.setting-input{cursor:pointer;color-scheme:dark}
           <button class="history-btn" id="redoCubeBtn" type="button" aria-label="前进一步" title="前进一步" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h1"/></svg>
           </button>
+        </div>
+        <div class="middle-layer-tools" aria-label="中间层旋转控制">
+          <span>中间层旋转</span>
+          <button type="button" data-middle-axis="x" data-middle-sign="-1" title="旋转左右之间的中间层">X ↶</button>
+          <button type="button" data-middle-axis="x" data-middle-sign="1" title="旋转左右之间的中间层">X ↷</button>
+          <button type="button" data-middle-axis="y" data-middle-sign="-1" title="旋转上下之间的中间层">Y ↶</button>
+          <button type="button" data-middle-axis="y" data-middle-sign="1" title="旋转上下之间的中间层">Y ↷</button>
+          <button type="button" data-middle-axis="z" data-middle-sign="-1" title="旋转前后之间的中间层">Z ↶</button>
+          <button type="button" data-middle-axis="z" data-middle-sign="1" title="旋转前后之间的中间层">Z ↷</button>
         </div>
       </section>
 
@@ -440,10 +528,10 @@ select.setting-input{cursor:pointer;color-scheme:dark}
     <h2 id="settingsTitle">⚙ 游戏设置</h2>
     <div class="settings-grid">
       <div>
-        <div class="setting-label">每个大方格的小方格行列数（5-8）</div>
-        <div class="setting-help">例如输入 6，表示每个大方格内部划分为 6 行 6 列。支持 5×5、6×6、7×7、8×8；四种规格均采用无 2×2 同色墙块及答案块的生成规则。</div>
+        <div class="setting-label">每个大方格的小方格行列数（3-8）</div>
+        <div class="setting-help">例如输入 6，表示每个大方格内部划分为 6 行 6 列。支持 3×3 至 8×8；各规格均采用无 2×2 同色墙块及答案块的生成规则。</div>
       </div>
-      <input class="setting-input" id="settingBoardSize" type="number" min="5" max="8" step="1" value="5">
+      <input class="setting-input" id="settingBoardSize" type="number" min="3" max="8" step="1" value="5">
       <div>
         <div class="setting-label">支路密度</div>
         <div class="setting-help">0-1 小数。标准答案路径将占全部白色通路格的 70%-80%；密度越高，非答案支路越多。</div>
@@ -488,7 +576,7 @@ select.setting-input{cursor:pointer;color-scheme:dark}
     <div class="rules-list">
       <div><strong>1. 迷宫结构</strong><br>魔方共有六个面，每面由 3×3 个大方格组成；每个大方格内部为设置的 N×N 个小方块（默认 5×5）。彩色小方块是墙，白色小方块是通路。六面展开图支持正方体的全部 11 种标准展开形状。</div>
       <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。请在脑海中复原魔方，找出两个紫色端点之间的唯一通路。两个端点没有起点、终点之分。</div>
-      <div><strong>3. 绘制路径</strong><br>在白色通路上单击即可切换黑白；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。彩色墙格和紫色端点不能涂改。</div>
+      <div><strong>3. 绘制路径与观察</strong><br>在展开图内的白色通路格上单击即可切换黑白；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。彩色墙格和紫色端点不能涂改。在展开图以外的面板空白区域单指拖动可移动观察位置；双指捏合可缩放，双指移动可平移。</div>
       <div><strong>4. 查看答案</strong><br>答案窗口提供两种视图：“未复原答案”显示打乱状态下的正确路径；“复原后答案”显示魔方回到标准位置后的正确路径。</div>
       <div><strong>5. 魔方操作</strong><br>拖动立体图空白处可旋转观察视角；单击某个面可转动该面，左右滑动可选择顺时针或逆时针。点击“撤回上一步”可撤销最近一次转面操作。</div>
       <div><strong>6. 挑战与练习</strong><br>挑战模式只提示是否完成；练习模式会在检查时显示当前黑格与正确路径的匹配数量。</div>
@@ -501,11 +589,34 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   <section class="modal answer-modal" role="dialog" aria-modal="true" aria-labelledby="answerTitle">
     <button class="close-btn" data-close="answerModal" type="button" aria-label="关闭">×</button>
     <h2 id="answerTitle">查看答案</h2>
-    <div class="answer-switch">
-      <button class="answer-mode active" data-answer-mode="scrambled" type="button">未复原的答案</button>
-      <button class="answer-mode" data-answer-mode="restored" type="button">复原后的答案</button>
+    <p class="answer-caption" id="answerCaption">使用两侧的快退、快进按钮跳转，也可以逐步撤回或前进；下方展开图会与魔方同步变化。</p>
+    <div class="answer-demo">
+      <div class="answer-demo-scene" id="answerDemoScene" title="单击前进一步，连续双击退回一步">
+        <div class="answer-demo-cube" id="answerCube" aria-label="魔方复原演示"></div>
+      </div>
+      <div class="answer-demo-info">
+        <div class="answer-demo-heading">
+          <strong>魔方复原演示</strong>
+          <span id="answerDemoStep">步骤 0 / 0</span>
+        </div>
+        <p id="answerDemoHint">单击立体魔方前进一步；连续双击退回一步。也可以使用下方撤回和前进按钮。</p>
+        <div class="answer-demo-controls">
+          <button class="history-btn" id="answerDemoStart" type="button" title="回到初始未复原状态" aria-label="回到初始未复原状态" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14"/><path d="m19 5-10 7 10 7V5z"/></svg>
+          </button>
+          <button class="history-btn" id="answerDemoUndo" type="button" title="撤回一步" aria-label="撤回一步" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-1"/></svg>
+          </button>
+          <button class="history-btn" id="answerDemoNext" type="button" title="前进一步" aria-label="前进一步">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h1"/></svg>
+          </button>
+          <button class="history-btn" id="answerDemoEnd" type="button" title="直接复原完成" aria-label="直接复原完成">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7V5z"/><path d="M19 5v14"/></svg>
+          </button>
+        </div>
+        <div class="answer-demo-track"><span id="answerDemoProgress"></span></div>
+      </div>
     </div>
-    <p class="answer-caption" id="answerCaption">显示当前打乱展开图中的标准路径。</p>
     <div class="answer-scroll"><div class="answer-net" id="answerNet"></div></div>
   </section>
 </div>
@@ -542,6 +653,9 @@ const FRAME={
   D:{n:[0,-1,0],u:[1,0,0],v:[0,0,-1]}
 };
 const COLORS={U:"#f2b800",L:"#ece800",F:"#f11616",R:"#8cc94f",B:"#8a8a8a",D:"#1baae3"};
+const FACE_NAMES={U:"上面",L:"左面",F:"前面",R:"右面",B:"后面",D:"下面"};
+const FACE_COLOR_NAMES={U:"金黄色",L:"亮黄色",F:"红色",R:"绿色",B:"灰色",D:"蓝色"};
+const FACE_INK={U:"#172a45",L:"#172a45",F:"#ffffff",R:"#172a45",B:"#172a45",D:"#102b43"};
 const DIRS=["N","E","S","W"];
 const OPP={N:"S",E:"W",S:"N",W:"E"};
 
@@ -565,13 +679,14 @@ const net=$("net"),cube=$("cube"),cubeScene=$("cubeScene"),statusEl=$("status");
 const answerNet=$("answerNet");
 const normalToFace=new Map(Object.entries(FRAME).map(([face,f])=>[key(f.n),face]));
 
-let tiles=[],solutionCells=[],endpointKeys=new Set(),solutionInner=new Set(),drawSet=new Set();
+let tiles=[],solutionCells=[],answerCells=[],endpointKeys=new Set(),solutionInner=new Set(),drawSet=new Set();
 let config={boardSize:5,branchDensity:.25,mode:"challenge",netStyle:"random"};
 let activeNetIndex=0;
 let puzzleId="——",roundCount=0,startedAt=Date.now(),elapsed=0;
-let answerMode="scrambled",dragging=false,drawMode="fill",touched=new Set(),draftMode="challenge";
+let dragging=false,drawMode="fill",touched=new Set(),draftMode="challenge";
 let cubeRX=-28,cubeRY=-38,cubeDrag=null,cubeMoveHistory=[],cubeRedoHistory=[];
 let cubeGesture=null;
+let scrambleMoves=[],scrambledTilesSnapshot=[],answerDemoTiles=[],answerDemoMoves=[],answerDemoStep=0,answerDemoClickTimer=null;
 let random=Math.random;
 
 function key(v){return v.join(",")}
@@ -635,6 +750,8 @@ setInterval(updateTimer,1000);
 
 function centerPositions(){
   const n=config.boardSize;
+  if(n===3)return[0,1,2];
+  if(n===4)return[0,1,3];
   if(n===5)return[0,2,4];
   if(n===6)return[0,2,5];
   return[1,Math.round((n-1)/2),n-2];
@@ -900,9 +1017,10 @@ function carveLongMaze(graph,density){
   };
 }
 function rotateVector(v,axis,sign){return add(scale(axis,dot(axis,v)),scale(cross(axis,v),sign))}
-function turnFace(allTiles,face,sign){
-  const axis=FRAME[face].n;
-  for(const tile of allTiles)if(dot(tile.pos,axis)===1){
+function turnSlice(allTiles,axis,layer,sign){
+  // axis is a signed unit vector; layer is -1, 0, or +1.
+  // layer=0 rotates the true middle slice (12 visible stickers), not an outer face.
+  for(const tile of allTiles)if(Math.round(dot(tile.pos,axis))===layer){
     tile.pos=rotateVector(tile.pos,axis,sign);tile.normal=rotateVector(tile.normal,axis,sign);
     tile.right=rotateVector(tile.right,axis,sign);tile.down=rotateVector(tile.down,axis,sign);
     tile.face=normalToFace.get(key(tile.normal));
@@ -910,23 +1028,58 @@ function turnFace(allTiles,face,sign){
     tile.col=Math.round(dot(tile.pos,FRAME[tile.face].u)+1);
   }
 }
+function turnFace(allTiles,face,sign){
+  turnSlice(allTiles,FRAME[face].n,1,sign);
+}
+function applyCubeMove(allTiles,move,direction=1){
+  const sign=move.sign*direction;
+  if(move.kind==="slice")turnSlice(allTiles,move.axis,move.layer,sign);
+  else turnFace(allTiles,move.face,sign);
+}
+function cloneTiles(source){
+  return source.map(t=>({...t,pos:t.pos.slice(),normal:t.normal.slice(),right:t.right.slice(),down:t.down.slice(),
+    pattern:t.pattern.map(row=>row.slice())}));
+}
 function scramble(allTiles){
-  // 六个面均参与打乱，每个面至少转动一次。
-  let previous="";
-  for(const face of shuffle(FACE_ORDER)){
-    const sign=random()<.5?1:-1;
-    turnFace(allTiles,face,sign);
-    previous=face;
+  // 每题随机打乱 20–25 个 90° 转动步骤；六个外层面和 X/Y/Z 三个中间层
+  // 都至少出现一次。每一步均保存下来，答案演示可逐步精确逆向复原。
+  scrambleMoves=[];
+  const middleAxes=[
+    {name:"X",axis:[1,0,0]},
+    {name:"Y",axis:[0,1,0]},
+    {name:"Z",axis:[0,0,1]}
+  ];
+  const movePool=[
+    ...FACE_ORDER.map(face=>({kind:"face",face})),
+    ...middleAxes.map(item=>({kind:"slice",axis:item.axis.slice(),layer:0,label:`${item.name} 中间层`}))
+  ];
+  const targetSteps=20+rand(6); // 20、21、22、23、24 或 25 步
+  const randomMove=move=>({...move,sign:random()<.5?1:-1,axis:move.axis?.slice()});
+  const cloneMove=move=>({...move,axis:move.axis?.slice()});
+  const required=shuffle(movePool).map(randomMove);
+  const extra=Array.from({length:targetSteps-required.length},()=>randomMove(choice(movePool)));
+  const pending=shuffle([...required,...extra]);
+
+  const sameLayer=(a,b)=>{
+    if(!a||!b||a.kind!==b.kind)return false;
+    return a.kind==="face"?a.face===b.face:(a.layer===b.layer&&same(a.axis,b.axis));
+  };
+  while(pending.length){
+    const previous=scrambleMoves[scrambleMoves.length-1];
+    // 尽量避免连续两步旋转同一层，减少无意义的连续重复转动。
+    const candidates=previous?pending.filter(move=>!sameLayer(move,previous)):pending;
+    const pool=candidates.length?candidates:pending;
+    const move=pool[rand(pool.length)];
+    pending.splice(pending.indexOf(move),1);
+    applyCubeMove(allTiles,move,1);
+    scrambleMoves.push(cloneMove(move));
   }
-  for(let move=0;move<20;move++){
-    const face=choice(FACE_ORDER.filter(f=>f!==previous));
-    const sign=random()<.5?1:-1;
-    const turns=random()<.16?2:1;
-    for(let i=0;i<turns;i++)turnFace(allTiles,face,sign);
-    previous=face;
-  }
+
   const occupied=new Set(allTiles.map(t=>tileId(t.face,t.row,t.col)));
   if(occupied.size!==54)throw new Error("魔方转动后贴片位置异常");
+  if(scrambleMoves.length<20||scrambleMoves.length>25)throw new Error("魔方打乱步骤数量异常");
+  const middleCounts=new Set(scrambleMoves.filter(m=>m.kind==="slice").map(m=>key(m.axis)));
+  if(middleCounts.size!==3)throw new Error("打乱步骤未覆盖 X/Y/Z 三个中间层");
 }
 function patternCoordForDisplayFrame(tile,r,c,displayFrame){
   const center=(config.boardSize-1)/2;
@@ -1016,8 +1169,8 @@ function setAnswerDimensions(){
   answerNet.style.setProperty("--answer-sticker",`${sticker}px`);
   answerNet.style.setProperty("--answer-face",`${face}px`);
 }
-function tileMapForLayout(layout){
-  const list=tiles.map(t=>{
+function tileMapForLayout(layout,sourceTiles=tiles){
+  const list=sourceTiles.map(t=>{
     if(layout==="restored")return{...t,face:t.homeFace,row:t.homeRow,col:t.homeCol,normal:FRAME[t.homeFace].n.slice(),right:FRAME[t.homeFace].u.slice(),down:FRAME[t.homeFace].v.slice()};
     return t;
   });
@@ -1039,8 +1192,8 @@ function tileForNetCell(byPosition,netCell,tr,tc){
   if(!tile)throw new Error(`展开图贴片映射失败：${face} ${row},${col}`);
   return tile;
 }
-function renderNetInto(container,layout,drawKeys,interactive=false){
-  const byPosition=tileMapForLayout(layout),info=NET_INFOS[activeNetIndex];
+function renderNetInto(container,layout,drawKeys,interactive=false,sourceTiles=tiles){
+  const byPosition=tileMapForLayout(layout,sourceTiles),info=NET_INFOS[activeNetIndex];
   const isAnswer=container===answerNet;
   const faceVar=isAnswer?"--answer-face":"--face";
   container.style.gridTemplateColumns=`repeat(${info.width},var(${faceVar}))`;
@@ -1061,12 +1214,20 @@ function renderNetInto(container,layout,drawKeys,interactive=false){
   container.innerHTML=html;
 }
 function renderMiniNet(){
-  const info=NET_INFOS[activeNetIndex],mini=$("miniNet");
+  const info=NET_INFOS[activeNetIndex],mini=$("miniNet"),legend=$("miniColorLegend");
   if(!mini)return;
   mini.style.gridTemplateColumns=`repeat(${info.width},40px)`;
   mini.style.gridTemplateRows=`repeat(${info.height},40px)`;
-  mini.innerHTML=info.cells.map(cell=>
-    `<div class="mini-face" data-face="${cell.face}" style="grid-column:${cell.x+1};grid-row:${cell.y+1}">${cell.face}</div>`
+  mini.innerHTML=info.cells.map(cell=>{
+    const face=cell.face;
+    return `<div class="mini-face" data-face="${face}" aria-label="${FACE_NAMES[face]} ${face}，${FACE_COLOR_NAMES[face]}"
+      style="grid-column:${cell.x+1};grid-row:${cell.y+1};--mini-face-color:${COLORS[face]};--mini-face-ink:${FACE_INK[face]}">${face}</div>`;
+  }).join("");
+  if(legend)legend.innerHTML=FACE_ORDER.map(face=>
+    `<div class="mini-color-item" title="${FACE_NAMES[face]} ${face}：${FACE_COLOR_NAMES[face]}">
+      <span class="mini-color-dot" style="--mini-face-color:${COLORS[face]}"></span>
+      <span><strong>${face}</strong> ${FACE_NAMES[face]} · ${FACE_COLOR_NAMES[face]}</span>
+    </div>`
   ).join("");
   $("miniNetStyle").textContent=`样式 ${activeNetIndex+1} / 11`;
 }
@@ -1075,16 +1236,16 @@ function renderMain(){
   renderMiniNet();
   renderCube();
 }
-function renderCube(){
-  const byPosition=tileMapForLayout("scrambled");let html="";
+function renderCubeInto(target,sourceTiles,showDrawn=false,drawKeys=drawSet){
+  const byPosition=new Map(sourceTiles.map(t=>[tileId(t.face,t.row,t.col),t]));let html="";
   for(const face of FACE_ORDER){
     html+=`<section class="cube-face" data-cface="${face}">`;
     for(let tr=0;tr<3;tr++)for(let tc=0;tc<3;tc++){
       const tile=byPosition.get(tileId(face,tr,tc));
-      html+='<div class="cube-sticker"><div class="cube-micro-grid">';
+      html+=`<div class="cube-sticker" data-tr="${tr}" data-tc="${tc}"><div class="cube-micro-grid">`;
       for(let r=0;r<config.boardSize;r++)for(let c=0;c<config.boardSize;c++){
         const p=patternCoordForDisplay(tile,r,c),wall=tile.pattern[p.row][p.col],k=`${tile.id}|${p.row}|${p.col}`;
-        const purple=endpointKeys.has(k),drawn=drawSet.has(k);
+        const purple=endpointKeys.has(k),drawn=showDrawn&&drawKeys.has(k);
         let cls=`cube-micro ${wall?"wall":"passage"}`;if(purple)cls+=" purple";else if(drawn)cls+=" drawn";
         html+=`<div class="${cls}" data-cell="${k}" style="--wall:${tile.color}"></div>`;
       }
@@ -1092,15 +1253,110 @@ function renderCube(){
     }
     html+="</section>";
   }
-  cube.innerHTML=html;updateCube();
+  target.innerHTML=html;
 }
-function updateCube(){cube.style.transform=`rotateX(${cubeRX}deg) rotateY(${cubeRY}deg)`}
-function renderAnswer(mode){
-  answerMode=mode;
-  setAnswerDimensions();
-  document.querySelectorAll(".answer-mode").forEach(b=>b.classList.toggle("active",b.dataset.answerMode===mode));
-  $("answerCaption").textContent=mode==="scrambled"?"显示当前打乱展开图中的标准路径。":"显示魔方复原后的标准路径。";
-  renderNetInto(answerNet,mode==="scrambled"?"scrambled":"restored",new Set(solutionCells.map(c=>c.key)),false);
+function renderCube(){
+  renderCubeInto(cube,tiles,true);
+  updateCube();
+}
+function updateCube(){
+  cube.style.transform=`rotateX(${cubeRX}deg) rotateY(${cubeRY}deg)`;
+  updateCubeAxes();
+}
+function updateCubeAxes(){
+  const group=$("cubeAxisLines");
+  if(!group)return;
+  const transform=cube.style.transform||`rotateX(${cubeRX}deg) rotateY(${cubeRY}deg)`;
+  let matrix;
+  try{
+    matrix=new DOMMatrixReadOnly(transform);
+  }catch(error){
+    const rx=cubeRX*Math.PI/180,ry=cubeRY*Math.PI/180;
+    const sx=Math.sin(rx),cx=Math.cos(rx),sy=Math.sin(ry),cy=Math.cos(ry);
+    matrix={
+      m11:cy,m12:sx*sy,m13:-cx*sy,
+      m21:0,m22:cx,m23:sx,
+      m31:sy,m32:-sx*cy,m33:cx*cy
+    };
+  }
+  // Use the same transformed basis as the cube's CSS matrix.
+  const axes=[
+    {name:"X",v:[matrix.m11,matrix.m12,matrix.m13],color:"#ff5555"},
+    {name:"Y",v:[matrix.m21,matrix.m22,matrix.m23],color:"#45df91"},
+    {name:"Z",v:[matrix.m31,matrix.m32,matrix.m33],color:"#55aaff"}
+  ];
+  const cx0=46,cy0=46,len=31,perspective=850;
+  group.innerHTML=axes.map(axis=>{
+    const [x,y,z]=axis.v;
+    const factor=perspective/(perspective-z*len);
+    const px=cx0+x*len*factor,py=cy0-y*len*factor;
+    const dx=x,dy=-y,mag=Math.hypot(dx,dy)||1;
+    const tx=px+dx/mag*8,ty=py+dy/mag*8;
+    return `<line x1="${cx0}" y1="${cy0}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${axis.color}"/>
+      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="${axis.color}"/>
+      <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${axis.color}">${axis.name}</text>`;
+  }).join("")+`<circle cx="${cx0}" cy="${cy0}" r="3" fill="#eaf3ff"/>`;
+}
+
+function resetAnswerDemo(){
+  answerDemoTiles=cloneTiles(scrambledTilesSnapshot);
+  answerDemoMoves=scrambleMoves.slice().reverse().map(m=>({...m,axis:m.axis?.slice(),sign:-m.sign}));
+  answerDemoStep=0;
+  updateAnswerDemo();
+}
+function updateAnswerDemo(){
+  if(!answerDemoTiles.length)return;
+
+  // The answer should mark only the unique endpoint-to-endpoint solution,
+  // not every white passage/dead-end branch in the maze.
+  // Cell keys belong to the original sticker-local coordinates, so they remain
+  // stable while the sticker moves and rotates during the restoration demo.
+  const mainRouteKeys=new Set(solutionCells.map(cell=>cell.key));
+
+  renderCubeInto($("answerCube"),answerDemoTiles,true,mainRouteKeys);
+  $("answerCube").style.transform=`rotateX(${cubeRX}deg) rotateY(${cubeRY}deg)`;
+
+  // Keep the unfolded net in the exact same move state as the 3D cube.
+  // Colored walls and unused branch passages remain visible; only the unique
+  // solution route is overlaid in black, with the two endpoints staying purple.
+  renderNetInto(answerNet,"scrambled",mainRouteKeys,false,answerDemoTiles);
+
+  const atStart=answerDemoStep===0,atEnd=answerDemoStep>=answerDemoMoves.length;
+  $("answerDemoStep").textContent=`步骤 ${answerDemoStep} / ${answerDemoMoves.length}`;
+  $("answerDemoStart").disabled=atStart;
+  $("answerDemoUndo").disabled=atStart;
+  $("answerDemoNext").disabled=atEnd;
+  $("answerDemoEnd").disabled=atEnd;
+  $("answerDemoProgress").style.width=`${answerDemoMoves.length?answerDemoStep/answerDemoMoves.length*100:100}%`;
+  $("answerDemoHint").textContent=atEnd
+    ?"魔方已完全复原。可点击左侧快退返回初始打乱状态。"
+    :atStart
+      ?"当前为初始未复原状态。可逐步前进，也可直接跳到复原完成状态。"
+      :"魔方每前进或撤回一步，下方展开图都会同步更新；也可使用两侧快进按钮直接跳转。";
+}
+function advanceAnswerDemo(){
+  if(answerDemoStep>=answerDemoMoves.length)return;
+  applyCubeMove(answerDemoTiles,answerDemoMoves[answerDemoStep],1);
+  answerDemoStep++;
+  updateAnswerDemo();
+}
+function rewindAnswerDemo(){
+  if(answerDemoStep<=0)return;
+  answerDemoStep--;
+  applyCubeMove(answerDemoTiles,answerDemoMoves[answerDemoStep],-1);
+  updateAnswerDemo();
+}
+function jumpAnswerDemoStart(){
+  answerDemoTiles=cloneTiles(scrambledTilesSnapshot);
+  answerDemoStep=0;
+  updateAnswerDemo();
+}
+function jumpAnswerDemoEnd(){
+  while(answerDemoStep<answerDemoMoves.length){
+    applyCubeMove(answerDemoTiles,answerDemoMoves[answerDemoStep],1);
+    answerDemoStep++;
+  }
+  updateAnswerDemo();
 }
 function openModal(id){$(id).classList.add("open")}
 function closeModal(id){$(id).classList.remove("open")}
@@ -1142,8 +1398,7 @@ function beginDraw(el){
 net.addEventListener("pointerdown",e=>{
   // Touch screens use the native Touch Events handlers below; this path is mouse/pen only.
   if(e.pointerType==="touch")return;
-  // Draw mode: single-finger strokes paint. Pan mode reserves the whole panel for movement.
-  if(netInteractionMode==="pan")return;
+  // Drawing is restricted to passage cells. Blank panel space is reserved for panning.
   if(e.pointerType==="touch"&&activePointers.size>1)return;
   const el=e.target.closest(".micro.passage");if(!el)return;
   e.preventDefault();beginDraw(el);
@@ -1170,10 +1425,13 @@ net.addEventListener("keydown",e=>{
 
 
 // 基于六面贴片哈密顿路径生成树形迷宫。
-// 每个 5×5 贴片的局部主路覆盖所有 2×2 窗口，但自身不形成 2×2 通路块；
+// 每个贴片的局部主路覆盖所有 2×2 窗口，但自身不形成 2×2 通路块；
 // 54 个贴片按一条哈密顿路径串接，因此全局白色通路是一棵树（实际为一条主干）。
-function generateCubeTreeMaze(allTiles,density){
+function generateCubeTreeMazeLegacy(allTiles,density){
   const n=config.boardSize,byId=new Map(allTiles.map(t=>[t.id,t]));
+  // This generator can also be used as a fallback after the advanced generator
+  // has already marked cells; always start from a clean all-wall pattern.
+  for(const tile of allTiles)tile.pattern=Array.from({length:n},()=>Array(n).fill(true));
   const fixedOrder=[
     "F_0_1","U_2_1","U_2_2","F_0_2","R_0_0","R_1_0","R_1_1","R_1_2","R_0_2",
     "R_0_1","U_1_2","U_1_1","U_0_1","U_0_2","B_0_0","B_1_0","B_1_1","B_0_1",
@@ -1465,11 +1723,12 @@ function generateCubeTreeMaze(allTiles,density){
     }
   }
   for(const tile of allTiles)for(let r=0;r<n;r++)for(let c=0;c<n;c++)addCandidate(tile,r,c);
-  while(branchCells<targetBranchCells&&candidates.length){
-    const index=rand(candidates.length),pick=candidates[index];
+  const branchCellsByTile=new Map(allTiles.map(tile=>[tile.id,0]));
+  function openBranchCell(pick){
     removeCandidate(pick.k);
+    if(!pick.tile.pattern[pick.r][pick.c]||openNeighborCount(pick.tile,pick.r,pick.c)!==1)return false;
     pick.tile.pattern[pick.r][pick.c]=false;
-    branchCells++;
+    branchCells++;branchCellsByTile.set(pick.tile.id,(branchCellsByTile.get(pick.tile.id)||0)+1);
     // 新开格只会改变其四邻格的候选状态，因此局部更新即可。
     for(const nk of neighborKeys(pick.tile,pick.r,pick.c)){
       const cell=cellFromKey(nk);
@@ -1478,23 +1737,397 @@ function generateCubeTreeMaze(allTiles,density){
       if(count===1)addCandidate(cell.tile,cell.row,cell.col);
       else removeCandidate(nk);
     }
+    return true;
+  }
+
+  // Local route diversity: give every 4×4-or-larger sticker at least a
+  // two-cell dead-end branch in addition to its main corridor. On 3×3,
+  // one extra cell is used because the local area is very constrained.
+  // Each added cell has exactly one open neighbour, so branches never create
+  // a loop or a second endpoint-to-endpoint solution.
+  const localBranchTarget=n>=4?2:1;
+  for(const tile of allTiles){
+    let guard=0;
+    while((branchCellsByTile.get(tile.id)||0)<localBranchTarget&&guard++<n*n){
+      const localCandidates=candidates.filter(candidate=>candidate.tile.id===tile.id);
+      if(!localCandidates.length)break;
+      // Prefer a branch seed that can be extended by at least one more cell,
+      // so the extra black passage looks like a corridor rather than a dot.
+      const scored=localCandidates.map(candidate=>{
+        let extension=0;
+        for(const side of DIRS){
+          let rr=candidate.r,cc=candidate.c;
+          if(side==="N")rr--;if(side==="S")rr++;if(side==="W")cc--;if(side==="E")cc++;
+          if(rr>=0&&rr<n&&cc>=0&&cc<n&&tile.pattern[rr][cc]&&openNeighborCount(tile,rr,cc)===0)extension++;
+        }
+        return{candidate,extension};
+      }).sort((a,b)=>b.extension-a.extension);
+      const bestScore=scored[0].extension;
+      const best=scored.filter(item=>item.extension===bestScore);
+      const pick=best[rand(best.length)].candidate;
+      if(!openBranchCell(pick)){
+        removeCandidate(pick.k);
+        continue;
+      }
+    }
+  }
+
+  while(branchCells<targetBranchCells&&candidates.length){
+    const index=rand(candidates.length),pick=candidates[index];
+    openBranchCell(pick);
   }
   const whiteCellCount=solutionCells.length+branchCells;
   const routeRatio=solutionCells.length/whiteCellCount;
   if(routeRatio<.70||routeRatio>.80)throw new Error(`支路不足，主路线比例为 ${Math.round(routeRatio*100)}%`);
+  const answerCells=[];
+  for(const tile of allTiles)for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    if(!tile.pattern[r][c])answerCells.push({tileId:tile.id,row:r,col:c,key:`${tile.id}|${r}|${c}`});
+  }
   return{
-    solutionCells,whiteCellCount,routeCellCount:solutionCells.length,
-    branchCellCount:branchCells,routeRatio,routeNodeCount:tileOrder.length,openNodeCount:tileOrder.length
+    solutionCells,answerCells,whiteCellCount,routeCellCount:solutionCells.length,
+    branchCellCount:branchCells,routeRatio,routeNodeCount:tileOrder.length,openNodeCount:tileOrder.length,
+    branchCellsByTile:Object.fromEntries(branchCellsByTile)
   };
 }
+
+
+function generateCubeTreeMaze(allTiles,density){
+  const graph=buildRoomGraph(allTiles);
+  const nodes=graph.nodes,adj=graph.adjacency,byId=graph.byId;
+  const nodeById=new Map(nodes.map(node=>[node.id,node]));
+  const centerCell=node=>{
+    const p=roomCenter(node.tileId,node.row,node.col);
+    return `${p.tileId}|${p.row}|${p.col}`;
+  };
+  const edgeKey=(a,b)=>a<b?`${a}~${b}`:`${b}~${a}`;
+
+  function makeTree(){
+    const root=choice(nodes).id;
+    const visited=new Set([root]),parent=new Map([[root,null]]),parentEdge=new Map(),order=[root];
+    const stack=[root];
+    while(stack.length){
+      const current=stack[stack.length-1];
+      const options=shuffle(adj.get(current).filter(item=>!visited.has(item.to)));
+      if(!options.length){stack.pop();continue}
+      const next=options[0];
+      visited.add(next.to);parent.set(next.to,current);parentEdge.set(next.to,next.edge);
+      order.push(next.to);stack.push(next.to);
+    }
+    if(visited.size!==nodes.length)throw new Error("迷宫房间图未完全连通");
+    const treeAdj=new Map(nodes.map(node=>[node.id,[]]));
+    const treeEdgeByPair=new Map();
+    for(const [child,p] of parent){
+      if(p===null)continue;
+      const edge=parentEdge.get(child);
+      treeAdj.get(p).push({to:child,edge});
+      treeAdj.get(child).push({to:p,edge});
+      treeEdgeByPair.set(edgeKey(p,child),edge);
+    }
+    // 用树的加权直径寻找跨贴片穿行次数最多的唯一路径。
+    // 边权为是否跨越贴片，双遍历即可完成，避免全节点两两搜索。
+    function farthestByFaceChanges(start){
+      const queue=[start],prev=new Map([[start,null]]),score=new Map([[start,0]]),depth=new Map([[start,0]]);
+      for(let qi=0;qi<queue.length;qi++){
+        const here=queue[qi];
+        for(const item of treeAdj.get(here)){
+          if(score.has(item.to))continue;
+          const changed=nodeById.get(here).tileId!==nodeById.get(item.to).tileId?1:0;
+          score.set(item.to,score.get(here)+changed);
+          depth.set(item.to,depth.get(here)+1);
+          prev.set(item.to,here);queue.push(item.to);
+        }
+      }
+      let far=start;
+      for(const id of queue){
+        if(score.get(id)>score.get(far)||(score.get(id)===score.get(far)&&depth.get(id)>depth.get(far)))far=id;
+      }
+      return{far,prev,score,depth};
+    }
+    const endA=farthestByFaceChanges(root).far;
+    const endInfo=farthestByFaceChanges(endA);
+    const bestPath=[];
+    for(let cur=endInfo.far;cur!==null;cur=endInfo.prev.get(cur))bestPath.push(cur);
+    bestPath.reverse();
+    return{root,parent,parentEdge,treeAdj,treeEdgeByPair,path:bestPath,pathLength:bestPath.length-1};
+  }
+
+  function cellsForEdge(edge){
+    return edge.midCells.map(cell=>`${cell.tileId}|${cell.row}|${cell.col}`);
+  }
+  function orderedPathCells(tree){
+    const ordered=[];
+    const push=k=>{if(ordered[ordered.length-1]!==k)ordered.push(k)};
+    push(centerCell(nodeById.get(tree.path[0])));
+    for(let i=1;i<tree.path.length;i++){
+      const from=tree.path[i-1],to=tree.path[i];
+      const edge=tree.treeEdgeByPair.get(edgeKey(from,to));
+      let segment=cellsForEdge(edge);
+      if(edge.a!==from)segment=segment.reverse();
+      for(const k of segment)push(k);
+      push(centerCell(nodeById.get(to)));
+    }
+    return ordered;
+  }
+  function pathCells(tree){return new Set(orderedPathCells(tree))}
+  function parseCell(k){
+    const [id,rs,cs]=k.split("|");
+    return{tile:byId.get(id),row:Number(rs),col:Number(cs)};
+  }
+  function neighborKeys(tile,r,c){
+    const out=[];
+    for(const side of DIRS){
+      let rr=r,cc=c;
+      if(side==="N")rr--;if(side==="S")rr++;if(side==="W")cc--;if(side==="E")cc++;
+      if(rr>=0&&rr<config.boardSize&&cc>=0&&cc<config.boardSize){
+        out.push(`${tile.id}|${rr}|${cc}`);
+        continue;
+      }
+      const nb=tileNeighbor(tile,side,byId),other=nb.tile;
+      const along=side==="N"||side==="S"?c:r;
+      const aligned=dot(sideTangent(tile.face,side),sideTangent(other.face,nb.side))>0;
+      const k=aligned?along:config.boardSize-1-along;
+      if(nb.side==="N")out.push(`${other.id}|0|${k}`);
+      else if(nb.side==="S")out.push(`${other.id}|${config.boardSize-1}|${k}`);
+      else if(nb.side==="W")out.push(`${other.id}|${k}|0`);
+      else out.push(`${other.id}|${k}|${config.boardSize-1}`);
+    }
+    return out;
+  }
+  function hasSolid2x2(openSet){
+    for(const tile of allTiles){
+      for(let r=0;r<config.boardSize-1;r++)for(let c=0;c<config.boardSize-1;c++){
+        const keys=[
+          `${tile.id}|${r}|${c}`,`${tile.id}|${r+1}|${c}`,
+          `${tile.id}|${r}|${c+1}`,`${tile.id}|${r+1}|${c+1}`
+        ];
+        if(keys.every(k=>openSet.has(k)))return true;
+      }
+    }
+    return false;
+  }
+  // 与白色通路约束相对：每个 2×2 窗口至少要有一个白格，
+  // 这样不会出现整块 2×2 同色墙格（贴片的墙格会显示为该贴片颜色）。
+  function hasSolid2x2Walls(openSet){
+    for(const tile of allTiles){
+      for(let r=0;r<config.boardSize-1;r++)for(let c=0;c<config.boardSize-1;c++){
+        const keys=[
+          `${tile.id}|${r}|${c}`,`${tile.id}|${r+1}|${c}`,
+          `${tile.id}|${r}|${c+1}`,`${tile.id}|${r+1}|${c+1}`
+        ];
+        if(keys.every(k=>!openSet.has(k)))return true;
+      }
+    }
+    return false;
+  }
+  function tileVisitCount(tree){
+    let count=0,last=null;
+    for(const id of tree.path){
+      const tile=nodeById.get(id).tileId;
+      if(tile!==last){count++;last=tile}
+    }
+    return count;
+  }
+
+  // 收集多个满足“多次进出 + 黑色答案无2×2”的候选树路径；
+  // 某一条路线若无法在保持树结构时消除墙格2×2，就换另一条候选路线。
+  const candidates=[];
+  for(let attempt=0;attempt<1400;attempt++){
+    const candidate=makeTree(),candidateCells=pathCells(candidate);
+    const visits=tileVisitCount(candidate);
+    const uniqueStickerCount=new Set(candidate.path.map(id=>nodeById.get(id).tileId)).size;
+    // 5×5及以上规格尽量保留主路线重复进出贴片；较小规格由局部独立支路补足。
+    if(config.boardSize>=5&&visits<=uniqueStickerCount)continue;
+    if(hasSolid2x2(candidateCells))continue;
+    candidates.push(candidate);
+    if(candidates.length>=72)break;
+  }
+  if(!candidates.length)return generateCubeTreeMazeLegacy(allTiles,density);
+
+  function constructFromTree(tree){
+    const routeSet=pathCells(tree);
+  const orderedRoute=Array.from(new Set(orderedPathCells(tree)));
+  const solutionCells=orderedRoute.map(k=>{
+    const cell=parseCell(k);
+    return{tileId:cell.tile.id,row:cell.row,col:cell.col,key:k};
+  });
+  const endpointKeys=new Set([solutionCells[0].key,solutionCells[solutionCells.length-1].key]);
+  const openSet=new Set(routeSet);
+  for(const tile of allTiles)tile.pattern=Array.from({length:config.boardSize},()=>Array(config.boardSize).fill(true));
+  for(const k of routeSet){
+    const cell=parseCell(k);
+    cell.tile.pattern[cell.row][cell.col]=false;
+  }
+
+  // Grow side branches directly from the same spanning tree. The key rule is
+  // local coverage: every 3×3 sticker on every cube face must contain at least
+  // TWO distinct corridor segments inside its N×N micro-cell area.
+  // These extra segments are tree branches (dead ends), not loops, so the
+  // designated endpoint-to-endpoint solution remains unique.
+  const pathSet=new Set(tree.path),branchEdges=[],openedNodes=new Set(pathSet),queue=shuffle(tree.path);
+  while(queue.length){
+    const from=queue.shift();
+    for(const item of shuffle(tree.treeAdj.get(from))){
+      if(openedNodes.has(item.to))continue;
+      openedNodes.add(item.to);
+      branchEdges.push({from,to:item.to,edge:item.edge});
+      queue.push(item.to);
+    }
+  }
+
+  const edgeTileIds=edge=>{
+    const ids=new Set([nodeById.get(edge.a).tileId,nodeById.get(edge.b).tileId]);
+    for(const cell of edge.midCells)ids.add(cell.tileId);
+    return [...ids];
+  };
+  const corridorCounts=new Map(allTiles.map(tile=>[tile.id,0]));
+  const countedRouteEdges=new Set();
+  for(let i=1;i<tree.path.length;i++){
+    const a=tree.path[i-1],b=tree.path[i],edge=tree.treeEdgeByPair.get(edgeKey(a,b));
+    const ek=edgeKey(a,b);
+    if(countedRouteEdges.has(ek))continue;
+    countedRouteEdges.add(ek);
+    for(const tileId of edgeTileIds(edge))corridorCounts.set(tileId,(corridorCounts.get(tileId)||0)+1);
+  }
+
+  let branchCellCount=0;
+  const connectedNodes=new Set(pathSet),openedBranchEdges=new Set();
+  function tryOpenBranch(item,onlyForDeficit=false){
+    if(!connectedNodes.has(item.from)||connectedNodes.has(item.to))return false;
+    const affectedTiles=edgeTileIds(item.edge);
+    if(onlyForDeficit&&!affectedTiles.some(id=>(corridorCounts.get(id)||0)<2))return false;
+    const addition=new Set([...cellsForEdge(item.edge),centerCell(nodeById.get(item.to))]);
+    const proposed=new Set(openSet);
+    for(const k of addition)proposed.add(k);
+    if(hasSolid2x2(proposed))return false;
+    for(const k of addition){
+      if(openSet.has(k))continue;
+      const cell=parseCell(k);
+      cell.tile.pattern[cell.row][cell.col]=false;
+      openSet.add(k);branchCellCount++;
+    }
+    connectedNodes.add(item.to);
+    openedBranchEdges.add(edgeKey(item.from,item.to));
+    for(const tileId of affectedTiles)corridorCounts.set(tileId,(corridorCounts.get(tileId)||0)+1);
+    return true;
+  }
+
+  // First guarantee >=2 local corridors in every sticker. Repeated passes let
+  // newly connected branch nodes expose their own child branches.
+  let coverageProgress=true,coveragePasses=0;
+  while(coverageProgress&&coveragePasses++<branchEdges.length+2){
+    coverageProgress=false;
+    for(const tile of allTiles){
+      if((corridorCounts.get(tile.id)||0)>=2)continue;
+      for(const item of branchEdges){
+        if(!edgeTileIds(item.edge).includes(tile.id))continue;
+        if(tryOpenBranch(item,true)){coverageProgress=true;break;}
+      }
+    }
+    if(allTiles.every(tile=>(corridorCounts.get(tile.id)||0)>=2))break;
+  }
+  // If a sticker cannot be supplied with two corridors without violating the
+  // 2×2 open-cell rule, reject this candidate tree and try another one.
+  if(allTiles.some(tile=>(corridorCounts.get(tile.id)||0)<2))return null;
+
+  // After mandatory local coverage, open additional connected branches to
+  // raise overall maze complexity while retaining the no-2×2 constraint.
+  const branchTarget=Math.round(solutionCells.length*(.55+.20*Math.max(0,Math.min(1,density))));
+  for(const item of branchEdges){
+    if(branchCellCount>=branchTarget)break;
+    if(openedBranchEdges.has(edgeKey(item.from,item.to)))continue;
+    tryOpenBranch(item,false);
+  }
+
+  function openNeighborCount(tile,r,c){
+    let count=0;
+    for(const nk of neighborKeys(tile,r,c))if(openSet.has(nk))count++;
+    return count;
+  }
+
+  // 修补高难路线可能留下的 2×2 同色墙块。
+  // 每次只开放一个恰好连接到现有通路的墙格，形成树状死路分支；
+  // 因此不会引入新的环路，也不会形成 2×2 全白通路块。
+  const repairCandidates=[],repairIndex=new Map();
+  function removeRepairCandidate(k){
+    const index=repairIndex.get(k);
+    if(index===undefined)return;
+    const last=repairCandidates.pop();
+    repairIndex.delete(k);
+    if(index<repairCandidates.length){
+      repairCandidates[index]=last;
+      repairIndex.set(last.k,index);
+    }
+  }
+  function refreshRepairCandidate(tile,r,c){
+    const k=`${tile.id}|${r}|${c}`;
+    if(openSet.has(k)){removeRepairCandidate(k);return}
+    if(openNeighborCount(tile,r,c)===1){
+      if(!repairIndex.has(k)){
+        repairIndex.set(k,repairCandidates.length);
+        repairCandidates.push({tile,r,c,k});
+      }
+    }else removeRepairCandidate(k);
+  }
+  for(const tile of allTiles){
+    for(let r=0;r<config.boardSize;r++)for(let c=0;c<config.boardSize;c++){
+      refreshRepairCandidate(tile,r,c);
+    }
+  }
+  let repairedWallCells=0;
+  while(hasSolid2x2Walls(openSet)&&repairCandidates.length){
+    const index=rand(repairCandidates.length),pick=repairCandidates[index];
+    removeRepairCandidate(pick.k);
+    if(openSet.has(pick.k)||openNeighborCount(pick.tile,pick.r,pick.c)!==1)continue;
+    openSet.add(pick.k);
+    pick.tile.pattern[pick.r][pick.c]=false;
+    repairedWallCells++;
+    for(const nk of neighborKeys(pick.tile,pick.r,pick.c)){
+      const cell=parseCell(nk);
+      if(cell)refreshRepairCandidate(cell.tile,cell.row,cell.col);
+    }
+  }
+  // 极少数拓扑组合无法在保持树结构时完全修补时，退回经过完整
+  // 2×2 墙格/通路格双重验证的兼容生成器，不输出违规题目。
+  if(hasSolid2x2Walls(openSet)||hasSolid2x2(openSet)){
+    return null;
+  }
+  branchCellCount+=repairedWallCells;
+
+  // 最终复核：在未打乱的原始六面盘面上，黑色标准路线和墙格均不得形成2×2块。
+  if(hasSolid2x2(routeSet)||hasSolid2x2Walls(openSet)){
+    return null;
+  }
+  const whiteCellCount=openSet.size;
+  const routeRatio=solutionCells.length/whiteCellCount;
+  const visitCount=tileVisitCount(tree);
+  if(solutionCells.length<2||!Number.isFinite(routeRatio))throw new Error("复杂迷宫生成失败");
+  const answerCells=Array.from(openSet,k=>{
+    const cell=parseCell(k);
+    return{tileId:cell.tile.id,row:cell.row,col:cell.col,key:k};
+  });
+  return{
+    solutionCells,answerCells,whiteCellCount,routeCellCount:solutionCells.length,
+    branchCellCount,routeRatio,routeNodeCount:tree.path.length,
+    openNodeCount:tree.path.length,tileVisitCount:visitCount,
+    minStickerCorridors:Math.min(...corridorCounts.values()),
+    stickerCorridorCounts:Object.fromEntries(corridorCounts)
+  };
+  }
+  for(const candidate of candidates){
+    const result=constructFromTree(candidate);
+    if(result)return result;
+  }
+  return generateCubeTreeMazeLegacy(allTiles,density);
+}
+
 
 function newGame(id){
   puzzleId=String(id??newRandomId());setSeed(puzzleId);
   const base=createTiles();
-  // 5×5 至 8×8 全部使用同一套无 2×2 墙块/答案块约束的树形生成器。
+  // 3×3 至 8×8 均强制执行 2×2 同色墙格与 2×2 通路格双重约束；高级树形路线不满足时回退到兼容模板。
   const maze=generateCubeTreeMaze(base,config.branchDensity);
-  solutionCells=maze.solutionCells;
-  tiles=base;scramble(tiles);
+  solutionCells=maze.solutionCells;answerCells=maze.answerCells||maze.solutionCells;
+  tiles=base;scramble(tiles);scrambledTilesSnapshot=cloneTiles(tiles);
   activeNetIndex=config.netStyle==="random"?rand(NET_INFOS.length):Math.max(0,Math.min(10,Number(config.netStyle)-1));
   netZoom=1;netPanX=0;netPanY=0;netManualPan=false;
   cubeMoveHistory=[];cubeRedoHistory=[];updateCubeHistoryButtons();
@@ -1507,7 +2140,8 @@ function newGame(id){
   $("gridSpec").textContent=`3 × 3 · ${config.boardSize} × ${config.boardSize}`;
   setBoardDimensions();renderMain();updateTimer();
   const pct=Math.round(maze.routeRatio*100);
-  status(`新题目已生成（展开图样式 ${activeNetIndex+1}/11）。主路线占全部白色通路格的约 ${pct}%；已限制 2×2 同色墙块和答案块。`);
+  const middleStepCount=scrambleMoves.filter(move=>move.kind==="slice").length;
+  status(`新题目已生成（展开图样式 ${activeNetIndex+1}/11）。魔方随机打乱 ${scrambleMoves.length} 步，其中包含 ${middleStepCount} 步中间层旋转（X/Y/Z）。主路线在贴片间穿行约 ${(maze.tileVisitCount??maze.routeNodeCount)} 次，白色通路中约 ${pct}% 属于标准路线。`);
   closeModal("answerModal");
   console.info("Maze generation:",{
     routeCells:maze.routeCellCount,whiteCells:maze.whiteCellCount,
@@ -1516,7 +2150,7 @@ function newGame(id){
   });
 }
 function clearPath(){drawSet.clear();renderMain();status("已清空所有黑格，可以重新绘制路径。")}
-function openAnswer(){openModal("answerModal");requestAnimationFrame(()=>renderAnswer("scrambled"))}
+function openAnswer(){resetAnswerDemo();openModal("answerModal");requestAnimationFrame(()=>{setAnswerDimensions();updateAnswerDemo()})}
 function toggleMode(){
   draftMode=draftMode==="challenge"?"practice":"challenge";
   const practice=draftMode==="practice";
@@ -1554,7 +2188,7 @@ $("numberInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("loadNumber
 $("modeSwitch").addEventListener("click",toggleMode);
 $("applySettings").addEventListener("click",()=>{
   const board=Number($("settingBoardSize").value),density=Number($("settingDensity").value);
-  if(!Number.isInteger(board)||board<5||board>8){showToast("每个大方格的小方格行列数请输入 5-8 的整数");return}
+  if(!Number.isInteger(board)||board<3||board>8){showToast("每个大方格的小方格行列数请输入 3-8 的整数");return}
   if(!Number.isFinite(density)||density<0||density>1){showToast("支路密度请输入 0-1 之间的数值");return}
   config.boardSize=board;config.branchDensity=density;config.mode=draftMode;config.netStyle=$("settingNetStyle").value;
   closeModal("settingsModal");newGame();showToast("设置已应用");
@@ -1563,7 +2197,25 @@ $("clearBtn").addEventListener("click",clearPath);
 $("checkBtn").addEventListener("click",checkProgress);
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
 document.querySelectorAll(".modal-backdrop").forEach(back=>back.addEventListener("click",e=>{if(e.target===back)back.classList.remove("open")}));
-document.querySelectorAll(".answer-mode").forEach(b=>b.addEventListener("click",()=>renderAnswer(b.dataset.answerMode)));
+$("answerDemoStart").addEventListener("click",jumpAnswerDemoStart);
+$("answerDemoUndo").addEventListener("click",rewindAnswerDemo);
+$("answerDemoNext").addEventListener("click",advanceAnswerDemo);
+$("answerDemoEnd").addEventListener("click",jumpAnswerDemoEnd);
+const answerDemoScene=$("answerDemoScene");
+answerDemoScene.addEventListener("click",()=>{
+  if(answerDemoClickTimer)clearTimeout(answerDemoClickTimer);
+  answerDemoClickTimer=setTimeout(()=>{advanceAnswerDemo();answerDemoClickTimer=null},360);
+});
+answerDemoScene.addEventListener("dblclick",e=>{
+  e.preventDefault();
+  if(answerDemoClickTimer){clearTimeout(answerDemoClickTimer);answerDemoClickTimer=null}
+  rewindAnswerDemo();
+});
+document.addEventListener("keydown",e=>{
+  if(!$("answerModal").classList.contains("open"))return;
+  if(e.key==="ArrowRight"){e.preventDefault();advanceAnswerDemo()}
+  else if(e.key==="ArrowLeft"){e.preventDefault();rewindAnswerDemo()}
+});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"))});
 $("fullscreenBtn").addEventListener("click",async()=>{
   try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
@@ -1578,7 +2230,12 @@ $("shareBtn").addEventListener("click",async()=>{
   }catch(e){if(e.name!=="AbortError")window.prompt("复制下面的分享文字：",text)}
 });
 function cubeIsRestored(){
-  return tiles.every(t=>t.face===t.homeFace&&t.row===t.homeRow&&t.col===t.homeCol);
+  return tiles.every(t=>{
+    const home=FRAME[t.homeFace];
+    const homePos=add(add(home.n,scale(home.u,t.homeCol-1)),scale(home.v,t.homeRow-1));
+    return t.face===t.homeFace&&t.row===t.homeRow&&t.col===t.homeCol
+      &&same(t.pos,homePos)&&same(t.normal,home.n)&&same(t.right,home.u)&&same(t.down,home.v);
+  });
 }
 function updateCubeMoveStatus(){
   if(cubeIsRestored())status("魔方已复原！六个面的贴片位置均已回到初始状态。","success");
@@ -1589,19 +2246,24 @@ function updateCubeHistoryButtons(){
   if(undo)undo.disabled=cubeMoveHistory.length===0;
   if(redo)redo.disabled=cubeRedoHistory.length===0;
 }
-function turnCubeFace(face,sign){
-  turnFace(tiles,face,sign);
-  cubeMoveHistory.push({face,sign});
-  // 新操作会使原先的“前进”分支失效。
+function commitCubeMove(move){
+  applyCubeMove(tiles,move,1);
+  cubeMoveHistory.push({...move,axis:move.axis?.slice()});
   cubeRedoHistory=[];
   renderMain();
   updateCubeHistoryButtons();
   updateCubeMoveStatus();
 }
+function turnCubeFace(face,sign){
+  commitCubeMove({kind:"face",face,sign});
+}
+function turnCubeSlice(axis,layer,sign,label="中间层"){
+  commitCubeMove({kind:"slice",axis:axis.slice(),layer,sign,label});
+}
 function undoCubeMove(){
   const move=cubeMoveHistory.pop();
   if(!move)return;
-  turnFace(tiles,move.face,-move.sign);
+  applyCubeMove(tiles,move,-1);
   cubeRedoHistory.push(move);
   renderMain();
   updateCubeHistoryButtons();
@@ -1610,7 +2272,7 @@ function undoCubeMove(){
 function redoCubeMove(){
   const move=cubeRedoHistory.pop();
   if(!move)return;
-  turnFace(tiles,move.face,move.sign);
+  applyCubeMove(tiles,move,1);
   cubeMoveHistory.push(move);
   renderMain();
   updateCubeHistoryButtons();
@@ -1618,14 +2280,22 @@ function redoCubeMove(){
 }
 $("undoCubeBtn").addEventListener("click",undoCubeMove);
 $("redoCubeBtn").addEventListener("click",redoCubeMove);
+const AXIS_VECTORS={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
+document.querySelectorAll("[data-middle-axis]").forEach(btn=>btn.addEventListener("click",()=>{
+  const axis=AXIS_VECTORS[btn.dataset.middleAxis],sign=Number(btn.dataset.middleSign);
+  turnCubeSlice(axis,0,sign,`${btn.dataset.middleAxis.toUpperCase()} 中间层`);
+}));
 updateCubeHistoryButtons();
 
 cubeScene.addEventListener("pointerdown",e=>{
   const faceEl=e.target.closest(".cube-face");
+  const stickerEl=e.target.closest(".cube-sticker");
   cubeGesture={
     pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,
     lastX:e.clientX,lastY:e.clientY,
     face:faceEl?.dataset.cface||null,
+    row:stickerEl?Number(stickerEl.dataset.tr):null,
+    col:stickerEl?Number(stickerEl.dataset.tc):null,
     view:!faceEl||e.altKey,
     moved:false,rx:cubeRX,ry:cubeRY
   };
@@ -1646,11 +2316,28 @@ function finishCubeGesture(e){
   const g=cubeGesture;cubeGesture=null;
   if(g.view||!g.face)return;
   const dx=e.clientX-g.startX,dy=e.clientY-g.startY;
-  let sign=1;
-  if(Math.abs(dx)>=Math.abs(dy))sign=dx<0?-1:1;
-  else sign=dy<0?-1:1;
-  // 单击默认顺时针；拖动按手势方向决定顺/逆时针。
-  turnCubeFace(g.face,sign);
+  if(Math.hypot(dx,dy)>12&&g.row!==null&&g.col!==null){
+    // Swipe horizontally on a sticker to rotate that row's layer;
+    // swipe vertically to rotate that column's layer. The center row/column
+    // therefore operates the actual middle slice (layer=0).
+    const horizontal=Math.abs(dx)>=Math.abs(dy),frame=FRAME[g.face];
+    const tile=tiles.find(t=>t.face===g.face&&t.row===g.row&&t.col===g.col);
+    if(tile){
+      const axis=horizontal?frame.v:frame.u;
+      const layer=Math.round(dot(tile.pos,axis));
+      const swipeSign=horizontal?Math.sign(dx):Math.sign(dy);
+      const faceNormal=frame.n;
+      const tangent=horizontal?frame.u:frame.v;
+      const orientation=Math.sign(dot(cross(axis,faceNormal),tangent))||1;
+      turnCubeSlice(axis,layer,swipeSign*orientation,layer===0?"中间层":"分层转动");
+      return;
+    }
+  }
+  if(!g.moved)turnCubeFace(g.face,1);
+  else if(g.row===null||g.col===null){
+    const sign=Math.abs(dx)>=Math.abs(dy)?(dx<0?-1:1):(dy<0?-1:1);
+    turnCubeFace(g.face,sign);
+  }
 }
 cubeScene.addEventListener("pointerup",finishCubeGesture);
 cubeScene.addEventListener("pointercancel",e=>{if(cubeGesture?.pointerId===e.pointerId)cubeGesture=null});
@@ -1663,18 +2350,7 @@ cubeScene.addEventListener("pointercancel",e=>{if(cubeGesture?.pointerId===e.poi
 // 4) A single finger on the panel background (not a passage cell) pans when zoomed.
 // 5) When a second finger joins an in-progress stroke, the tentative stroke is rolled back.
 const netViewport=$("net-scroll");
-const netPanModeBtn=$("netPanModeBtn");
-netPanModeBtn.addEventListener("pointerdown",e=>e.stopPropagation());
-netPanModeBtn.addEventListener("click",()=>{
-  netInteractionMode=netInteractionMode==="draw"?"pan":"draw";
-  const pan=netInteractionMode==="pan";
-  netPanModeBtn.setAttribute("aria-pressed",String(pan));
-  netPanModeBtn.textContent=pan?"✋ 移动中":"✎ 绘制路径";
-  netPanModeBtn.title=pan?"单指拖动展开图移动视图；双指可缩放和平移":"单指点击或拖动白色通路绘制黑格；双指可缩放和平移";
-});
-
 let activePointers=new Map(),gestureState=null,drawSnapshot=null;
-let netInteractionMode="draw";
 
 function pointInNetViewport(e){
   const r=netViewport.getBoundingClientRect();
@@ -1698,9 +2374,10 @@ netViewport.addEventListener("pointerdown",e=>{
   try{netViewport.setPointerCapture(e.pointerId)}catch{}
 
   if(activePointers.size===1){
-    const passage=e.target.closest?.(".micro.passage");
+    const cell=e.target.closest?.(".micro");
+    const passage=cell?.classList.contains("passage");
     gestureState={
-      kind:(netInteractionMode==="pan"||!passage)?"pan":"draw",
+      kind:passage?"draw":cell?"idle":"pan",
       start:p,
       panX:netPanX,
       panY:netPanY,
@@ -1792,8 +2469,7 @@ netViewport.addEventListener("pointercancel",finishPanelPointer);
 
 
 // Native touch path for mobile browsers and embedded WebViews.
-// It intentionally handles pan/pinch/drawing in one place to avoid competing
-// pointer-capture and synthetic pointer events.
+// A gesture is classified by its start location: maze cells draw; blank panel space pans.
 let touchGestureState=null,touchDrawSnapshot=null;
 function localTouchPoint(t){
   const r=netViewport.getBoundingClientRect();
@@ -1821,7 +2497,6 @@ function beginTouchPinch(touches){
   };
 }
 netViewport.addEventListener("touchstart",e=>{
-  if(e.target.closest?.("#netPanModeBtn"))return;
   if(e.cancelable)e.preventDefault();
   if(e.touches.length>=2){
     beginTouchPinch(e.touches);
@@ -1830,17 +2505,20 @@ netViewport.addEventListener("touchstart",e=>{
   if(e.touches.length!==1)return;
   touchDrawSnapshot=new Set(drawSet);
   const t=e.touches[0],p=localTouchPoint(t);
-  if(netInteractionMode==="pan"){
-    touchGestureState={kind:"pan",start:p,panX:netPanX,panY:netPanY,moved:false};
-  }else{
-    const under=document.elementFromPoint(t.clientX,t.clientY);
-    const cell=under?.closest?.(".micro.passage");
-    if(cell&&net.contains(cell)){
+  const under=document.elementFromPoint(t.clientX,t.clientY);
+  const cell=under?.closest?.(".micro");
+  if(cell&&net.contains(cell)){
+    if(cell.classList.contains("passage")){
+      // Inside a white passage: tap/drag to draw or erase.
       touchGestureState={kind:"draw"};
       beginDraw(cell);
     }else{
+      // Inside a colored wall: do not pan or draw.
       touchGestureState={kind:"idle"};
     }
+  }else{
+    // Outside the actual maze cells but still inside the fixed panel: drag to pan.
+    touchGestureState={kind:"pan",start:p,panX:netPanX,panY:netPanY,moved:false};
   }
 },{passive:false});
 netViewport.addEventListener("touchmove",e=>{
@@ -1909,7 +2587,7 @@ netViewport.addEventListener("wheel",e=>{
 window.addEventListener("resize",()=>{
   setBoardDimensions();
   renderMain();
-  if($("answerModal").classList.contains("open"))renderAnswer(answerMode);
+  if($("answerModal").classList.contains("open")){setAnswerDimensions();updateAnswerDemo();}
 });
 try{newGame("100001")}catch(e){console.error("乾坤秘境初始化失败：",e);status(`初始化失败：${e?.message||"未知错误"}。请刷新页面重试。`,"warn")}
 })();
