@@ -460,7 +460,7 @@ select.setting-input{cursor:pointer;color-scheme:dark}
         </div>
 
       </div>
-      <div class="status" id="status" role="status" aria-live="polite">请从两个紫色端点中任意一端出发，找出它们之间唯一的通路。</div>
+      <div class="status" id="status" role="status" aria-live="polite">请从任意一个紫色端点出发，找出连接两个紫色端点的唯一连续黑色通路。</div>
       <div class="net-scroll" id="net-scroll">
         <div class="net" id="net" aria-label="六面迷宫展开图"></div>
       </div>
@@ -580,7 +580,7 @@ select.setting-input{cursor:pointer;color-scheme:dark}
     <h2 id="rulesTitle">游戏规则</h2>
     <div class="rules-list">
       <div><strong>1. 迷宫结构</strong><br>魔方共有六个面，每面由 3×3 个大方格组成；每个大方格内部为设置的 N×N 个小方块（默认 5×5）。彩色小方块是墙，白色小方块是通路。六面展开图支持正方体的全部 11 种标准展开形状。</div>
-      <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。请在脑海中复原魔方，找出两个紫色端点之间的唯一通路。两个端点没有起点、终点之分。</div>
+      <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。请在脑海中复原魔方，找出两个紫色端点之间唯一一条连续的黑色通路。黑色通路不能有断头、分支或孤立格。两个端点没有起点、终点之分。</div>
       <div><strong>3. 绘制路径与观察</strong><br>在展开图内的白色通路格上单击即可切换黑白；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。彩色墙格和紫色端点不能涂改。在展开图以外的面板空白区域单指拖动可移动观察位置；双指捏合可缩放，双指移动可平移。</div>
       <div><strong>4. 查看答案</strong><br>答案窗口提供两种视图：“未复原答案”显示打乱状态下的正确路径；“复原后答案”显示魔方回到标准位置后的正确路径。</div>
       <div><strong>5. 魔方操作</strong><br>拖动立体图空白处可旋转观察视角；单击某个面可转动该面，左右滑动可选择顺时针或逆时针。点击“撤回上一步”可撤销最近一次转面操作。</div>
@@ -797,6 +797,119 @@ function tileNeighbor(tile,side,byId){
   const targetSide=DIRS.find(d=>same(sideVector(targetFace,d),FRAME[tile.face].n));
   return{tile:byId.get(tileId(targetFace,targetRow,targetCol)),side:targetSide};
 }
+
+function blackRouteKeySet(solution){
+  return new Set(solution.slice(1,-1).map(cell=>cell.key));
+}
+function cellCornerKeysForTileMap(tileById,cell){
+  const n=config.boardSize,faceSpan=3*n;
+  const tile=tileById.get(cell.tileId);
+  const frame=FRAME[tile.face];
+  const faceBase=scale(frame.n,faceSpan);
+  const bigR=tile.row*n+cell.row,bigC=tile.col*n+cell.col;
+  const u0=-faceSpan+2*bigC,u1=u0+2;
+  const v0=-faceSpan+2*bigR,v1=v0+2;
+  return[
+    key(add(faceBase,add(scale(frame.u,u0),scale(frame.v,v0)))),
+    key(add(faceBase,add(scale(frame.u,u1),scale(frame.v,v0)))),
+    key(add(faceBase,add(scale(frame.u,u0),scale(frame.v,v1)))),
+    key(add(faceBase,add(scale(frame.u,u1),scale(frame.v,v1))))
+  ];
+}
+function edgeKeysFromCorners(corners){
+  return[
+    corners[0]<corners[1]?`${corners[0]}~${corners[1]}`:`${corners[1]}~${corners[0]}`,
+    corners[0]<corners[2]?`${corners[0]}~${corners[2]}`:`${corners[2]}~${corners[0]}`,
+    corners[1]<corners[3]?`${corners[1]}~${corners[3]}`:`${corners[3]}~${corners[1]}`,
+    corners[2]<corners[3]?`${corners[2]}~${corners[3]}`:`${corners[3]}~${corners[2]}`
+  ];
+}
+// Detect any 2×2 all-black block on the folded cube surface.
+// A violation exists whenever four black cells meet at the same surface vertex:
+// - on a single face (ordinary 2×2),
+// - across a seam / cube edge (two cells from each adjacent face).
+function hasFoldedBlack2x2(allTiles,blackKeys){
+  if(!blackKeys||!blackKeys.size)return false;
+  const tileById=new Map(allTiles.map(tile=>[tile.id,tile]));
+  const byVertex=new Map();
+  for(const cellKey of blackKeys){
+    const parts=cellKey.split("|");
+    const cell={tileId:parts[0],row:Number(parts[1]),col:Number(parts[2]),key:cellKey};
+    for(const corner of cellCornerKeysForTileMap(tileById,cell)){
+      let set=byVertex.get(corner);
+      if(!set){set=new Set();byVertex.set(corner,set);}
+      set.add(cellKey);
+      if(set.size>=4)return true;
+    }
+  }
+  return false;
+}
+function routeHasAnyBlack2x2DuringMoves(baseTiles,solution,moves){
+  const blackKeys=blackRouteKeySet(solution);
+  const probe=cloneTiles(baseTiles);
+  if(hasFoldedBlack2x2(probe,blackKeys))return true;
+  for(const move of moves){
+    applyCubeMove(probe,move,1);
+    if(hasFoldedBlack2x2(probe,blackKeys))return true;
+  }
+  return false;
+}
+function findLongestNo2x2Route(baseTiles,openCells,moves){
+  if(!openCells||openCells.length<2)return null;
+  const tileById=new Map(baseTiles.map(tile=>[tile.id,tile]));
+  const openByKey=new Map(openCells.map(cell=>[cell.key,{tileId:cell.tileId,row:cell.row,col:cell.col,key:cell.key}]));
+  const edgeMap=new Map();
+  for(const cell of openByKey.values()){
+    const edges=edgeKeysFromCorners(cellCornerKeysForTileMap(tileById,cell));
+    for(const edge of edges){
+      if(!edgeMap.has(edge))edgeMap.set(edge,[]);
+      edgeMap.get(edge).push(cell.key);
+    }
+  }
+  const adj=new Map([...openByKey.keys()].map(key=>[key,[]]));
+  for(const list of edgeMap.values()){
+    if(list.length===2){
+      const [a,b]=list;
+      adj.get(a).push(b);
+      adj.get(b).push(a);
+    }
+  }
+  const leaves=[...openByKey.keys()].filter(key=>(adj.get(key)?.length||0)<=1);
+  if(leaves.length<2)return null;
+
+  function pathBetween(a,b){
+    const queue=[a],prev=new Map([[a,null]]);
+    for(let qi=0;qi<queue.length;qi++){
+      const cur=queue[qi];
+      if(cur===b)break;
+      for(const nb of adj.get(cur)||[]){
+        if(prev.has(nb))continue;
+        prev.set(nb,cur);
+        queue.push(nb);
+      }
+    }
+    if(!prev.has(b))return null;
+    const path=[];
+    for(let cur=b;cur!==null;cur=prev.get(cur))path.push(cur);
+    path.reverse();
+    return path.map(key=>openByKey.get(key));
+  }
+
+  let best=null;
+  const pairs=[];
+  for(let i=0;i<leaves.length;i++)for(let j=i+1;j<leaves.length;j++){
+    const candidate=pathBetween(leaves[i],leaves[j]);
+    if(candidate)pairs.push(candidate);
+  }
+  pairs.sort((a,b)=>b.length-a.length);
+
+  for(const candidate of pairs){
+    if(best&&candidate.length<=best.length)break;
+    if(!routeHasAnyBlack2x2DuringMoves(baseTiles,candidate,moves))best=candidate;
+  }
+  return best;
+}
+
 function roomAtSide(side,k){
   if(side==="N")return[0,k];
   if(side==="S")return[2,k];
@@ -1318,8 +1431,8 @@ function resetAnswerDemo(){
 function updateAnswerDemo(){
   if(!answerDemoTiles.length)return;
 
-  // The answer should mark only the unique endpoint-to-endpoint solution,
-  // not every white passage/dead-end branch in the maze.
+  // Highlight only the unique endpoint-to-endpoint simple path.
+  // White auxiliary passages remain visible but are not part of the answer.
   // Cell keys belong to the original sticker-local coordinates, so they remain
   // stable while the sticker moves and rotates during the restoration demo.
   const mainRouteKeys=new Set(solutionCells.map(cell=>cell.key));
@@ -1328,8 +1441,8 @@ function updateAnswerDemo(){
   $("answerCube").style.transform=`rotateX(${answerCubeRX}deg) rotateY(${answerCubeRY}deg)`;
 
   // Keep the unfolded net in the exact same move state as the 3D cube.
-  // Colored walls and unused branch passages remain visible; only the unique
-  // solution route is overlaid in black, with the two endpoints staying purple.
+  // Colored walls and unused white passages remain visible; only the unique
+  // continuous black route is overlaid, with the two endpoints staying purple.
   renderNetInto(answerNet,"scrambled",mainRouteKeys,false,answerDemoTiles);
 
   const atStart=answerDemoStep===0,atEnd=answerDemoStep>=answerDemoMoves.length;
@@ -1382,14 +1495,14 @@ function isSolved(){
 }
 function checkProgress(){
   if(isSolved()){
-    status("恭喜完成！两个紫色端点之间的唯一路径已经全部找出。","success");
+    status("恭喜完成！两个紫色端点之间唯一连续的黑色通路已经全部找出。","success");
     return true;
   }
   if(config.mode==="practice"){
     let correct=0;for(const k of drawSet)if(solutionInner.has(k))correct++;
-    status(`练习提示：已涂黑 ${drawSet.size} 格，其中 ${correct} 格属于正确路径；标准路径还需要 ${solutionInner.size} 格。`,"warn");
+    status(`练习提示：已涂黑 ${drawSet.size} 格，其中 ${correct} 格属于正确黑色通路；还需要 ${solutionInner.size} 格。`,"warn");
   }else{
-    status("尚未完成。挑战模式不会显示具体错误位置，请继续检查两个紫色端点之间的连通路线。","warn");
+    status("尚未完成。挑战模式不会显示具体错误位置，请继续检查两个紫色端点之间是否存在唯一、连续且没有分支的通路。","warn");
   }
   return false;
 }
@@ -1701,7 +1814,7 @@ function generateCubeTreeMazeLegacy(allTiles,density){
     }
   }
 
-  const targetRatio=.8-.1*Math.max(0,Math.min(1,density));
+  const targetRatio=.8-.06*Math.max(0,Math.min(1,density));
   const targetBranchCells=Math.round(solutionCells.length*(1/targetRatio-1));
   const endpointKeys=new Set([solutionCells[0].key,solutionCells[solutionCells.length-1].key]);
   let branchCells=0;
@@ -2132,13 +2245,261 @@ function generateCubeTreeMaze(allTiles,density){
 }
 
 
+
+function generateCellWalkMaze(allTiles,density){
+  const n=config.boardSize,byId=new Map(allTiles.map(t=>[t.id,t]));
+  const allKeys=[],cellByKey=new Map(),adj=new Map(),cornerByKey=new Map();
+  const sides=["N","S","W","E"];
+  function keyOf(id,r,c){return `${id}|${r}|${c}`}
+  function neighborsOf(tile,r,c){
+    const out=[];
+    for(const side of sides){
+      let rr=r,cc=c;
+      if(side==="N")rr--;if(side==="S")rr++;if(side==="W")cc--;if(side==="E")cc++;
+      if(rr>=0&&rr<n&&cc>=0&&cc<n){out.push(keyOf(tile.id,rr,cc));continue}
+      const nb=tileNeighbor(tile,side,byId),other=nb.tile;
+      const along=side==="N"||side==="S"?c:r;
+      const aligned=dot(sideTangent(tile.face,side),sideTangent(other.face,nb.side))>0;
+      const k=aligned?along:n-1-along;
+      if(nb.side==="N")out.push(keyOf(other.id,0,k));
+      else if(nb.side==="S")out.push(keyOf(other.id,n-1,k));
+      else if(nb.side==="W")out.push(keyOf(other.id,k,0));
+      else out.push(keyOf(other.id,k,n-1));
+    }
+    return out;
+  }
+  for(const tile of allTiles){
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const key=keyOf(tile.id,r,c),cell={tileId:tile.id,row:r,col:c,key};
+      allKeys.push(key);cellByKey.set(key,cell);adj.set(key,neighborsOf(tile,r,c));
+      cornerByKey.set(key,cellCornerKeysForTileMap(byId,cell));
+    }
+  }
+  function canAdd(key,vertexCounts){
+    for(const corner of cornerByKey.get(key)||[])if((vertexCounts.get(corner)||0)>=3)return false;
+    return true;
+  }
+  function addToPath(key,visited,vertexCounts,path){
+    visited.add(key);path.push(key);
+    for(const corner of cornerByKey.get(key)||[])vertexCounts.set(corner,(vertexCounts.get(corner)||0)+1);
+  }
+  const totalCells=allKeys.length;
+  const maxTarget=Math.floor(totalCells*.62);
+  let bestPath=null,bestScore=-Infinity,bestMeta=null;
+  const attempts=n>=7?90:140;
+  for(let attempt=0;attempt<attempts;attempt++){
+    const start=choice(allKeys),visited=new Set(),vertexCounts=new Map(),path=[];
+    const stickerVisits=new Map(),faces=new Set();
+    addToPath(start,visited,vertexCounts,path);
+    let lastTile=cellByKey.get(start).tileId,lastFace=byId.get(lastTile).face;
+    stickerVisits.set(lastTile,1);faces.add(lastFace);
+    while(path.length<maxTarget){
+      const current=path[path.length-1],currentCell=cellByKey.get(current);
+      const options=[];
+      for(const next of adj.get(current)||[]){
+        if(visited.has(next)||!canAdd(next,vertexCounts))continue;
+        const seenNeighbors=(adj.get(next)||[]).filter(k=>visited.has(k)).length;
+        // Keep the black solution as a clean non-self-intersecting walk.
+        if(seenNeighbors!==1)continue;
+        const nextCell=cellByKey.get(next),nextTile=byId.get(nextCell.tileId);
+        const tileChange=nextCell.tileId!==lastTile;
+        const faceChange=nextTile.face!==lastFace;
+        let onward=0;
+        for(const k of adj.get(next)||[]){
+          if(visited.has(k)||k===current)continue;
+          if(canAdd(k,vertexCounts))onward++;
+        }
+        const priorVisits=stickerVisits.get(nextCell.tileId)||0;
+        const score=onward*.45+(tileChange?1.8:0)+(faceChange?2.8:0)
+          +(priorVisits===0?1.0:priorVisits<3?.65:0)+random()*1.25;
+        options.push({key:next,score,tileId:nextCell.tileId,face:nextTile.face});
+      }
+      if(!options.length)break;
+      options.sort((a,b)=>b.score-a.score);
+      const pool=options.slice(0,Math.min(3,options.length));
+      const pick=choice(pool);
+      addToPath(pick.key,visited,vertexCounts,path);
+      stickerVisits.set(pick.tileId,(stickerVisits.get(pick.tileId)||0)+(pick.tileId===lastTile?0:1));
+      faces.add(pick.face);
+      lastTile=pick.tileId;lastFace=pick.face;
+    }
+    let visits=0,prev=null;
+    const uniqueStickers=new Set();
+    for(const key of path){
+      const tileId=cellByKey.get(key).tileId;
+      uniqueStickers.add(tileId);
+      if(tileId!==prev){visits++;prev=tileId;}
+    }
+    const score=path.length+uniqueStickers.size*3+visits*1.5+faces.size*40;
+    if(score>bestScore){bestScore=score;bestPath=path.slice();bestMeta={visits,uniqueStickers:uniqueStickers.size,faces:faces.size};}
+  }
+  if(!bestPath||bestPath.length<Math.max(12,Math.floor(totalCells*.04)))throw new Error("无法生成足够长的无 2×2 主路线");
+
+  const solutionCells=bestPath.map(key=>cellByKey.get(key));
+  const openSet=new Set(bestPath);
+  const targetRatio=.76-.04*Math.max(0,Math.min(1,density));
+  const targetBranchCells=Math.round(bestPath.length*(1/targetRatio-1));
+  const candidates=[],candidateIndex=new Map();
+  function removeCandidate(key){
+    const index=candidateIndex.get(key);if(index===undefined)return;
+    const last=candidates.pop();candidateIndex.delete(key);
+    if(index<candidates.length){candidates[index]=last;candidateIndex.set(last.key,index);}
+  }
+  function refreshCandidate(key){
+    if(openSet.has(key)){removeCandidate(key);return}
+    const count=(adj.get(key)||[]).filter(k=>openSet.has(k)).length;
+    if(count===1){
+      if(!candidateIndex.has(key)){
+        candidateIndex.set(key,candidates.length);
+        const extension=(adj.get(key)||[]).filter(k=>!openSet.has(k)).length;
+        candidates.push({key,extension});
+      }
+    }else removeCandidate(key);
+  }
+  for(const key of allKeys)refreshCandidate(key);
+  const branchCellsByTile=new Map(allTiles.map(t=>[t.id,0]));
+  let branchCellCount=0;
+  while(branchCellCount<targetBranchCells&&candidates.length){
+    // Prefer a branch cell that can be extended, to avoid isolated dots.
+    let bestIndex=-1,bestExtension=-1;
+    const sampleCount=Math.min(28,candidates.length);
+    for(let i=0;i<sampleCount;i++){
+      const idx=rand(candidates.length),item=candidates[idx];
+      if(item.extension>bestExtension){bestExtension=item.extension;bestIndex=idx;}
+    }
+    const pick=candidates[bestIndex];
+    removeCandidate(pick.key);
+    if(openSet.has(pick.key)||(adj.get(pick.key)||[]).filter(k=>openSet.has(k)).length!==1)continue;
+    openSet.add(pick.key);branchCellCount++;
+    const tileId=cellByKey.get(pick.key).tileId;
+    branchCellsByTile.set(tileId,(branchCellsByTile.get(tileId)||0)+1);
+    for(const next of adj.get(pick.key)||[])refreshCandidate(next);
+  }
+  // If single-attachment candidates run out, add connected white cells to
+  // reach the requested 70–80% main-route occupancy.
+  while(branchCellCount<targetBranchCells){
+    const options=allKeys.filter(key=>!openSet.has(key)&&(adj.get(key)||[]).some(next=>openSet.has(next)));
+    if(!options.length)break;
+    const pick=choice(options),tileId=cellByKey.get(pick).tileId;
+    openSet.add(pick);branchCellCount++;
+    branchCellsByTile.set(tileId,(branchCellsByTile.get(tileId)||0)+1);
+  }
+  const whiteCellCount=openSet.size;
+  const routeRatio=solutionCells.length/whiteCellCount;
+  if(routeRatio<.70||routeRatio>.80)throw new Error(`支路不足，主路线比例为 ${Math.round(routeRatio*100)}%`);
+  for(const tile of allTiles)tile.pattern=Array.from({length:n},()=>Array(n).fill(true));
+  for(const key of openSet){
+    const cell=cellByKey.get(key),tile=byId.get(cell.tileId);
+    tile.pattern[cell.row][cell.col]=false;
+  }
+  const answerCells=[...openSet].map(key=>cellByKey.get(key));
+  const tileVisits=bestMeta.visits,uniqueStickerCount=bestMeta.uniqueStickers;
+  return{
+    solutionCells,answerCells,whiteCellCount,routeCellCount:solutionCells.length,
+    branchCellCount,routeRatio,routeNodeCount:uniqueStickerCount,openNodeCount:new Set(answerCells.map(c=>c.tileId)).size,
+    tileVisitCount:tileVisits,minStickerCorridors:0,
+    stickerCorridorCounts:Object.fromEntries(branchCellsByTile),
+    uniqueStickerCount,visitedFaces:bestMeta.faces
+  };
+}
+
+
+// Validate the answer as one simple, continuous path on the folded cube surface.
+// Endpoints have exactly one route-neighbor; every interior route cell has exactly two.
+// This rejects detached cells, side branches, loops, and non-consecutive touching cells.
+function isSingleContinuousRoute(allTiles,routeCells){
+  if(!Array.isArray(routeCells)||routeCells.length<2)return false;
+  const n=config.boardSize,byId=new Map(allTiles.map(tile=>[tile.id,tile]));
+  const keys=routeCells.map(cell=>cell.key||`${cell.tileId}|${cell.row}|${cell.col}`);
+  const routeSet=new Set(keys);
+  if(routeSet.size!==keys.length||keys[0]===keys[keys.length-1])return false;
+  function neighborsOf(cell){
+    const tile=byId.get(cell.tileId);
+    if(!tile)return[];
+    const out=[];
+    for(const side of DIRS){
+      let row=cell.row,col=cell.col;
+      if(side==="N")row--;if(side==="S")row++;if(side==="W")col--;if(side==="E")col++;
+      if(row>=0&&row<n&&col>=0&&col<n){
+        out.push(`${tile.id}|${row}|${col}`);
+        continue;
+      }
+      const nb=tileNeighbor(tile,side,byId),other=nb.tile;
+      const along=(side==="N"||side==="S")?cell.col:cell.row;
+      const aligned=dot(sideTangent(tile.face,side),sideTangent(other.face,nb.side))>0;
+      const k=aligned?along:n-1-along;
+      if(nb.side==="N")out.push(`${other.id}|0|${k}`);
+      else if(nb.side==="S")out.push(`${other.id}|${n-1}|${k}`);
+      else if(nb.side==="W")out.push(`${other.id}|${k}|0`);
+      else out.push(`${other.id}|${k}|${n-1}`);
+    }
+    return [...new Set(out)];
+  }
+  const cellsByKey=new Map(routeCells.map(cell=>[cell.key||`${cell.tileId}|${cell.row}|${cell.col}`,cell]));
+  for(let i=0;i<keys.length;i++){
+    const neighbors=neighborsOf(routeCells[i]);
+    const degree=neighbors.filter(key=>routeSet.has(key)).length;
+    const expected=(i===0||i===keys.length-1)?1:2;
+    if(degree!==expected)return false;
+    if(i<keys.length-1&&!neighbors.includes(keys[i+1]))return false;
+  }
+  const seen=new Set([keys[0]]),queue=[keys[0]];
+  for(let qi=0;qi<queue.length;qi++){
+    const cell=cellsByKey.get(queue[qi]);
+    for(const next of neighborsOf(cell)){
+      if(routeSet.has(next)&&!seen.has(next)){seen.add(next);queue.push(next);}
+    }
+  }
+  return seen.size===routeSet.size;
+}
+
+// Previous branch-to-black detour generator removed: black answer must remain a single path.
+function generateOptimizedMaze(allTiles,density){
+  let maze=null;
+  try{maze=generateCubeTreeMazeLegacy(allTiles,density);}catch(e){maze=null;}
+  const validLegacy=maze
+    &&isSingleContinuousRoute(allTiles,maze.solutionCells)
+    &&!hasFoldedBlack2x2(allTiles,blackRouteKeySet(maze.solutionCells))
+    &&maze.routeRatio>=.70&&maze.routeRatio<=.80;
+  if(!validLegacy){
+    // Fallback builds a cell-level simple path; its side passages remain white
+    // and are never appended to the black answer route.
+    maze=generateCellWalkMaze(allTiles,density);
+  }
+  if(!maze
+    ||!isSingleContinuousRoute(allTiles,maze.solutionCells)
+    ||hasFoldedBlack2x2(allTiles,blackRouteKeySet(maze.solutionCells))){
+    throw new Error("无法生成连续且无 2×2 黑块的唯一通路，请重新生成题目");
+  }
+  const whiteKeys=new Set((maze.answerCells||maze.solutionCells).map(cell=>cell.key));
+  for(const cell of maze.solutionCells)whiteKeys.add(cell.key);
+  maze.whiteCellCount=whiteKeys.size;
+  // The two purple endpoints are not black cells, so exclude them from the
+  // black-route percentage shown to players and used by validation.
+  maze.routeCellCount=Math.max(0,maze.solutionCells.length-2);
+  maze.routeRatio=maze.routeCellCount/maze.whiteCellCount;
+  if(maze.routeRatio<.70||maze.routeRatio>.80){
+    throw new Error(`唯一通路比例超出范围：${Math.round(maze.routeRatio*100)}%`);
+  }
+  let visits=0,lastTile=null;
+  for(const cell of maze.solutionCells){
+    if(cell.tileId!==lastTile){visits++;lastTile=cell.tileId;}
+  }
+  maze.tileVisitCount=visits;
+  maze.detourCount=0;
+  return maze;
+}
+
 function newGame(id){
   puzzleId=String(id??newRandomId());setSeed(puzzleId);
   const base=createTiles();
-  // 3×3 至 8×8 均强制执行 2×2 同色墙格与 2×2 通路格双重约束；高级树形路线不满足时回退到兼容模板。
-  const maze=generateCubeTreeMaze(base,config.branchDensity);
-  solutionCells=maze.solutionCells;answerCells=maze.answerCells||maze.solutionCells;
-  tiles=base;scramble(tiles);scrambledTilesSnapshot=cloneTiles(tiles);
+  // 仅对复原状态的黑色通路执行 2×2 检查；之后按原规则正常打乱魔方。
+  const maze=generateOptimizedMaze(base,config.branchDensity);
+  solutionCells=maze.solutionCells;
+  answerCells=maze.answerCells||maze.solutionCells;
+  tiles=base;
+  scramble(tiles);
+  scrambledTilesSnapshot=cloneTiles(tiles);
   activeNetIndex=config.netStyle==="random"?rand(NET_INFOS.length):Math.max(0,Math.min(10,Number(config.netStyle)-1));
   netZoom=1;netPanX=0;netPanY=0;netManualPan=false;
   cubeMoveHistory=[];cubeRedoHistory=[];updateCubeHistoryButtons();
@@ -2152,12 +2513,16 @@ function newGame(id){
   setBoardDimensions();renderMain();updateTimer();
   const pct=Math.round(maze.routeRatio*100);
   const middleStepCount=scrambleMoves.filter(move=>move.kind==="slice").length;
-  status(`新题目已生成（展开图样式 ${activeNetIndex+1}/11）。魔方随机打乱 ${scrambleMoves.length} 步，其中包含 ${middleStepCount} 步中间层旋转（X/Y/Z）。主路线在贴片间穿行约 ${(maze.tileVisitCount??maze.routeNodeCount)} 次，白色通路中约 ${pct}% 属于标准路线。`);
+  status(`新题目已生成（展开图样式 ${activeNetIndex+1}/11）。唯一连续黑色通路 ${maze.routeCellCount} 格，占白色通路约 ${pct}%；跨贴片穿行 ${maze.tileVisitCount} 次。已验证黑色通路无分支、无断路、无 2×2 区域；魔方打乱按原规则正常进行。`);
   closeModal("answerModal");
   console.info("Maze generation:",{
     routeCells:maze.routeCellCount,whiteCells:maze.whiteCellCount,
-    routeRatio:maze.routeRatio,routeNodes:maze.routeNodeCount,openNodes:maze.openNodeCount,
-    branchCells:maze.branchCellCount, noSolid2x2:true
+    routeRatio:maze.routeRatio,routeWalkLength:solutionCells.length,
+    uniqueStickerCount:maze.uniqueStickerCount??maze.routeNodeCount,
+    tileVisitCount:maze.tileVisitCount,detourCount:0,
+    branchCells:maze.branchCellCount,noBlack2x2Restored:true,
+    singleContinuousRoute:isSingleContinuousRoute(base,solutionCells),
+    scrambleSteps:scrambleMoves.length,middleLayerSteps:middleStepCount
   });
 }
 function clearPath(){drawSet.clear();renderMain();status("已清空所有黑格，可以重新绘制路径。")}
