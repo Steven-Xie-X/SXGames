@@ -289,9 +289,11 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   border:1px solid rgba(174,202,236,.16);background:rgba(9,24,42,.55);
 }
 .answer-demo-scene{
-  height:142px;display:grid;place-items:center;perspective:850px;cursor:pointer;
-  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  height:142px;display:grid;place-items:center;perspective:850px;cursor:grab;
+  touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible;
 }
+.answer-demo-scene:active{cursor:grabbing}
+
 .answer-demo-cube{--cube-face:104px;--cube-sticker:34.6667px;position:relative;width:var(--cube-face);height:var(--cube-face);transform-style:preserve-3d;transition:transform .18s ease}
 .answer-demo-info{min-width:0}
 .answer-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
@@ -313,6 +315,9 @@ select.setting-input{cursor:pointer;color-scheme:dark}
   background:rgba(10,26,45,.3);color:#dceaff;font-size:12px;font-weight:850;cursor:pointer
 }
 .middle-layer-tools button:hover{background:rgba(67,136,245,.2);border-color:rgba(110,166,245,.5)}
+.middle-layer-tools button[data-middle-axis="x"]{color:#ff7777}
+.middle-layer-tools button[data-middle-axis="y"]{color:#58dfa0}
+.middle-layer-tools button[data-middle-axis="z"]{color:#68b8ff}
 .answer-modal .answer-scroll{flex:1;min-height:100px}
 @media(max-width:650px){
   .answer-demo{grid-template-columns:112px minmax(0,1fr);gap:8px;padding:8px}
@@ -501,10 +506,10 @@ select.setting-input{cursor:pointer;color-scheme:dark}
         <div class="middle-layer-tools" aria-label="中间层旋转控制">
           <span>中间层旋转</span>
           <button type="button" data-middle-axis="x" data-middle-sign="-1" title="旋转左右之间的中间层">X ↶</button>
-          <button type="button" data-middle-axis="x" data-middle-sign="1" title="旋转左右之间的中间层">X ↷</button>
           <button type="button" data-middle-axis="y" data-middle-sign="-1" title="旋转上下之间的中间层">Y ↶</button>
-          <button type="button" data-middle-axis="y" data-middle-sign="1" title="旋转上下之间的中间层">Y ↷</button>
           <button type="button" data-middle-axis="z" data-middle-sign="-1" title="旋转前后之间的中间层">Z ↶</button>
+          <button type="button" data-middle-axis="x" data-middle-sign="1" title="旋转左右之间的中间层">X ↷</button>
+          <button type="button" data-middle-axis="y" data-middle-sign="1" title="旋转上下之间的中间层">Y ↷</button>
           <button type="button" data-middle-axis="z" data-middle-sign="1" title="旋转前后之间的中间层">Z ↷</button>
         </div>
       </section>
@@ -687,6 +692,7 @@ let dragging=false,drawMode="fill",touched=new Set(),draftMode="challenge";
 let cubeRX=-28,cubeRY=-38,cubeDrag=null,cubeMoveHistory=[],cubeRedoHistory=[];
 let cubeGesture=null;
 let scrambleMoves=[],scrambledTilesSnapshot=[],answerDemoTiles=[],answerDemoMoves=[],answerDemoStep=0,answerDemoClickTimer=null;
+let answerCubeRX=-28,answerCubeRY=-38,answerCubeGesture=null,answerCubeDragged=false;
 let random=Math.random;
 
 function key(v){return v.join(",")}
@@ -1267,29 +1273,33 @@ function updateCubeAxes(){
   const group=$("cubeAxisLines");
   if(!group)return;
   const transform=cube.style.transform||`rotateX(${cubeRX}deg) rotateY(${cubeRY}deg)`;
-  let matrix;
+  let m;
   try{
-    matrix=new DOMMatrixReadOnly(transform);
+    m=new DOMMatrixReadOnly(transform);
   }catch(error){
+    // Fallback matrix matching CSS transform: rotateX(rx) rotateY(ry).
     const rx=cubeRX*Math.PI/180,ry=cubeRY*Math.PI/180;
     const sx=Math.sin(rx),cx=Math.cos(rx),sy=Math.sin(ry),cy=Math.cos(ry);
-    matrix={
+    m={
       m11:cy,m12:sx*sy,m13:-cx*sy,
       m21:0,m22:cx,m23:sx,
       m31:sy,m32:-sx*cy,m33:cx*cy
     };
   }
-  // Use the same transformed basis as the cube's CSS matrix.
+
+  // DOMMatrix stores the transformed local basis in its three columns.
+  // X points right, Y points up (opposite CSS's downward-positive Y), Z points out.
   const axes=[
-    {name:"X",v:[matrix.m11,matrix.m12,matrix.m13],color:"#ff5555"},
-    {name:"Y",v:[matrix.m21,matrix.m22,matrix.m23],color:"#45df91"},
-    {name:"Z",v:[matrix.m31,matrix.m32,matrix.m33],color:"#55aaff"}
+    {name:"X",v:[m.m11,m.m12,m.m13],color:"#ff5555"},
+    {name:"Y",v:[-m.m21,-m.m22,-m.m23],color:"#45df91"},
+    {name:"Z",v:[m.m31,m.m32,m.m33],color:"#55aaff"}
   ];
   const cx0=46,cy0=46,len=31,perspective=850;
   group.innerHTML=axes.map(axis=>{
     const [x,y,z]=axis.v;
     const factor=perspective/(perspective-z*len);
-    const px=cx0+x*len*factor,py=cy0-y*len*factor;
+    const px=cx0+x*len*factor;
+    const py=cy0-y*len*factor;
     const dx=x,dy=-y,mag=Math.hypot(dx,dy)||1;
     const tx=px+dx/mag*8,ty=py+dy/mag*8;
     return `<line x1="${cx0}" y1="${cy0}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${axis.color}"/>
@@ -1299,6 +1309,7 @@ function updateCubeAxes(){
 }
 
 function resetAnswerDemo(){
+  answerCubeRX=cubeRX;answerCubeRY=cubeRY;answerCubeGesture=null;answerCubeDragged=false;
   answerDemoTiles=cloneTiles(scrambledTilesSnapshot);
   answerDemoMoves=scrambleMoves.slice().reverse().map(m=>({...m,axis:m.axis?.slice(),sign:-m.sign}));
   answerDemoStep=0;
@@ -1314,7 +1325,7 @@ function updateAnswerDemo(){
   const mainRouteKeys=new Set(solutionCells.map(cell=>cell.key));
 
   renderCubeInto($("answerCube"),answerDemoTiles,true,mainRouteKeys);
-  $("answerCube").style.transform=`rotateX(${cubeRX}deg) rotateY(${cubeRY}deg)`;
+  $("answerCube").style.transform=`rotateX(${answerCubeRX}deg) rotateY(${answerCubeRY}deg)`;
 
   // Keep the unfolded net in the exact same move state as the 3D cube.
   // Colored walls and unused branch passages remain visible; only the unique
@@ -2202,12 +2213,42 @@ $("answerDemoUndo").addEventListener("click",rewindAnswerDemo);
 $("answerDemoNext").addEventListener("click",advanceAnswerDemo);
 $("answerDemoEnd").addEventListener("click",jumpAnswerDemoEnd);
 const answerDemoScene=$("answerDemoScene");
+answerDemoScene.addEventListener("pointerdown",e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  answerCubeGesture={pointerId:e.pointerId,x:e.clientX,y:e.clientY,rx:answerCubeRX,ry:answerCubeRY,moved:false};
+  answerCubeDragged=false;
+  answerDemoScene.setPointerCapture?.(e.pointerId);
+});
+answerDemoScene.addEventListener("pointermove",e=>{
+  const g=answerCubeGesture;
+  if(!g||g.pointerId!==e.pointerId)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(Math.abs(dx)+Math.abs(dy)>4){g.moved=true;answerCubeDragged=true}
+  if(!g.moved)return;
+  answerCubeRY=g.ry+dx*.65;
+  answerCubeRX=Math.max(-85,Math.min(85,g.rx-dy*.65));
+  $("answerCube").style.transform=`rotateX(${answerCubeRX}deg) rotateY(${answerCubeRY}deg)`;
+});
+function finishAnswerCubeGesture(e){
+  if(!answerCubeGesture||answerCubeGesture.pointerId!==e.pointerId)return;
+  const wasDragged=answerCubeGesture.moved;
+  answerCubeGesture=null;
+  if(wasDragged){
+    // The synthetic click following a drag must not advance the solution demo.
+    answerCubeDragged=true;
+    setTimeout(()=>{answerCubeDragged=false},0);
+  }
+}
+answerDemoScene.addEventListener("pointerup",finishAnswerCubeGesture);
+answerDemoScene.addEventListener("pointercancel",finishAnswerCubeGesture);
 answerDemoScene.addEventListener("click",()=>{
+  if(answerCubeDragged){answerCubeDragged=false;return}
   if(answerDemoClickTimer)clearTimeout(answerDemoClickTimer);
   answerDemoClickTimer=setTimeout(()=>{advanceAnswerDemo();answerDemoClickTimer=null},360);
 });
 answerDemoScene.addEventListener("dblclick",e=>{
   e.preventDefault();
+  if(answerCubeDragged){answerCubeDragged=false;return}
   if(answerDemoClickTimer){clearTimeout(answerDemoClickTimer);answerDemoClickTimer=null}
   rewindAnswerDemo();
 });
