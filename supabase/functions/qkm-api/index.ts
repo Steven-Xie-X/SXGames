@@ -48,10 +48,15 @@ Deno.serve(async req=>{
     const {data:auth,error:authError}=await verifier.auth.getUser(authorization.slice(7));if(authError||!auth?.user||auth.user.is_anonymous)return json(req,{error:'登录已失效，请重新登录'},401);
     const user=auth.user;
     if(input.action==='start'){
+      if(input.config?.mode!=='challenge'){
+        return json(req,{error:input.config?.mode==='practice'
+          ?'练习模式的成绩保存在本地'
+          :'请在 CosmicCubeMaze.html 切换到挑战模式后随机开始'},400);
+      }
       const cfg=normalizeConfig(input.config),loginName=unwrap(await admin.from('qkm_login_names').select('username').eq('user_id',user.id).maybeSingle()),name=String(loginName?.username||user.user_metadata?.user_name||user.user_metadata?.preferred_username||user.user_metadata?.name||'玩家').trim().slice(0,40)||'玩家';
       unwrap(await admin.from('qkm_profiles').upsert({user_id:user.id,display_name:name,updated_at:new Date().toISOString()}));
       const bytes=crypto.getRandomValues(new Uint8Array(16)),seed='QKM-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-      const ticket=unwrap(await admin.rpc('qkm_start_attempt',{p_user:user.id,p_seed:seed,p_n:cfg.n,p_d:cfg.d,p_nets:cfg.nets}));
+      const ticket=unwrap(await admin.rpc('qkm_start_attempt',{p_user:user.id,p_seed:seed,p_n:cfg.n,p_d:cfg.d,p_nets:cfg.nets,p_mode:input.config.mode}));
       return json(req,{ticket});
     }
     const action=input.action;if(!['ready','state','pause','resume','check','answer','submit','abandon'].includes(action)||typeof input.attemptId!=='string'||!/^[0-9a-f-]{36}$/i.test(input.attemptId))throw Error('挑战操作无效');
