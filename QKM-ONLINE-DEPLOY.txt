@@ -1,0 +1,53 @@
+乾坤秘境：登录与排行榜 v1
+
+当前状态
+前端、数据库迁移、Edge Function 已准备；本地浏览器联调通过。
+线上数据库迁移、真实 GitHub OAuth 登录和成绩上传尚未完成验证。
+GitHub 仓库已验证：Steven-Xie-X/SXGames，默认分支 main。
+用户指定 Supabase 组织：Steven-Xie-X's Org，项目名称 SXGames，仅使用免费方案。
+原游戏文件不覆盖。计划新增 CosmicCubeMaze-online-v1.html 和同名 config.js。
+
+上传规则
+必须在开始时已登录，点击开始游戏/新的开始取得服务器随机挑战凭证，且完美解答。
+查看过答案、检查路径时报告过错误、指定编号、分享链接、历史重玩、中途登录均不上传。
+自行纠正绘制错误而未进行错误检查，不影响完美解答。
+游客可正常练习；网络失败后保留本地游戏，但本局不上传排行榜。
+按贴片规格和难度分别排名，每位玩家只显示自己的最好用时，最多显示前 50 名。
+成绩用服务器有效计时；暂停期间不计入时间，出题生成期间不计入时间。
+
+部署步骤（待服务连接恢复后由部署者执行）
+1. 在指定组织创建/选择免费 Supabase 项目，等待 ACTIVE_HEALTHY。
+2. 检查现有表后，应用 supabase/migrations/202612080001_qkm_online.sql。
+   迁移只创建 qkm_ 前缀的表、视图和函数，不应改动其他游戏的表。
+3. 部署 supabase/functions/qkm-api 下的三个文件，入口 index.ts。
+   verify_jwt=false，因为函数自行使用 auth.getUser 验证所有写入请求；排行榜 GET 可公开读取。
+   默认 CORS 仅允许 https://steven-xie-x.github.io。
+4. 创建/配置 GitHub OAuth App（不是 Supabase GitHub 仓库集成）：
+   Homepage URL: https://steven-xie-x.github.io/SXGames/CosmicCubeMaze-online-v1.html
+   Callback URL: https://<项目编号>.supabase.co/auth/v1/callback
+   Client ID 和 Client Secret 只填写到 Supabase Auth 的 GitHub Provider 设置。
+5. Supabase Auth URL Configuration：
+   Site URL: https://steven-xie-x.github.io/SXGames/CosmicCubeMaze-online-v1.html
+   Redirect URLs 加入同一地址。不要使用任意域名通配符。
+6. 填写 CosmicCubeMaze-online-v1.config.js：supabaseUrl 和 publishableKey。
+   只能使用可公开的 publishable/anon key，严禁填写 service_role、数据库密码或 OAuth Secret。
+7. 将新 HTML 和 config.js 发布到 SXGames 仓库根目录，保留原 CosmicCubeMaze.html。
+   后端源码可作为 supabase/ 目录版本管理，无需把数据库凭证放入仓库。
+8. 验证 GitHub Pages 发布成功、真实登录回跳、游客不可写、合格成绩上传、分类排名。
+   用测试局验证查看答案/错误检查/指定编号均无成绩，再检查 Supabase 安全提示。
+
+安全边界
+数据库开启 RLS，客户端没有挑战表或成绩表的写权限。
+服务器校验登录身份、挑战归属、随机开题凭证、题面连通树、唯一路径、难度、打乱、
+最终绘制结果、检查错误/查看答案事件、有效时间和一次性提交。
+为适应免费 Edge Function 的计算限制，随机种子由服务器签发，题面由浏览器生成，
+服务器独立校验题面规则后锁定；服务器未重新运行完整的种子生成搜索。
+这属于休闲排行榜的基础防伪，不能证明玩家未改写客户端或使用自动求解器。
+当前纯前端解谜架构不提供竞技级防作弊；暂停时也不能阻止玩家在外部思考。
+
+已完成测试
+6 种规格 × 4 档难度，共 24 个实际生成题面通过后端规则校验，并验证非法题面被拒绝。
+模拟登录和 API 的真实浏览器测试：游客、指定编号、随机开题、断点恢复、暂停继续、
+完美上传、错误检查、查看答案、退出登录、中途登录、开题网络失败、排行榜文本转义、
+390px 手机宽度无页面横向溢出，均通过。
+真实 Supabase SQL/OAuth/Edge Function 与线上端到端测试仍待完成。
