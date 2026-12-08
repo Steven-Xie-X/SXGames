@@ -1,8 +1,10 @@
 乾坤秘境：登录与排行榜 v1
 
 当前状态
-前端、数据库迁移、Edge Function 已准备；本地浏览器联调通过。
-线上数据库迁移、真实 GitHub OAuth 登录和成绩上传尚未完成验证。
+前端已准备；本地浏览器联调通过。线上数据库迁移和 Edge Function 已部署。
+项目：tizztcgzrmatufrluylk（SXGames），状态 ACTIVE_HEALTHY。
+接口：https://tizztcgzrmatufrluylk.supabase.co/functions/v1/qkm-api
+真实 GitHub OAuth 登录和实际玩家成绩上传尚未完成验证，暂不合并正式上线。
 GitHub 仓库已验证：Steven-Xie-X/SXGames，默认分支 main。
 用户指定 Supabase 组织：Steven-Xie-X's Org，项目名称 SXGames，仅使用免费方案。
 原游戏文件不覆盖。计划新增 CosmicCubeMaze-online-v1.html 和同名 config.js。
@@ -17,19 +19,21 @@ GitHub 仓库已验证：Steven-Xie-X/SXGames，默认分支 main。
 
 部署步骤（待服务连接恢复后由部署者执行）
 1. 在指定组织创建/选择免费 Supabase 项目，等待 ACTIVE_HEALTHY。
-2. 检查现有表后，应用 supabase/migrations/202612080001_qkm_online.sql。
+2. 已检查项目为空并应用 qkm_online_initial 迁移，对应初始化脚本。
+   已追加 qkm_scores_user_best_index 迁移：
+   create index if not exists qkm_scores_user_best on public.qkm_scores(user_id,board_size,difficulty,duration_ms,completed_at);
    迁移只创建 qkm_ 前缀的表、视图和函数，不应改动其他游戏的表。
 3. 部署 supabase/functions/qkm-api 下的三个文件，入口 index.ts。
    verify_jwt=false，因为函数自行使用 auth.getUser 验证所有写入请求；排行榜 GET 可公开读取。
    默认 CORS 仅允许 https://steven-xie-x.github.io。
 4. 创建/配置 GitHub OAuth App（不是 Supabase GitHub 仓库集成）：
    Homepage URL: https://steven-xie-x.github.io/SXGames/CosmicCubeMaze-online-v1.html
-   Callback URL: https://<项目编号>.supabase.co/auth/v1/callback
+   Callback URL: https://tizztcgzrmatufrluylk.supabase.co/auth/v1/callback
    Client ID 和 Client Secret 只填写到 Supabase Auth 的 GitHub Provider 设置。
 5. Supabase Auth URL Configuration：
    Site URL: https://steven-xie-x.github.io/SXGames/CosmicCubeMaze-online-v1.html
    Redirect URLs 加入同一地址。不要使用任意域名通配符。
-6. 填写 CosmicCubeMaze-online-v1.config.js：supabaseUrl 和 publishableKey。
+6. CosmicCubeMaze-online-v1.config.js 已填写真实 supabaseUrl 和 publishableKey。
    只能使用可公开的 publishable/anon key，严禁填写 service_role、数据库密码或 OAuth Secret。
 7. 将新 HTML 和 config.js 发布到 SXGames 仓库根目录，保留原 CosmicCubeMaze.html。
    后端源码可作为 supabase/ 目录版本管理，无需把数据库凭证放入仓库。
@@ -50,4 +54,11 @@ GitHub 仓库已验证：Steven-Xie-X/SXGames，默认分支 main。
 模拟登录和 API 的真实浏览器测试：游客、指定编号、随机开题、断点恢复、暂停继续、
 完美上传、错误检查、查看答案、退出登录、中途登录、开题网络失败、排行榜文本转义、
 390px 手机宽度无页面横向溢出，均通过。
-真实 Supabase SQL/OAuth/Edge Function 与线上端到端测试仍待完成。
+线上数据库函数测试：开始、锁定题面、暂停继续、无错未完成检查、完美上传、重复上传、
+检查错误拒绝、查看答案拒绝，均通过；事务已回滚，无测试成绩残留。
+线上 HTTP 测试：公开排行榜 200、未登录 401、伪造登录 401、未知来源 403、
+GitHub Pages CORS 预检 204、匿名读取挑战表 401、直接插入成绩 401，均通过。
+RLS 已开启，玩家无写权限，服务器函数只授予 service_role 执行权限，使用 security invoker。
+Supabase 安全检查仅有 qkm_attempts 无策略的信息提示：这是有意设计的默认拒绝，
+该表只由服务端访问。说明：https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy
+真正的 GitHub OAuth 登录和已登录玩家 Edge Function 全链路上传仍待最终验证。

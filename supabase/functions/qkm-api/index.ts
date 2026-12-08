@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.95.0';
 import {normalizeConfig,verifyBlueprint,parseDraw} from './validate-board.mjs';
 const URL_BASE=Deno.env.get('SUPABASE_URL');
 const admin=createClient(URL_BASE,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});

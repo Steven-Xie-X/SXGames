@@ -2731,7 +2731,7 @@ $("onlineLogout").addEventListener("click",async()=>{
 async function initializeOnline(){
   renderOnlineIdentity();if(!onlineConfigured())return;
   try{
-    if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=resolve;script.onerror=()=>reject(Error("登录组件加载失败"));document.head.append(script)});
+    if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0";script.onload=resolve;script.onerror=()=>reject(Error("登录组件加载失败"));document.head.append(script)});
     const cfg=onlineConfig();onlineClient=window.supabase.createClient(cfg.supabaseUrl,cfg.publishableKey,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     const {data,error}=await onlineClient.auth.getSession();if(error)throw error;onlineSession=data.session;
     onlineClient.auth.onAuthStateChange((_,session)=>{onlineSession=session;setTimeout(()=>{if(currentAttempt?.online&&currentAttempt.online.userId!==session?.user.id)invalidateOnline(currentAttempt.online,"登录账户已改变或失效");renderOnlineIdentity()},0)});

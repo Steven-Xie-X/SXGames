@@ -47,7 +47,7 @@ join public.qkm_profiles p using(user_id);
 grant select on public.qkm_leaderboard to anon,authenticated;
 
 create or replace function public.qkm_start_attempt(p_user uuid,p_seed text,p_n int,p_d int,p_nets int[])
-returns jsonb language plpgsql security definer set search_path=pg_catalog,public as $$
+returns jsonb language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare a public.qkm_attempts;
 begin
  if p_n not between 3 and 8 or p_d not between 0 and 3 or cardinality(p_nets) not between 1 and 11
@@ -61,7 +61,7 @@ begin
 end $$;
 
 create or replace function public.qkm_control_attempt(p_user uuid,p_id uuid,p_action text,p_hash text default null,p_expected int[] default null,p_layout int default null,p_cells int[] default null)
-returns jsonb language plpgsql security definer set search_path=pg_catalog,public as $$
+returns jsonb language plpgsql security invoker set search_path=pg_catalog,public as $$
 declare a public.qkm_attempts;stamp timestamptz:=clock_timestamp();duration bigint;wrong_count int;missing_count int;
 begin
  select * into a from public.qkm_attempts where id=p_id and user_id=p_user for update;
