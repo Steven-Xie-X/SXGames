@@ -4,10 +4,14 @@
 前端已准备；本地浏览器联调通过。线上数据库迁移和 Edge Function 已部署。
 项目：tizztcgzrmatufrluylk（SXGames），状态 ACTIVE_HEALTHY。
 接口：https://tizztcgzrmatufrluylk.supabase.co/functions/v1/qkm-api
-真实 GitHub OAuth 登录和实际玩家成绩上传尚未完成验证，暂不合并正式上线。
+GitHub OAuth 已配置并通过真实登录、回跳、会话显示和线上排行榜读取验证。
+新版已发布：https://steven-xie-x.github.io/SXGames/CosmicCubeMaze-online-v1.html
+GitHub PR #1 已合并，Pages 发布任务 48059126094 成功。
+浏览器有未完成挑战，因此未放弃该挑战来执行真实玩家完美解答上传测试。
+上传规则已通过模拟浏览器联调、线上数据库函数与未授权 HTTP 拦截测试。
 GitHub 仓库已验证：Steven-Xie-X/SXGames，默认分支 main。
 用户指定 Supabase 组织：Steven-Xie-X's Org，项目名称 SXGames，仅使用免费方案。
-原游戏文件不覆盖。计划新增 CosmicCubeMaze-online-v1.html 和同名 config.js。
+原游戏文件未覆盖。已新增 CosmicCubeMaze-online-v1.html 和同名 config.js。
 
 上传规则
 必须在开始时已登录，点击开始游戏/新的开始取得服务器随机挑战凭证，且完美解答。
@@ -17,7 +21,7 @@ GitHub 仓库已验证：Steven-Xie-X/SXGames，默认分支 main。
 按贴片规格和难度分别排名，每位玩家只显示自己的最好用时，最多显示前 50 名。
 成绩用服务器有效计时；暂停期间不计入时间，出题生成期间不计入时间。
 
-部署步骤（待服务连接恢复后由部署者执行）
+部署步骤与配置记录（供后续维护）
 1. 在指定组织创建/选择免费 Supabase 项目，等待 ACTIVE_HEALTHY。
 2. 已检查项目为空并应用 qkm_online_initial 迁移，对应初始化脚本。
    已追加 qkm_scores_user_best_index 迁移：
@@ -61,4 +65,5 @@ GitHub Pages CORS 预检 204、匿名读取挑战表 401、直接插入成绩 40
 RLS 已开启，玩家无写权限，服务器函数只授予 service_role 执行权限，使用 security invoker。
 Supabase 安全检查仅有 qkm_attempts 无策略的信息提示：这是有意设计的默认拒绝，
 该表只由服务端访问。说明：https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy
-真正的 GitHub OAuth 登录和已登录玩家 Edge Function 全链路上传仍待最终验证。
+真正的 GitHub OAuth 登录、PKCE 回跳、账号显示及线上排行榜读取均已验证。
+真实玩家完美解答后的 Edge Function 全链路上传尚未执行；保留现有未完成挑战。
