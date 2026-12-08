@@ -1,0 +1,2 @@
+[functions.qkm-api]
+verify_jwt = false
