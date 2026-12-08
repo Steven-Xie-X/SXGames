@@ -9,6 +9,28 @@ function headers(req){const origin=req.headers.get('origin');return {'Content-Ty
 function json(req,data,status=200){return new Response(JSON.stringify(data),{status,headers:headers(req)})}
 async function body(req){const limit=200000;if(Number(req.headers.get('content-length'))>limit)throw Error('请求过大');const reader=req.body?.getReader();if(!reader)throw Error('缺少请求内容');let size=0;const parts=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();throw Error('请求过大')}parts.push(value)}const bytes=new Uint8Array(size);let at=0;for(const p of parts){bytes.set(p,at);at+=p.length}return JSON.parse(new TextDecoder().decode(bytes))}
 function unwrap(result){if(result.error)throw Error(result.error.message);return result.data}
+async function loginDigest(value){const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')}
+async function passwordLogin(req,input){
+  const username=typeof input.username==='string'?input.username.trim().normalize('NFC'):'',password=input.password;
+  const fail=()=>json(req,{error:'用户名或密码不正确，或邮箱尚未确认。'},401);
+  if(!/^[A-Za-z0-9_\u4e00-\u9fff]{3,20}$/.test(username)||typeof password!=='string'||password.length<8||password.length>64)return fail();
+  const address=(req.headers.get('x-forwarded-for')||req.headers.get('x-real-ip')||'unknown').split(',')[0].trim().slice(0,100);
+  const ip=await loginDigest('qkm-ip:'+address),name=await loginDigest('qkm-user:'+username.toLowerCase());
+  const ipAllowed=unwrap(await admin.rpc('qkm_login_gate',{p_bucket:'ip:'+ip,p_max:60}));
+  const nameAllowed=unwrap(await admin.rpc('qkm_login_gate',{p_bucket:'name:'+name,p_max:10}));
+  if(!ipAllowed||!nameAllowed)return json(req,{error:'登录尝试过于频繁，请15分钟后再试。'},429);
+  const started=Date.now(),identity=unwrap(await admin.from('qkm_login_names').select('user_id').eq('username_key',username.toLowerCase()).maybeSingle());
+  let session=null;
+  if(identity){
+    const {data,error}=await admin.auth.admin.getUserById(identity.user_id);
+    if(!error&&data.user?.email){
+      const client=createClient(URL_BASE,Deno.env.get('SUPABASE_ANON_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
+      const result=await client.auth.signInWithPassword({email:data.user.email,password});if(!result.error)session=result.data.session;
+    }
+  }
+  if(!session){await new Promise(resolve=>setTimeout(resolve,Math.max(0,600-(Date.now()-started))));return fail()}
+  return json(req,{session:{access_token:session.access_token,refresh_token:session.refresh_token}});
+}
 Deno.serve(async req=>{
   const origin=req.headers.get('origin');if(origin&&!origins.has(origin))return json(req,{error:'请求来源不被允许'},403);
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:headers(req)});
@@ -20,11 +42,13 @@ Deno.serve(async req=>{
       return json(req,{rows});
     }
     if(req.method!=='POST')return json(req,{error:'请求方式不支持'},405);
+    const input=await body(req);
+    if(input.action==='login')return await passwordLogin(req,input);
     const authorization=req.headers.get('authorization')||'';if(!authorization.startsWith('Bearer '))return json(req,{error:'请先登录'},401);
     const {data:auth,error:authError}=await verifier.auth.getUser(authorization.slice(7));if(authError||!auth?.user||auth.user.is_anonymous)return json(req,{error:'登录已失效，请重新登录'},401);
-    const user=auth.user,input=await body(req);
+    const user=auth.user;
     if(input.action==='start'){
-      const cfg=normalizeConfig(input.config),name=String(user.user_metadata?.user_name||user.user_metadata?.preferred_username||user.user_metadata?.name||'玩家').trim().slice(0,40)||'玩家';
+      const cfg=normalizeConfig(input.config),loginName=unwrap(await admin.from('qkm_login_names').select('username').eq('user_id',user.id).maybeSingle()),name=String(loginName?.username||user.user_metadata?.user_name||user.user_metadata?.preferred_username||user.user_metadata?.name||'玩家').trim().slice(0,40)||'玩家';
       unwrap(await admin.from('qkm_profiles').upsert({user_id:user.id,display_name:name,updated_at:new Date().toISOString()}));
       const bytes=crypto.getRandomValues(new Uint8Array(16)),seed='QKM-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
       const ticket=unwrap(await admin.rpc('qkm_start_attempt',{p_user:user.id,p_seed:seed,p_n:cfg.n,p_d:cfg.d,p_nets:cfg.nets}));
