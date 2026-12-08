@@ -590,7 +590,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
             <div class="cube" id="cube"></div>
           </div>
         </div>
-        <p class="cube-help" id="cubeHelp">滑动贴片转层 · 滑动空白切换视角</p>
+        <p class="cube-help" id="cubeHelp">滑动贴片转层 · 滑动两侧空白换视角</p>
       </section>
 
 
@@ -652,7 +652,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
       <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。请在脑海中复原魔方，找出两个紫色端点之间唯一一条连续的黑色通路。黑色通路不能有断头、分支或孤立格。两个端点没有起点、终点之分。</div>
       <div><strong>3. 绘制路径与观察</strong><br>在展开图内的灰色通路格上单击即可在灰色和黑色之间切换；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。墙格和紫色端点不能涂改。在展开图以外的面板空白区域单指拖动可移动观察位置；双指捏合可缩放，双指移动可平移。</div>
       <div><strong>账号与排行榜</strong><br>可用邮箱、用户名和密码注册；注册后即可用用户名和密码登录。用户名支持3–20位中英文、数字及下划线，不区分英文字母大小写。游客可跳过登录正常练习。只有在挑战模式下，先登录，再点击开始游戏随机开题，且未查看答案、检查路径未报错的完美解答才会上传。指定编号、分享及历史重玩均不上榜。</div><div><strong>4. 查看答案</strong><br>答案窗口提供两种视图：“未复原答案”显示打乱状态下的正确路径；“复原后答案”显示魔方回到标准位置后的正确路径。</div>
-      <div><strong>5. 魔方操作</strong><br>在固定视角下，沿贴片的行或列滑动可转动对应层，松手后转动一步。滑动魔方周围的空白可切换视角：左右滑绕上下轴转动；上下滑绕前后轴转动，前后面保持原位，其余四面沿上、右、下、左循环。打开 3D 视图右上角的自由旋转后，在魔方上或空白处拖动都只改变观察角度。</div>
+      <div><strong>5. 魔方操作</strong><br>沿贴片的行或列滑动可转动对应层。在魔方左侧空白处上下滑，左侧可见面会随手势上下翻转；在右侧空白处上下滑，右侧可见面会随手势上下翻转。左右滑动空白会水平轮换四个面。打开 3D 视图右上角的自由旋转后，拖动任意位置可观察魔方，关闭时停在与当前角度最接近的固定视角。</div>
       <div><strong>6. 四档难度</strong><br>入门覆盖2–3面、路线短；标准覆盖4–6面；困难和专家覆盖六面，路线逐档加长。难度选择只更改下局设置，点击开始游戏或确认指定编号才生成题目。新题打乱步数依次为8–10、12–16、20–26、32–40步。匹配度同时计算黑格与灰格；漏画和误画都扣分，只有完全一致才为100%。暂停或离开页面会停止计时并遮住题面，继续时恢复；最近一个未结束挑战会自动保存。作答期间未查看答案且手动检查未报错，可获得完美解答；自行纠正的误画不影响资格。新版本会过滤可抵消动作，并按最终位置与朝向偏离评分筛选打乱程度。</div>
     </div>
   </section>
@@ -1383,6 +1383,8 @@ function renderCube(){
   renderCubeInto(cube,tiles,true);
   updateCube();applySliceHighlight();
 }
+const CAMERA_TILT=new DOMMatrix("rotateX(-28deg) rotateY(-38deg)");
+const CAMERA_UNTILT=CAMERA_TILT.inverse();
 function cameraMatrix({face,roll}){
   const {u,v,n}=FRAME[face];
   const basis=new DOMMatrix([
@@ -1391,7 +1393,7 @@ function cameraMatrix({face,roll}){
     n[0],-n[1],n[2],0,
     0,0,0,1
   ]);
-  return new DOMMatrix("rotateX(-28deg) rotateY(-38deg)").rotateAxisAngle(0,0,1,roll*90).multiply(basis.inverse());
+  return CAMERA_TILT.rotateAxisAngle(0,0,1,roll*90).multiply(basis.inverse());
 }
 function updateCube(){cube.style.transform=(freeCamera??cameraMatrix(cubeView)).toString()}
 function updateCameraControls(){
@@ -1399,7 +1401,7 @@ function updateCameraControls(){
   button.setAttribute("aria-pressed",String(enabled));
   button.title=enabled?"返回固定视角":"自由旋转视角";
   cubeScene.classList.toggle("free-camera",enabled);
-  $("cubeHelp").textContent=enabled?"拖动任意位置自由观察":"滑动贴片转层 · 滑动空白切换视角";
+  $("cubeHelp").textContent=enabled?"拖动任意位置自由观察":"滑动贴片转层 · 滑动两侧空白换视角";
 }
 const FIXED_CAMERA_VIEWS=FACE_ORDER.flatMap(face=>[0,1,2,3].map(roll=>{
   const view={face,roll};
@@ -1414,14 +1416,19 @@ function nearestCubeView(matrix){
   }
   return nearest;
 }
-function adjacentView(view,dx,dy){
+function startsOnLeft(scene,x){
+  const {left,width}=scene.getBoundingClientRect();
+  return x<left+width/2;
+}
+function adjacentView(view,dx,dy,leftSide){
   if(Math.hypot(dx,dy)<24)return view;
-  const matrix=cameraMatrix(view);
-  // The axes stay fixed to the puzzle: CSS Z is the front/back normal.
-  const turned=Math.abs(dx)>=Math.abs(dy)
-    ?matrix.rotateAxisAngle(0,1,0,dx<0?-90:90)
-    :matrix.rotateAxisAngle(0,0,1,dy<0?90:-90);
-  return nearestCubeView(turned);
+  // In the untilted view, +Z is the left visible face and +X the right.
+  // Apply the turn in view coordinates so the gesture axes follow the screen.
+  let turned;
+  if(Math.abs(dx)>=Math.abs(dy))turned=CAMERA_TILT.rotateAxisAngle(0,1,0,Math.sign(dx)*90);
+  else if(leftSide)turned=CAMERA_TILT.rotateAxisAngle(1,0,0,-Math.sign(dy)*90);
+  else turned=CAMERA_TILT.rotateAxisAngle(0,0,1,Math.sign(dy)*90);
+  return nearestCubeView(turned.multiply(CAMERA_UNTILT).multiply(cameraMatrix(view)));
 }
 function restoreFixedView({face,roll,rx,ry}){
   if(FACE_ORDER.includes(face))return {face,roll:Number.isInteger(roll)&&roll>=0&&roll<4?roll:0};
@@ -2113,7 +2120,7 @@ $("answerDemoEnd").addEventListener("click",jumpAnswerDemoEnd);
 const answerDemoScene=$("answerDemoScene");
 answerDemoScene.addEventListener("pointerdown",e=>{
   if(e.button!==undefined&&e.button!==0)return;
-  answerCubeGesture={pointerId:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  answerCubeGesture={pointerId:e.pointerId,x:e.clientX,y:e.clientY,leftSide:startsOnLeft(answerDemoScene,e.clientX),moved:false};
   answerCubeDragged=false;
   try{answerDemoScene.setPointerCapture?.(e.pointerId)}catch{}
 });
@@ -2125,12 +2132,12 @@ answerDemoScene.addEventListener("pointermove",e=>{
 });
 function finishAnswerCubeGesture(e){
   if(!answerCubeGesture||answerCubeGesture.pointerId!==e.pointerId)return;
-  const {x,y,moved}=answerCubeGesture;
+  const {x,y,moved,leftSide}=answerCubeGesture;
   const wasDragged=moved||Math.hypot(e.clientX-x,e.clientY-y)>4;
   answerCubeGesture=null;
   if(wasDragged){
     if(e.type==="pointerup"){
-      answerCubeView=adjacentView(answerCubeView,e.clientX-x,e.clientY-y);
+      answerCubeView=adjacentView(answerCubeView,e.clientX-x,e.clientY-y,leftSide);
       $("answerCube").style.transform=cameraMatrix(answerCubeView).toString();
     }
     // The synthetic click following a drag must not advance the solution demo.
@@ -2358,7 +2365,11 @@ const cubePointers=new Set();
 $("cubeCameraToggle").addEventListener("click",()=>{
   if(!canPlay())return;
   cubeGesture=null;clearCubePreview();
-  freeCamera=freeCamera?null:cameraMatrix(cubeView);
+  if(freeCamera){
+    cubeView=nearestCubeView(freeCamera);
+    freeCamera=null;
+    scheduleSave();
+  }else freeCamera=cameraMatrix(cubeView);
   updateCameraControls();updateCube();
 });
 function dragFreeCamera(start,dx,dy){
@@ -2374,7 +2385,7 @@ cubeScene.addEventListener("pointerdown",e=>{
   if(!canPlay()||(e.pointerType==="mouse"&&e.button!==0))return;e.preventDefault();cubePointers.add(e.pointerId);try{cubeScene.setPointerCapture?.(e.pointerId)}catch{}
   if(cubePointers.size>1){cancelCubeGesture();return}
   const face=e.target.closest(".cube-face"),sticker=e.target.closest(".cube-sticker");
-  cubeGesture={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,face:face?.dataset.cface||null,row:sticker?Number(sticker.dataset.tr):null,col:sticker?Number(sticker.dataset.tc):null,view:!sticker||e.altKey,freeStart:freeCamera,move:null};
+  cubeGesture={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,leftSide:startsOnLeft(cubeScene,e.clientX),face:face?.dataset.cface||null,row:sticker?Number(sticker.dataset.tr):null,col:sticker?Number(sticker.dataset.tc):null,view:!sticker||e.altKey,freeStart:freeCamera,move:null};
 });
 cubeScene.addEventListener("pointermove",e=>{
   const g=cubeGesture;if(!g||g.pointerId!==e.pointerId)return;e.preventDefault();const dx=e.clientX-g.startX,dy=e.clientY-g.startY;
@@ -2393,7 +2404,7 @@ function finishCubeGesture(e){
   if(gesture.freeStart){
     dragFreeCamera(gesture.freeStart,dx,dy);
   }else if(gesture.view){
-    cubeView=adjacentView(cubeView,dx,dy);
+    cubeView=adjacentView(cubeView,dx,dy,gesture.leftSide);
     updateCube();
     scheduleSave();
   }else if(Math.hypot(dx,dy)>=24){
