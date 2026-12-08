@@ -10,7 +10,7 @@
   --line:rgba(176,202,233,.22); --text:#edf4ff; --muted:#9eb3ce;
   --blue:#4388f5; --green:#36d18b; --purple:#9459ef; --black:#111;
   --micro:12px; --sticker:180px; --face:544px; --board-size:5;
-  --cube-sticker:36px; --cube-micro:4px; --cube-face:108px;
+  --passage:#b5bdc7; --cube-sticker:36px; --cube-micro:4px; --cube-face:108px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--navy);color:var(--text)}
@@ -107,11 +107,11 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 }
 .micro{min-width:0;min-height:0;margin:-.55px;padding:0;border:0;display:block;position:relative}
 .micro.wall{background:var(--wall)}
-.micro.passage{background:#fff;cursor:crosshair;touch-action:none}
+.micro.passage{background:var(--passage);cursor:crosshair;touch-action:none}
 .micro.passage:hover{box-shadow:none}
 .micro.purple{background:var(--purple)!important;box-shadow:none;cursor:default}
 .micro.drawn{background:#111!important;box-shadow:none}
-.legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 17px;padding:12px 3px 0;color:#afc1d9;font-size:11px}
+.legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 17px;padding:12px 3px 0;color:#afc1d9;font-size:11px}
 .legend-item{display:inline-flex;align-items:center;gap:6px}
 .swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
 .legend-note{flex-basis:100%;line-height:1.6;color:#92a9c7}
@@ -203,7 +203,7 @@ h1{margin:0 0 14px;font-size:clamp(30px,3.5vw,46px);font-weight:900;letter-spaci
 .cube-sticker:nth-child(-n+6){border-bottom:1px solid var(--purple);}
 .cube-micro-grid{display:grid;width:100%;height:100%;grid-template-columns:repeat(var(--board-size),minmax(0,1fr));grid-template-rows:repeat(var(--board-size),minmax(0,1fr))}
 .cube-micro{min-width:0;min-height:0;margin:-.45px;position:relative}
-.cube-micro.wall{background:var(--wall)}.cube-micro.passage{background:#fff}
+.cube-micro.wall{background:var(--wall)}.cube-micro.passage{background:var(--passage)}
 .cube-micro.purple{background:var(--purple)!important}.cube-micro.drawn{background:#111!important}
 .cube-help{margin-top:10px}
 .cube-actions{grid-template-columns:1fr 1fr}
@@ -463,7 +463,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
 
 /* v2: compact layout and direct manipulation */
 .cube-observer{display:block;width:100%;margin:0 auto}.cube-scene{width:100%;max-width:none;height:240px;flex:none;margin:0 auto;overflow:hidden;touch-action:none}
-.cube-help{font-size:11px;color:#a8c1dc;margin:4px 0 0}.cube-gesture-label{position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:12px;font-weight:750;color:#dceeff;pointer-events:none}.side-card{position:relative}.cube-sticker.gesture-layer{outline:2px solid #93dfff;outline-offset:-2px;filter:brightness(1.18)}
+.cube-help{font-size:11px;color:#a8c1dc;margin:4px 0 0}.side-card{position:relative}.cube-sticker.gesture-layer{outline:2px solid #93dfff;outline-offset:-2px;filter:brightness(1.18)}
 .net-scroll{min-height:0!important}.legend{padding-top:7px}.board-heading{margin-bottom:8px}.account-modal{width:min(440px,calc(100% - 20px));text-align:left}.account-tabs{display:flex;gap:6px;margin:16px 0}.account-tabs button{flex:1}.account-tabs button[aria-selected="true"]{background:#367de1;color:white;border-color:#7eb4ff}.account-form{display:grid;gap:12px}.account-form label{display:grid;gap:6px;font-size:13px;color:#bed2e8}.account-form input{width:100%;height:44px;border:1px solid #526985;border-radius:9px;background:#12263f;color:#edf6ff;padding:0 12px;font:inherit}.account-form button[type="submit"]{width:100%;margin-top:4px;min-width:0;height:44px}.account-note{font-size:12px;line-height:1.65;color:#a8c1dd}.account-message{font-size:13px;line-height:1.6;min-height:22px;color:#ffe0a2;white-space:pre-wrap}.account-message[data-ok="true"]{color:#b8e2ff}.account-divider{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:#819ab6;font-size:12px}.account-divider:before,.account-divider:after{content:"";height:1px;background:#3e5570;flex:1}.account-wide{width:100%;height:42px}.account-profile{padding:12px 0}.account-status{font-size:12px;line-height:1.7;color:#a8c1dd;margin-top:10px}#accountOpen.is-signed-in{background:#255a83;border-color:#91c9ee}.guest-actions{display:grid;gap:9px;margin-top:18px}.guest-actions button{width:100%;height:44px}.guest-actions .small-btn{font-size:14px}
 @media(max-width:1100px){.net-scroll{height:auto;min-height:0!important}.net{left:8px;top:8px}.sidecol{display:block}.cube-scene{height:232px}}
 @media(max-width:760px){.topbar{min-height:145px}.icon-group{gap:4px}.icon-btn{width:34px;height:34px;border-radius:10px}.icon-btn svg{width:17px;height:17px}.board-card{padding:9px}.board-heading{gap:6px}.match-panel{margin-bottom:8px}.legend{gap:6px 10px;padding-top:6px}.legend-item{font-size:10px}.side-card{padding:12px 10px}.side-card h3{margin-bottom:4px}.cube-scene{height:220px}.cube-help{margin:2px 0 0}.net-scroll{padding:8px}.account-modal{padding:20px 16px}.statsbar{margin-bottom:9px}}
@@ -476,7 +476,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
 .leaderboard-modal{width:min(640px,100%);text-align:left}
 .leaderboard-filters{display:grid;gap:12px;margin:0}
 .leaderboard-filters fieldset{min-width:0;border:0;padding:0;margin:0}
-.leaderboard-filters legend{padding:0;margin:0 0 6px;color:#afc8e7;font-weight:750}
+.leaderboard-filters legend{width:100%;text-align:center;padding:0;margin:0 0 6px;color:#afc8e7;font-weight:750}
 .leaderboard-size,.mode-buttons{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .mode-buttons{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
 .leaderboard-size button,.mode-buttons button{font-size:14px;height:38px}
@@ -490,9 +490,14 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
 .leaderboard-scroll table{font-variant-numeric:tabular-nums}
 .leaderboard-scroll td:last-child,.leaderboard-scroll td:nth-child(3){white-space:nowrap}
 .leaderboard-scroll tr:last-child td{border-bottom:0}
-.micro.white-wall,.cube-micro.white-wall{
-  background:repeating-linear-gradient(135deg,#fff 0 2px,#bdc8d4 2px 3px,#fff 3px 5px);
+.cube-observer{container-type:inline-size}
+#cubeScene{
+  --cube-face:clamp(84px,53cqi,154px);
+  --cube-sticker:calc(var(--cube-face) / 3);
+  height:calc(var(--cube-face) * 1.62 + 20px);
 }
+.side-card h3{margin-bottom:2px}
+.cube-help{margin-top:2px}
 @media(max-width:420px){
   .leaderboard-scroll th,.leaderboard-scroll td{font-size:11px;padding:9px 4px}
 }
@@ -552,7 +557,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
         <button class="drawing-history-btn" id="undoDrawBtn" type="button" title="撤回本次绘制" aria-label="撤回本次绘制"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14h-1"/></svg></button>
         <button class="drawing-history-btn" id="redoDrawBtn" type="button" title="前进本次绘制" aria-label="前进本次绘制"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9h-9a7 7 0 0 0 0 14h1"/></svg></button>
       </div></div>
-      <div class="match-panel" id="matchPanel"><div class="match-label"><span title="全部可绘制通路格逐格比较；正确保留白格也计分，初始匹配度可大于0%">黑白匹配度</span><strong id="matchText">尚未开始</strong></div><div class="match-track" id="matchProgress" role="progressbar" aria-label="全部可绘制格的黑白匹配度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="matchFill"></div></div></div>
+      <div class="match-panel" id="matchPanel"><div class="match-label"><span title="全部可绘制通路格逐格比较；正确保留灰格也计分，初始匹配度可大于0%">路径匹配度</span><strong id="matchText">尚未开始</strong></div><div class="match-track" id="matchProgress" role="progressbar" aria-label="全部可绘制格的路径匹配度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="matchFill"></div></div></div>
       <div class="status" id="status" role="status" aria-live="polite" hidden></div>
       <div class="net-scroll" id="net-scroll">
         <div class="pause-cover" id="pauseOverlay" hidden><strong>计时已暂停</strong><p>题面已遮住，离开期间不计时。</p><button class="modal-btn apply" id="resumePlayBtn" type="button">继续挑战</button></div>
@@ -562,7 +567,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
       <div class="legend">
         <span class="legend-item"><i class="swatch" style="background:var(--purple)"></i> 紫色端点</span>
         <span class="legend-item"><i class="swatch" style="background:#111"></i> 已绘制路径</span>
-        <span class="legend-item"><i class="swatch" style="background:#fff;border:1px solid #a8b8cc"></i> 白色通路</span>
+        <span class="legend-item"><i class="swatch" style="background:var(--passage);border:1px solid #d8e0e8"></i> 灰色通路</span>
       </div>
     </section>
 
@@ -571,7 +576,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
         <h3>3D 立体辅助观察</h3>
         <div class="cube-observer">
           <div class="cube-scene" id="cubeScene">
-            <div class="cube" id="cube"></div><div id="cubeGestureLabel" class="cube-gesture-label" aria-live="polite"></div>
+            <div class="cube" id="cube"></div>
           </div>
         </div>
         <p class="cube-help">滑动贴片转层 · 滑动空白切换视角</p>
@@ -632,12 +637,12 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
     <button class="close-btn" data-close="rulesModal" type="button" aria-label="关闭">×</button>
     <h2 id="rulesTitle">游戏规则</h2>
     <div class="rules-list">
-      <div><strong>1. 迷宫结构</strong><br>魔方共有六个面，每面由 3×3 个大方格组成；每个大方格内部为设置的 N×N 个小方块（默认 3×3）。彩色格和有浅灰斜纹的白色格是墙，纯白格是通路。六面展开图支持正方体的全部 11 种标准展开形状。</div>
+      <div><strong>1. 迷宫结构</strong><br>魔方共有六个面，每面由 3×3 个大方格组成；每个大方格内部为设置的 N×N 个小方块（默认 3×3）。灰色格是通路，其余颜色（包括白色）是墙。六面展开图支持正方体的全部 11 种标准展开形状。</div>
       <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。请在脑海中复原魔方，找出两个紫色端点之间唯一一条连续的黑色通路。黑色通路不能有断头、分支或孤立格。两个端点没有起点、终点之分。</div>
-      <div><strong>3. 绘制路径与观察</strong><br>在展开图内的白色通路格上单击即可切换黑白；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。彩色墙格和紫色端点不能涂改。在展开图以外的面板空白区域单指拖动可移动观察位置；双指捏合可缩放，双指移动可平移。</div>
+      <div><strong>3. 绘制路径与观察</strong><br>在展开图内的灰色通路格上单击即可在灰色和黑色之间切换；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。墙格和紫色端点不能涂改。在展开图以外的面板空白区域单指拖动可移动观察位置；双指捏合可缩放，双指移动可平移。</div>
       <div><strong>账号与排行榜</strong><br>可用邮箱、用户名和密码注册；注册后即可用用户名和密码登录。用户名支持3–20位中英文、数字及下划线，不区分英文字母大小写。游客可跳过登录正常练习。只有在挑战模式下，先登录，再点击开始游戏随机开题，且未查看答案、检查路径未报错的完美解答才会上传。指定编号、分享及历史重玩均不上榜。</div><div><strong>4. 查看答案</strong><br>答案窗口提供两种视图：“未复原答案”显示打乱状态下的正确路径；“复原后答案”显示魔方回到标准位置后的正确路径。</div>
-      <div><strong>5. 魔方操作</strong><br>在立体魔方的贴片上，沿当前看到的行或列滑动，即可转动对应外层或中间层；高亮区域表示本次转动的层，松手后转动一步，轻点不会转动。在魔方周围空白处滑动并松手可切换到相邻面的固定斜视角。双指触碰会取消当前转层手势。</div>
-      <div><strong>6. 四档难度</strong><br>入门覆盖2–3面、路线短；标准覆盖4–6面；困难和专家覆盖六面，路线逐档加长。难度选择只更改下局设置，点击开始游戏或确认指定编号才生成题目。新题打乱步数依次为8–10、12–16、20–26、32–40步。匹配度同时计算黑格与白格；漏画和误画都扣分，只有完全一致才为100%。暂停或离开页面会停止计时并遮住题面，继续时恢复；最近一个未结束挑战会自动保存。作答期间未查看答案且手动检查未报错，可获得完美解答；自行纠正的误画不影响资格。新版本会过滤可抵消动作，并按最终位置与朝向偏离评分筛选打乱程度。</div>
+      <div><strong>5. 魔方操作</strong><br>在立体魔方的贴片上，沿当前看到的行或列滑动，即可转动对应外层或中间层；高亮区域表示本次转动的层，松手后转动一步，轻点不会转动。在魔方周围空白处滑动可切换固定斜视角。左右滑沿前、右、后、左循环，上下滑沿上、右、下、左循环。双指触碰会取消当前转层手势。</div>
+      <div><strong>6. 四档难度</strong><br>入门覆盖2–3面、路线短；标准覆盖4–6面；困难和专家覆盖六面，路线逐档加长。难度选择只更改下局设置，点击开始游戏或确认指定编号才生成题目。新题打乱步数依次为8–10、12–16、20–26、32–40步。匹配度同时计算黑格与灰格；漏画和误画都扣分，只有完全一致才为100%。暂停或离开页面会停止计时并遮住题面，继续时恢复；最近一个未结束挑战会自动保存。作答期间未查看答案且手动检查未报错，可获得完美解答；自行纠正的误画不影响资格。新版本会过滤可抵消动作，并按最终位置与朝向偏离评分筛选打乱程度。</div>
     </div>
   </section>
 </div>
@@ -960,7 +965,7 @@ function findFoldedSameColor2x2(allTiles){
   for(const tile of allTiles){
     for(let r=0;r<tile.pattern.length;r++)for(let c=0;c<tile.pattern.length;c++){
       const local=patternCoordForDisplay(tile,r,c);
-      if(!tile.pattern[local.row][local.col])continue; // 白色通路不属于彩色区域
+      if(!tile.pattern[local.row][local.col])continue; // 通路不属于墙格区域
       const cellKey=`${tile.id}|${r}|${c}`;
       for(const corner of cellCornerKeysForTileMap(tileById,{tileId:tile.id,row:r,col:c,key:cellKey})){
         let byColor=byVertex.get(corner);
@@ -1235,7 +1240,7 @@ function tileMapForLayout(layout,sourceTiles=tiles){
 function cellMarkup(tile,r,c,drawKeys,interactive,displayFrame){
   const p=patternCoordForDisplayFrame(tile,r,c,displayFrame),wall=tile.pattern[p.row][p.col];
   const k=`${tile.id}|${p.row}|${p.col}`,purple=endpointKeys.has(k),drawn=drawKeys&&drawKeys.has(k);
-  let cls=`micro ${wall?(tile.homeFace==="U"?"wall white-wall":"wall"):"passage"}`;
+  let cls=`micro ${wall?"wall":"passage"}`;
   if(purple)cls+=" purple";else if(drawn)cls+=" drawn";
   const attrs=interactive&&!wall?` data-cell="${k}" tabindex="0" role="button" aria-label="${purple?"紫色端点":"可绘制通路"}"`:"";
   return`<div class="${cls}" style="--wall:${tile.color}"${attrs}></div>`;
@@ -1305,7 +1310,7 @@ function renderCubeInto(target,sourceTiles,showDrawn=false,drawKeys=drawSet){
       for(let r=0;r<config.boardSize;r++)for(let c=0;c<config.boardSize;c++){
         const p=patternCoordForDisplay(tile,r,c),wall=tile.pattern[p.row][p.col],k=`${tile.id}|${p.row}|${p.col}`;
         const purple=endpointKeys.has(k),drawn=showDrawn&&drawKeys.has(k);
-        let cls=`cube-micro ${wall?(tile.homeFace==="U"?"wall white-wall":"wall"):"passage"}`;if(purple)cls+=" purple";else if(drawn)cls+=" drawn";
+        let cls=`cube-micro ${wall?"wall":"passage"}`;if(purple)cls+=" purple";else if(drawn)cls+=" drawn";
         html+=`<div class="${cls}" data-cell="${k}" style="--wall:${tile.color}"></div>`;
       }
       html+="</div></div>";
@@ -1329,11 +1334,17 @@ function cameraMatrix(face){
   return new DOMMatrix("rotateX(-28deg) rotateY(-38deg)").multiply(basis.inverse());
 }
 function updateCube(){cube.style.transform=cameraMatrix(cubeView).toString()}
+const HORIZONTAL_VIEWS=["F","R","B","L"];
+const SIDE_VIEWS=["U","R","D","L"];
 function adjacentView(face,dx,dy){
   if(Math.hypot(dx,dy)<24)return face;
-  const basis=Math.abs(dx)>=Math.abs(dy)?FRAME[face].u:FRAME[face].v;
-  const direction=Math.abs(dx)>=Math.abs(dy)?dx:dy;
-  return normalToFace.get(key(scale(basis,-Math.sign(direction))));
+  const horizontal=Math.abs(dx)>=Math.abs(dy);
+  const ring=horizontal?HORIZONTAL_VIEWS:SIDE_VIEWS;
+  const step=(horizontal?dx:dy)<0?1:-1;
+  const index=ring.indexOf(face);
+  // A gesture from outside its ring enters it in the direction of the swipe.
+  if(index===-1)return horizontal?(step===1?"R":"L"):(step===1?"U":"D");
+  return ring[(index+step+ring.length)%ring.length];
 }
 function nearestCubeView(rx,ry){
   const previous=new DOMMatrix(`rotateX(${rx%360}deg) rotateY(${ry%360}deg)`).toFloat64Array();
@@ -1436,7 +1447,7 @@ function checkProgress(manual=false){
   if(!canPlay())return false;
   if(manual)notifyRank("check",{drawn:[...drawSet]});updateMatch();const m=matchState();
   if(m.wrong){if(manual&&currentAttempt?.state==="ongoing"){currentAttempt.checkErrorCount=(currentAttempt.checkErrorCount||0)+1;persistAttempt();scheduleSave()}status("路径有误，请修改。","warn");return false}
-  if(!m.missing){finishAttempt();status(currentAttempt?.isPerfect?"完美解答！黑白路径已完全匹配。":"挑战成功！黑白路径已完全匹配。","success");return true}
+  if(!m.missing){finishAttempt();status(currentAttempt?.isPerfect?"完美解答！路径已完全匹配。":"挑战成功！路径已完全匹配。","success");return true}
   status(`还剩 ${m.missing} 格需要涂黑。`);return false;
 }
 function updateDrawButtons(){
@@ -1552,7 +1563,7 @@ function addFaceVisitMetrics(allTiles,maze){
   });
   return maze;
 }
-// 每个新白格恰好挂接一个已有白格，整个白色迷宫始终是一棵树。
+// 每个新通路格恰好挂接一个已有通路格，整个迷宫始终是一棵树。
 // 禁止封死仍为全墙的2×2窗口；死端回溯到树的其他节点继续搜索。
 function growRandomSurfaceTree(graph){
   const {cells,adj,windows,windowsAt}=graph,N=cells.length;
@@ -1670,7 +1681,7 @@ function isSingleContinuousRoute(allTiles,routeCells){
   return seen.size===routeSet.size;
 }
 
-// 验证白色支路的每个连通分量只挂接在黑色主路线的一个位置，
+// 验证灰色支路的每个连通分量只挂接在黑色主路线的一个位置，
 // 因此即使支路内部有局部回环，也不会形成紫色端点之间的第二条路线。
 function isUniqueEndpointRouteInOpenCells(allTiles,openCells,routeCells){
   if(!Array.isArray(openCells)||!Array.isArray(routeCells)||routeCells.length<2)return false;
@@ -1804,7 +1815,7 @@ function chooseDifficultyMaze(allTiles,pool,level){
   maze.longestCandidateLength=longest;maze.candidateCount=pool.candidates.length;
   maze.difficulty=level;maze.whiteCellCount=maze.answerCells.length;
   maze.branchCellCount=maze.whiteCellCount-maze.solutionCells.length;
-  if(!isOpenMazeTree(pool.graph,maze.answerCells))throw new Error("白色迷宫不是连通无环树");
+  if(!isOpenMazeTree(pool.graph,maze.answerCells))throw new Error("迷宫通路不是连通无环树");
   if(!isSingleContinuousRoute(allTiles,maze.solutionCells)||!isUniqueEndpointRouteInOpenCells(allTiles,maze.answerCells,maze.solutionCells))throw new Error("答案路线验证失败");
   for(const tile of allTiles){const n=tile.pattern.length;tile.pattern=Array.from({length:n},()=>Array(n).fill(true))}
   const byId=new Map(allTiles.map(t=>[t.id,t]));
@@ -1967,7 +1978,7 @@ $("gameModeButtons").addEventListener("click",event=>{
   renderModeButtons();
 });
 function syncSettingsInputs(){
-  draftMode=pendingConfig.mode;
+  draftMode=gameReady?config.mode:savedResume?.mode??pendingConfig.mode;
   renderModeButtons();
   $("settingBoardSize").value=pendingConfig.boardSize;
   draftDifficulty=pendingConfig.difficulty;renderDifficultyButtons("settingsDifficultyButtons",draftDifficulty);
@@ -1991,15 +2002,30 @@ $("applySettings").addEventListener("click",()=>{
   const difficulty=draftDifficulty;
   if(!Number.isInteger(difficulty)||difficulty<0||difficulty>3){showToast("请选择有效的游戏难度");return}
   const next={mode:draftMode,boardSize:board,netStyles:[...draftNetStyles].sort((a,b)=>a-b),difficulty};
-  const apply=()=>{
-    if(!sameConfig(next,pendingConfig)){pendingConfig=next;clearPuzzle()}
-    updatePendingSummary();
-    showToast("下局设置已保存");
-  };
+  if(onlineStarting||rankTransition){
+    showToast("正在同步当前题目，请稍后再切换");
+    return;
+  }
   closeModal("settingsModal");
-  if(next.mode!==pendingConfig.mode&&((gameReady&&currentAttempt?.state==="ongoing")||savedResume)){
-    confirmAction("切换模式会放弃未完成题目。取消可保留原模式和进度。",apply,"切换游戏模式？");
-  }else apply();
+  const ongoing=gameReady&&currentAttempt?.state==="ongoing";
+  const currentMode=ongoing?config.mode:savedResume?.mode;
+  if(currentMode==="challenge"&&next.mode==="practice"){
+    switchToPractice(next,ongoing);
+    return;
+  }
+  if(currentMode==="practice"&&next.mode==="challenge"){
+    confirmAction("切换到挑战模式需要随机生成新题。确认后会替换当前练习题。",()=>{
+      withGuestReminder(()=>{
+        pendingConfig=next;
+        updatePendingSummary();
+        startRandomChallenge();
+      },"challenge");
+    },"更换新题？");
+    return;
+  }
+  if(!sameConfig(next,pendingConfig)){pendingConfig=next;clearPuzzle()}
+  updatePendingSummary();
+  showToast("下局设置已保存");
 });
 $("clearBtn").addEventListener("click",clearPath);
 $("checkBtn").addEventListener("click",()=>checkProgress(true));
@@ -2069,10 +2095,13 @@ function validateChallenge(value){
   if(!Array.isArray(value.nets)||!value.nets.length||value.nets.length>11||value.nets.some(n=>!Number.isInteger(n)||n<1||n>11)||new Set(value.nets).size!==value.nets.length||!value.nets.includes(value.style))throw new Error("展开图信息无效");
   return{v:1,g:value.g,id:value.id,n:value.n,d:value.d,nets:value.nets.slice().sort((a,b)=>a-b),style:value.style};
 }
-function askChallenge(value){
+let incomingSource="challenge";
+function askChallenge(value,source="challenge"){
+  incomingSource=source;
   try{
     incomingChallenge=validateChallenge(value);
     $("challengeDetails").textContent=`题目编号：${incomingChallenge.id}\n贴片规格：${incomingChallenge.n}×${incomingChallenge.n}\n游戏难度：${DIFFICULTIES[incomingChallenge.d]}\n展开图：样式 ${incomingChallenge.style}`;
+    if(source==="replay")$("challengeDetails").textContent+="\n重新挑战的成绩仅保存在本地。";
     openModal("challengeModal");
   }catch(e){status(e.message,"warn")}
 }
@@ -2087,8 +2116,12 @@ function readChallengeLink(){
 }
 $("confirmChallenge").addEventListener("click",()=>{
   if(!incomingChallenge||generating)return;
-  const c=incomingChallenge;closeModal("challengeModal");closeModal("historyModal");
-  pendingConfig=configForChallenge(c);updatePendingSummary();newGame(c.id,c);
+  const c=incomingChallenge,source=incomingSource;
+  closeModal("challengeModal");
+  closeModal("historyModal");
+  pendingConfig=configForChallenge(c);
+  updatePendingSummary();
+  newGame(c.id,c,{source});
 });
 $("shareBtn").addEventListener("click",async()=>{
   if(!gameReady||generating)return;
@@ -2147,7 +2180,7 @@ function renderHistory(){
     detail.textContent=`${new Date(record.startedAt).toLocaleString("zh-CN")} · ${state} · 用时 ${formatTime(record.elapsed)} · 样式 ${c.style} · ${record.usedAnswer?"查看过答案":"未查看答案"}${record.perfectEligibilityKnown===true?` · 检查报错 ${record.checkErrorCount||0} 次`:""}${record.online?.accepted?" · 排行榜已上传":""}`;
     const actions=document.createElement("div");actions.className="history-record-actions";
     if(savedResume?.attempt.attemptId===record.attemptId){const resume=document.createElement("button");resume.type="button";resume.className="small-btn continue-record";resume.textContent="继续";resume.addEventListener("click",()=>{closeModal("historyModal");if(gameReady&&currentAttempt?.attemptId===record.attemptId){if(paused)resumeGame()}else restoreSavedGame()});actions.append(resume)}
-    const replay=document.createElement("button");replay.type="button";replay.className="small-btn";replay.textContent="重新挑战";replay.addEventListener("click",()=>askChallenge(c));
+    const replay=document.createElement("button");replay.type="button";replay.className="small-btn";replay.textContent="重新挑战";replay.addEventListener("click",()=>askChallenge(c,"replay"));
     const remove=document.createElement("button");remove.type="button";remove.className="small-btn delete-record";remove.textContent="删除";remove.addEventListener("click",()=>{
       const removesResume=savedResume?.attempt.attemptId===record.attemptId&&currentAttempt?.attemptId!==record.attemptId;
       confirmAction(`删除题目 ${c.id} 的这次记录？${removesResume?"该题的续玩进度也会清除。":"删除后不会自动恢复此记录。"}`,()=>deleteRecord(record.attemptId),"删除挑战记录");
@@ -2233,8 +2266,8 @@ function cubeSwipeMove(g,dx,dy){
   const tangent=horizontal?f.u:f.v,axis=horizontal?f.v:f.u,sign=Math.sign(horizontal?du:dv)*(Math.sign(dot(cross(axis,f.n),tangent))||1),layer=Math.round(dot(tile.pos,axis));
   return{kind:"slice",axis:axis.slice(),layer,sign,label:layer===0?"中间层":"外层"};
 }
-function clearCubePreview(){cube.querySelectorAll(".gesture-layer").forEach(el=>el.classList.remove("gesture-layer"));$("cubeGestureLabel").textContent=""}
-function previewCubeMove(move){const map=new Map(tiles.map(t=>[t.id,t]));cube.querySelectorAll(".cube-sticker").forEach(el=>{const t=map.get(el.dataset.tileId);el.classList.toggle("gesture-layer",Boolean(t&&Math.round(dot(t.pos,move.axis))===move.layer))});$("cubeGestureLabel").textContent=`${move.label} · 松手转动，移回可取消`}
+function clearCubePreview(){cube.querySelectorAll(".gesture-layer").forEach(el=>el.classList.remove("gesture-layer"))}
+function previewCubeMove(move){const map=new Map(tiles.map(t=>[t.id,t]));cube.querySelectorAll(".cube-sticker").forEach(el=>{const t=map.get(el.dataset.tileId);el.classList.toggle("gesture-layer",Boolean(t&&Math.round(dot(t.pos,move.axis))===move.layer))})}
 const cubePointers=new Set();
 cubeScene.addEventListener("pointerdown",e=>{
   if(!canPlay()||(e.pointerType==="mouse"&&e.button!==0))return;e.preventDefault();cubePointers.add(e.pointerId);try{cubeScene.setPointerCapture?.(e.pointerId)}catch{}
@@ -2517,6 +2550,34 @@ function confirmAction(message,action,title="开启新的挑战？"){
   pendingAction=action;$("confirmActionTitle").textContent=title;$("confirmActionText").textContent=message;openModal("confirmActionModal");
 }
 $("confirmActionBtn").addEventListener("click",()=>{const action=pendingAction;closeModal("confirmActionModal");if(action)action()});
+function abandonSavedRank(rank){
+  if(!rank||onlineSession?.user.id!==rank.userId)return;
+  const abandon=async()=>{
+    if(onlineSession?.user.id!==rank.userId)return;
+    try{await cloudRequest("abandon",{attemptId:rank.attemptId},true)}catch{}
+  };
+  onlineQueue=onlineQueue.then(abandon,abandon);
+}
+function switchToPractice(next,ongoing){
+  pendingConfig=next;
+  if(ongoing){
+    notifyRank("abandon",{},true);
+    if(currentAttempt.online)currentAttempt.online.eligible=false;
+    config={...config,mode:"practice"};
+    currentAttempt.online=null;
+    if(dragging)stopDraw();
+    renderMain();
+    writeSnapshot();
+    updateGameAvailability();
+  }else{
+    abandonSavedRank(savedResume.attempt.online);
+    storeResumeSnapshot({
+      ...savedResume,mode:"practice",attempt:{...savedResume.attempt,online:null}
+    });
+  }
+  updatePendingSummary();
+  showToast("已切换为练习，本题进度已保留");
+}
 function requestNewChallenge(action){
   if(generating)return;
   if((gameReady&&currentAttempt?.state==="ongoing")||savedResume)confirmAction("是否开启新的挑战，放弃当前未完成题目？取消可保留所有进度。",action);
@@ -2567,6 +2628,9 @@ function writeSnapshot(){
   if(dragging){scheduleSave();return}
   persistAttempt();
   const data={v:1,mode:config.mode,challenge:makeChallenge(),attempt:{...currentAttempt},ms:activeTimeMs(),tiles:cloneTiles(tiles),scrambled:cloneTiles(scrambledTilesSnapshot),route:solutionCells.map(c=>c.key),open:answerCells.map(c=>c.key),moves:scrambleMoves,draw:[...drawSet],undo:drawUndo.slice(-100),redo:drawRedo.slice(-100),cubeUndo:cubeMoveHistory.slice(-1000),cubeRedo:cubeRedoHistory.slice(-1000),view:{face:cubeView,rx:-28,ry:-38,zoom:netZoom,x:netPanX,y:netPanY,manual:netManualPan,layer:highlightedSlice}};
+  storeResumeSnapshot(data);
+}
+function storeResumeSnapshot(data){
   let json=JSON.stringify(data);
   while(json.length>2000000&&(data.undo.length||data.redo.length)){
     if(data.undo.length>=data.redo.length)data.undo.shift();else data.redo.shift();json=JSON.stringify(data);
@@ -2608,7 +2672,7 @@ function validateSnapshot(data){
   }
   if(!Array.isArray(data.route)||!Array.isArray(data.open)||data.route.length<3||data.open.length>54*n*n)throw Error("路线数据无效");
   const route=data.route.map(cell),open=data.open.map(cell),openSet=new Set(data.open),endpoints=new Set([route[0].key,route.at(-1).key]);
-  let count=0;for(const t of scrambled)for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!t.pattern[r][c]){count++;if(!openSet.has(`${t.id}|${r}|${c}`))throw Error("白格数据缺失")}
+  let count=0;for(const t of scrambled)for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!t.pattern[r][c]){count++;if(!openSet.has(`${t.id}|${r}|${c}`))throw Error("通路格数据缺失")}
   if(openSet.size!==count||data.open.length!==count||!isSingleContinuousRoute(restored,route)||!isUniqueEndpointRouteInOpenCells(restored,open,route)||!isOpenMazeTree(buildSurfaceGraph(restored),open))throw Error("存档路线不合法");
   if(hasFoldedSameColor2x2(scrambled)||hasFoldedSameColor2x2(restored)||hasFoldedBlack2x2(restored,blackRouteKeySet(route)))throw Error("存档中的2×2规则不符");
   const edit=new Set([...openSet].filter(k=>!endpoints.has(k)));
@@ -2624,7 +2688,7 @@ function validateSnapshot(data){
   if(JSON.stringify(validateChallenge(attempt.challenge))!==JSON.stringify(challenge))throw Error("挑战信息不一致");
   const view=data.view;if(!view||![view.zoom,view.x,view.y].every(Number.isFinite)||(!FACE_ORDER.includes(view.face)&&![view.rx,view.ry].every(Number.isFinite))||view.zoom<1||view.zoom>8||![null,"x","y","z"].includes(view.layer))throw Error("观察状态无效");
   const mode=data.mode==="challenge"?"challenge":"practice";
-  return{v:1,mode,challenge,attempt:{attemptId:attempt.attemptId,challenge,startedAt:attempt.startedAt,elapsed:Math.floor(data.ms/1000),state:"ongoing",source:["random","specified","challenge"].includes(attempt.source)?attempt.source:"unknown",online:mode==="challenge"?safeOnlineMeta(attempt.online):null,usedAnswer:Boolean(attempt.usedAnswer),checkErrorCount:Number.isSafeInteger(attempt.checkErrorCount)&&attempt.checkErrorCount>=0?attempt.checkErrorCount:0,perfectEligibilityKnown:attempt.perfectEligibilityKnown===true&&Number.isSafeInteger(attempt.checkErrorCount)&&attempt.checkErrorCount>=0,hiddenHistory:Boolean(attempt.hiddenHistory)},ms:data.ms,tiles:current,scrambled,route:route.map(c=>c.key),open:open.map(c=>c.key),moves,draw,undo,redo,cubeUndo:data.cubeUndo.map(sanitizeMove),cubeRedo:data.cubeRedo.map(sanitizeMove),view:{...view}};
+  return{v:1,mode,challenge,attempt:{attemptId:attempt.attemptId,challenge,startedAt:attempt.startedAt,elapsed:Math.floor(data.ms/1000),state:"ongoing",source:["random","specified","challenge","replay"].includes(attempt.source)?attempt.source:"unknown",online:mode==="challenge"?safeOnlineMeta(attempt.online):null,usedAnswer:Boolean(attempt.usedAnswer),checkErrorCount:Number.isSafeInteger(attempt.checkErrorCount)&&attempt.checkErrorCount>=0?attempt.checkErrorCount:0,perfectEligibilityKnown:attempt.perfectEligibilityKnown===true&&Number.isSafeInteger(attempt.checkErrorCount)&&attempt.checkErrorCount>=0,hiddenHistory:Boolean(attempt.hiddenHistory)},ms:data.ms,tiles:current,scrambled,route:route.map(c=>c.key),open:open.map(c=>c.key),moves,draw,undo,redo,cubeUndo:data.cubeUndo.map(sanitizeMove),cubeRedo:data.cubeRedo.map(sanitizeMove),view:{...view}};
 }
 function readSavedResume(){
   try{const raw=localStorage.getItem(RESUME_KEY);if(!raw)return null;if(raw.length>2500000)throw Error("存档过大");return validateSnapshot(JSON.parse(raw))}
@@ -2821,7 +2885,7 @@ function authMessage(message,ok=false){$("authMessage").textContent=message;$("a
 function switchAccountMode(mode){accountMode=mode;const registering=mode==="register";$("authEmailField").hidden=!registering;$("authEmail").required=registering;$("authRegisterNote").hidden=!registering;$("authLoginTab").setAttribute("aria-selected",String(!registering));$("authRegisterTab").setAttribute("aria-selected",String(registering));$("authPassword").autocomplete=registering?"new-password":"current-password";$("authSubmit").textContent=registering?"注册账号":"登录";authMessage("")}
 function openAccount(){renderOnlineIdentity();authMessage("");openModal("accountModal");if(!onlineSession)$("authUsername").focus()}
 $("accountOpen").addEventListener("click",openAccount);$("authLoginTab").addEventListener("click",()=>{if(!accountBusy)switchAccountMode("login")});$("authRegisterTab").addEventListener("click",()=>{if(!accountBusy)switchAccountMode("register")});
-function withGuestReminder(action){if(onlineSession||pendingConfig.mode==="practice"){action();return}guestAction=action;openModal("guestModal")}
+function withGuestReminder(action,mode=pendingConfig.mode){if(onlineSession||mode==="practice"){action();return}guestAction=action;openModal("guestModal")}
 $("guestContinue").addEventListener("click",()=>{const action=guestAction;guestAction=null;closeModal("guestModal");if(action)action()});
 $("guestLogin").addEventListener("click",()=>{guestAction=null;closeModal("guestModal");openAccount()});
 async function accountRequest(action,data){const cfg=onlineConfig(),response=await fetch(`${cfg.supabaseUrl}/functions/v1/${cfg.functionName||"qkm-api"}`,{method:"POST",headers:{"Content-Type":"application/json",apikey:cfg.publishableKey},body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(20000)});const result=await response.json();if(!response.ok||result.error)throw Error(result.error||"请求失败，请稍后再试");return result}
