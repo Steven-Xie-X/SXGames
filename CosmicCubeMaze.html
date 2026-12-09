@@ -649,7 +649,7 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
     <h2 id="rulesTitle">游戏规则</h2>
     <div class="rules-list">
       <div><strong>1. 迷宫结构</strong><br>魔方共有六个面，每面由 3×3 个大方格组成；每个大方格内部为设置的 N×N 个小方块（默认 3×3）。灰色格是通路，其余颜色（包括白色）是墙。六面展开图支持正方体的全部 11 种标准展开形状。</div>
-      <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。请在脑海中复原魔方，找出两个紫色端点之间唯一一条连续的黑色通路。黑色通路不能有断头、分支或孤立格。两个端点没有起点、终点之分。</div>
+      <div><strong>2. 游戏目标</strong><br>魔方被随机转动打乱。复原后，所有通路格连成一张没有环路的迷宫，同色墙格没有 2×2 区域。请找出两个紫色端点之间的路线，并把对应的格子在展开图上涂黑。3D 魔方用于辅助观察，展开图上的黑格全部正确即算成功。两个端点没有起点、终点之分。</div>
       <div><strong>3. 绘制路径与观察</strong><br>在展开图内的灰色通路格上单击即可在灰色和黑色之间切换；也可以按住鼠标或手指拖动，连续绘制黑格。黑格再次点击或拖动可擦除。墙格和紫色端点不能涂改。在展开图以外的面板空白区域单指拖动可移动观察位置；双指捏合可缩放，双指移动可平移。</div>
       <div><strong>账号与排行榜</strong><br>可用邮箱、用户名和密码注册；注册后即可用用户名和密码登录。用户名支持3–20位中英文、数字及下划线，不区分英文字母大小写。游客可跳过登录正常练习。只有在挑战模式下，先登录，再点击开始游戏随机开题，且未查看答案、检查路径未报错的完美解答才会上传。指定编号、分享及历史重玩均不上榜。</div><div><strong>4. 查看答案</strong><br>答案窗口提供两种视图：“未复原答案”显示打乱状态下的正确路径；“复原后答案”显示魔方回到标准位置后的正确路径。</div>
       <div><strong>5. 魔方操作</strong><br>沿贴片的行或列滑动可转动对应层。在魔方左侧空白处上下滑，左侧可见面会随手势上下翻转；在右侧空白处上下滑，右侧可见面会随手势上下翻转。左右滑动空白会水平轮换四个面。打开 3D 视图右上角的自由旋转后，拖动任意位置可观察魔方，关闭时停在与当前角度最接近的固定视角。</div>
@@ -834,7 +834,7 @@ const answerNet=$("answerNet");
 const normalToFace=new Map(Object.entries(FRAME).map(([face,f])=>[key(f.n),face]));
 
 let tiles=[],solutionCells=[],answerCells=[],endpointKeys=new Set(),solutionInner=new Set(),drawSet=new Set();
-const GENERATOR_VERSION="surface-bands-3",PREVIOUS_GENERATOR="surface-bands-2",LEGACY_GENERATOR="surface-bands-1",HISTORY_KEY="qiankun-challenges-v1",RESUME_KEY="qiankun-resume-v1",DELETED_KEY="qiankun-history-deleted-v1";
+const GENERATOR_VERSION="surface-bands-4",RANK_TICKET_VERSION="surface-bands-3",PREVIOUS_GENERATOR="surface-bands-2",LEGACY_GENERATOR="surface-bands-1",HISTORY_KEY="qiankun-challenges-v1",RESUME_KEY="qiankun-resume-v1",DELETED_KEY="qiankun-history-deleted-v1";
 const SCRAMBLE_RULES=[{min:8,max:10,axes:1},{min:12,max:16,axes:2},{min:20,max:26,axes:3},{min:32,max:40,axes:3}];
 let activeGeneratorVersion=GENERATOR_VERSION;
 let onlineStarting=false,rankTransition=false,onlineSession=null,onlineClient=null,onlineQueue=Promise.resolve();
@@ -1130,7 +1130,7 @@ function reducedMoveLength(moves){
 }
 function scoreInBand(score,level){const [min,max]=SCRAMBLE_SCORE_BANDS[level];return score>=min&&(level===3?score<=max:score<max)}
 function scramble(allTiles,level=config.difficulty,version=GENERATOR_VERSION){
-  const legacy=version===LEGACY_GENERATOR,strict=version===GENERATOR_VERSION,rule=SCRAMBLE_RULES[level];
+  const legacy=version===LEGACY_GENERATOR,strict=version===GENERATOR_VERSION||version===RANK_TICKET_VERSION,rule=SCRAMBLE_RULES[level];
   scrambleMoves=[];
   // 新题按难度选择步数和中层轴数量；旧版仍使用20–25步与全部三个中层轴。
   // 六个外层面及本题选中的中层轴至少出现一次；只检查完整打乱后的彩色区域。
@@ -1614,7 +1614,7 @@ function buildSurfaceGraph(allTiles){
   const windows=[...vertices.values()].filter(w=>w.length===4&&new Set(w.map(i=>byId.get(cells[i].tileId).color)).size===1);
   const windowsAt=cells.map(()=>[]);
   windows.forEach((w,j)=>w.forEach(i=>windowsAt[i].push(j)));
-  return{cells,adj,windows,windowsAt};
+  return{cells,indices,adj,windows,windowsAt};
 }
 function addFaceVisitMetrics(allTiles,maze){
   const byId=new Map(allTiles.map(t=>[t.id,t]));
@@ -1798,6 +1798,79 @@ function isUniqueEndpointRouteInOpenCells(allTiles,openCells,routeCells){
   return true;
 }
 
+// The solved colours fix all corners, edges and centre positions up to a whole-cube
+// rotation. Only the six patterns on the centre stickers can change orientation.
+function hasAlternateCenterRoute(graph,maze,n){
+  const {cells,adj,indices,windows,windowsAt}=graph;
+  const tileSize=n*n,open=new Uint8Array(cells.length),center=new Uint8Array(cells.length);
+  const route=maze.solutionCells.map(cell=>indices.get(cell.key));
+  const onRoute=new Uint8Array(cells.length);
+  for(const cell of maze.answerCells)open[indices.get(cell.key)]=1;
+  for(const i of route)onRoute[i]=1;
+  const centers=FACE_ORDER.map(face=>indices.get(`${tileId(face,1,1)}|0|0`));
+  for(const first of centers)center.fill(1,first,first+tileSize);
+  const neighbors=adj.map((edges,i)=>open[i]?edges.filter(j=>
+    open[j]&&(!(center[i]||center[j])||cells[i].tileId===cells[j].tileId)) : []);
+  const fixedEdgeCount=neighbors.reduce((total,edges)=>total+edges.length,0)/2;
+  const neededCrossings=maze.answerCells.length-1-fixedEdgeCount;
+  const choices=centers.map(first=>{
+    const slots=Array.from({length:tileSize},(_,i)=>first+i);
+    const seams=[...new Set(slots.flatMap(i=>windowsAt[i]))].map(w=>windows[w])
+      .filter(corner=>corner.some(i=>!center[i]));
+    const fromSlot=slots.slice(),orientations=[];
+    for(let turn=0;turn<4;turn++){
+      // Only wall windows that straddle this centre's seam can change.
+      // No 2×2 window can touch two centre stickers.
+      if(seams.every(corner=>corner.some(i=>open[center[i]?fromSlot[i-first]:i]))){
+        const edges=[];
+        for(const slot of slots){
+          const i=fromSlot[slot-first];
+          if(open[i])for(const j of adj[slot])if(open[j]&&!center[j])edges.push([i,j]);
+        }
+        orientations.push({edges,parity:turn%2});
+      }
+      const rotated=fromSlot.slice();
+      for(let r=0;r<n;r++)for(let c=0;c<n;c++)fromSlot[r*n+c]=rotated[(n-1-c)*n+r];
+    }
+    return orientations;
+  });
+
+  const start=route[0],end=route.at(-1),previous=new Int32Array(cells.length);
+  const queue=new Int32Array(cells.length),seen=new Uint32Array(cells.length);
+  let visit=0;
+  function connectsDifferently(){
+    visit++;
+    let tail=1;queue[0]=start;seen[start]=visit;
+    for(let head=0;head<tail;head++){
+      const i=queue[head];
+      for(const j of neighbors[i])if(seen[j]!==visit){
+        previous[j]=i;seen[j]=visit;queue[tail++]=j;
+      }
+    }
+    // With exactly |V|-1 edges, a connected arrangement is a tree.
+    if(tail!==maze.answerCells.length)return false;
+    let length=1;
+    for(let i=end;i!==start;i=previous[i]){
+      if(!onRoute[i])return true;
+      length++;
+    }
+    return length!==route.length;
+  }
+  function checkOrientations(face,parity,crossings){
+    if(face===choices.length)return crossings===neededCrossings&&parity===0&&connectsDifferently();
+    // With fixed edges and corners, the sum of the centre quarter-turns is even.
+    for(const {edges,parity:turnParity} of choices[face]){
+      const nextCount=crossings+edges.length;
+      if(nextCount>neededCrossings)continue;
+      for(const [i,j] of edges){neighbors[i].push(j);neighbors[j].push(i)}
+      if(checkOrientations(face+1,parity^turnParity,nextCount))return true;
+      for(const [i,j] of edges){neighbors[i].pop();neighbors[j].pop()}
+    }
+    return false;
+  }
+  return checkOrientations(0,0,0);
+}
+
 // 候选池与难度无关，同一题号在各档使用相同的结构评分基准。
 function measureBranchComplexity(graph,tree,path){
   const seen=new Set(path);let branchCount=0,depthSum=0;
@@ -1883,13 +1956,31 @@ async function buildDifficultyPool(allTiles,level=config.difficulty,cancelled=()
   for(const group of groups)group.sort((a,b)=>a.difficultyScore-b.difficultyScore);
   return{graph,candidates,groups};
 }
-function chooseDifficultyMaze(allTiles,pool,level){
+async function chooseDifficultyMaze(allTiles,pool,level,checkCenters,cancelled){
   const ranked=pool.groups[level];
-  if(!ranked||ranked.length<4)throw new Error("搜索预算内未找到足够的目标难度候选，请重试");
+  if(!ranked||ranked.length<4){
+    if(checkCenters)return null;
+    throw new Error("搜索预算内未找到足够的目标难度候选，请重试");
+  }
   const half=Math.ceil(ranked.length/2);
   const group=level===0?ranked.slice(0,half):ranked.slice(-half);
   const longest=Math.max(...group.map(m=>m.routeCellCount));
-  const maze={...choice(group.filter(m=>m.routeCellCount>=longest*.95))};
+  const preferred=group.filter(m=>m.routeCellCount>=longest*.95);
+  let chosen;
+  if(checkCenters){
+    const ordered=[...shuffle(preferred),...group.filter(m=>m.routeCellCount<longest*.95).sort((a,b)=>b.routeCellCount-a.routeCellCount)];
+    let yielded=performance.now();
+    for(const maze of ordered){
+      if(cancelled())throw new DOMException("已取消生成","AbortError");
+      if(!hasAlternateCenterRoute(pool.graph,maze,allTiles[0].pattern.length)){chosen=maze;break}
+      if(performance.now()-yielded>48){
+        await new Promise(resolve=>setTimeout(resolve,0));
+        yielded=performance.now();
+      }
+    }
+    if(!chosen)return null;
+  }else chosen=choice(preferred);
+  const maze={...chosen};
   maze.longestCandidateLength=longest;maze.candidateCount=pool.candidates.length;
   maze.difficulty=level;maze.whiteCellCount=maze.answerCells.length;
   maze.branchCellCount=maze.whiteCellCount-maze.solutionCells.length;
@@ -1901,9 +1992,15 @@ function chooseDifficultyMaze(allTiles,pool,level){
   if(hasFoldedBlack2x2(allTiles,blackRouteKeySet(maze.solutionCells))||hasFoldedSameColor2x2(allTiles))throw new Error("2×2区域验证失败");
   return maze;
 }
-async function generateOptimizedMaze(allTiles,level=config.difficulty,cancelled=()=>false){
-  const pool=await buildDifficultyPool(allTiles,level,cancelled);
-  return chooseDifficultyMaze(allTiles,pool,level);
+async function generateOptimizedMaze(allTiles,level=config.difficulty,cancelled=()=>false,version=GENERATOR_VERSION){
+  const checkCenters=version===GENERATOR_VERSION;
+  for(let attempt=0;attempt<(checkCenters?8:1);attempt++){
+    const pool=await buildDifficultyPool(allTiles,level,cancelled);
+    if(checkCenters)status("正在检查中心块的组合朝向…");
+    const maze=await chooseDifficultyMaze(allTiles,pool,level,checkCenters,cancelled);
+    if(maze)return maze;
+  }
+  throw new Error("暂未生成通过中心块朝向检查的题目，请重试");
 }
 function copyConfig(value){return{...value,netStyles:value.netStyles.slice()}}
 function sameConfig(a,b){return a.mode===b.mode&&a.boardSize===b.boardSize&&a.difficulty===b.difficulty&&a.netStyles.length===b.netStyles.length&&a.netStyles.every(n=>b.netStyles.includes(n))}
@@ -1941,7 +2038,7 @@ async function generateNewGame(id,nextConfig,cancelled,expectedStyle,version,ori
   const nextPuzzleId=String(id??newRandomId());setSeed(nextPuzzleId);
   const base=createTiles(nextConfig.boardSize);
   // 仅对复原状态的黑色通路执行 2×2 检查；之后按原规则正常打乱魔方。
-  const maze=await generateOptimizedMaze(base,nextConfig.difficulty,cancelled);
+  const maze=await generateOptimizedMaze(base,nextConfig.difficulty,cancelled,version);
   if(cancelled())throw new DOMException("已取消生成","AbortError");
   const restoredTilesSnapshot=cloneTiles(base);
   const scrambleInfo=scramble(base,nextConfig.difficulty,version);
@@ -2171,7 +2268,7 @@ $("fullscreenBtn").addEventListener("click",async()=>{
 function configForChallenge(c,mode=pendingConfig.mode){return{mode,boardSize:c.n,difficulty:c.d,netStyles:c.nets.slice()}}
 function makeChallenge(){return{v:1,g:activeGeneratorVersion,id:puzzleId,n:config.boardSize,d:config.difficulty,nets:config.netStyles.slice(),style:activeNetIndex+1}}
 function validateChallenge(value){
-  if(!value||value.v!==1||![GENERATOR_VERSION,PREVIOUS_GENERATOR,LEGACY_GENERATOR].includes(value.g))throw new Error("挑战链接版本不受支持");
+  if(!value||value.v!==1||![GENERATOR_VERSION,RANK_TICKET_VERSION,PREVIOUS_GENERATOR,LEGACY_GENERATOR].includes(value.g))throw new Error("挑战链接版本不受支持");
   if(typeof value.id!=="string"||!value.id.trim()||value.id.length>128||/[\u0000-\u001f]/.test(value.id))throw new Error("题目编号无效");
   if(!Number.isInteger(value.n)||value.n<3||value.n>8||!Number.isInteger(value.d)||value.d<0||value.d>3)throw new Error("题目规格或难度无效");
   if(!Array.isArray(value.nets)||!value.nets.length||value.nets.length>11||value.nets.some(n=>!Number.isInteger(n)||n<1||n>11)||new Set(value.nets).size!==value.nets.length||!value.nets.includes(value.style))throw new Error("展开图信息无效");
@@ -2895,7 +2992,7 @@ async function startRandomChallenge(){
   let ticket;
   try{
     const reply=await cloudRequest("start",{config:{n:selected.boardSize,d:selected.difficulty,nets:selected.netStyles,mode:selected.mode}});ticket=reply.ticket;
-    if(!ticket||ticket.mode!=="challenge"||ticket.g!==GENERATOR_VERSION||typeof ticket.seed!=="string"||ticket.seed.length>128||!sameConfig(configForChallenge(ticket),selected))throw Error("服务器题目参数不匹配");
+    if(!ticket||ticket.mode!=="challenge"||ticket.g!==RANK_TICKET_VERSION||typeof ticket.seed!=="string"||ticket.seed.length>128||!sameConfig(configForChallenge(ticket),selected))throw Error("服务器题目参数不匹配");
     if(generationEpoch!==epoch||!sameConfig(pendingConfig,selected)){await cloudRequest("abandon",{attemptId:ticket.id});return}
     const rank={attemptId:ticket.id,userId:onlineSession.user.id,phase:"created",eligible:true,accepted:false,invalidReason:""};
     await newGame(ticket.seed,null,{source:"random",online:rank});
