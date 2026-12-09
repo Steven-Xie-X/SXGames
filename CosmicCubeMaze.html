@@ -285,8 +285,13 @@ select.setting-input{cursor:pointer;color-scheme:dark}
 .answer-demo-scene:active{cursor:grabbing}
 
 .answer-demo-cube{--cube-face:104px;--cube-sticker:34.6667px;position:relative;width:var(--cube-face);height:var(--cube-face);transform-style:preserve-3d;transition:transform .18s ease}
+.answer-demo-scene.free-camera .answer-demo-cube{transition:none}
 .answer-demo-info{min-width:0}
-.answer-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.answer-demo-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;font-size:14px}
+.answer-demo-view-controls{display:flex;align-items:center;gap:7px}
+.answer-camera-toggle.icon-btn{width:32px;height:32px;border-radius:8px;touch-action:manipulation}
+.answer-camera-toggle[aria-pressed="true"]{background:#244e7b;border-color:#99cdff;color:#fff}
+.answer-camera-toggle svg{width:18px;height:18px;pointer-events:none}
 .answer-demo-heading strong{font-weight:900}
 .answer-demo-heading span{color:#9fc1ee;font-size:12px;font-weight:800;white-space:nowrap}
 .answer-demo-info p{margin:7px 0 8px;color:#9eb3ce;font-size:12px;line-height:1.5}
@@ -671,7 +676,12 @@ body.game-paused #net,body.game-paused #cube,body.game-paused #cubeAxisGizmo{vis
       <div class="answer-demo-info">
         <div class="answer-demo-heading">
           <strong>魔方复原演示</strong>
-          <span id="answerDemoStep">步骤 0 / 0</span>
+           <div class="answer-demo-view-controls">
+             <span id="answerDemoStep">步骤 0 / 0</span>
+             <button class="icon-btn answer-camera-toggle" id="answerCameraToggle" type="button" title="自由旋转视角" aria-label="自由旋转答案视角" aria-pressed="false">
+               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="4" ry="8.5"/><path d="M3.5 12h17"/></svg>
+             </button>
+           </div>
         </div>
         <p id="answerDemoHint">单击立体魔方前进一步；连续双击退回一步。也可以使用下方撤回和前进按钮。</p>
         <div class="answer-demo-controls">
@@ -838,6 +848,7 @@ const GENERATOR_VERSION="surface-bands-4",RANK_TICKET_VERSION="surface-bands-3",
 const SCRAMBLE_RULES=[{min:8,max:10,axes:1},{min:12,max:16,axes:2},{min:20,max:26,axes:3},{min:32,max:40,axes:3}];
 let activeGeneratorVersion=GENERATOR_VERSION;
 let onlineStarting=false,rankTransition=false,onlineSession=null,onlineClient=null,onlineQueue=Promise.resolve();
+let onlineRestore=null,onlineRestoreError="",waitingForSession=false;
 let paused=false,accumulatedMs=0,timerStarted=null,savedResume=null,saveTimer=null,pendingAction=null;
 let drawBefore=null,drawUndo=[],drawRedo=[],editableKeys=new Set();
 let challengeRecords=[],currentAttempt=null,incomingChallenge=null,storageWarningShown=false;
@@ -852,7 +863,7 @@ const DEFAULT_CUBE_VIEW=Object.freeze({face:"F",roll:0});
 let cubeView=DEFAULT_CUBE_VIEW,freeCamera=null,cubeMoveHistory=[],cubeRedoHistory=[];
 let cubeGesture=null;
 let scrambleMoves=[],scrambledTilesSnapshot=[],answerDemoTiles=[],answerDemoMoves=[],answerDemoStep=0,answerDemoClickTimer=null;
-let answerCubeView=DEFAULT_CUBE_VIEW,answerCubeGesture=null,answerCubeDragged=false;
+let answerCubeView=DEFAULT_CUBE_VIEW,answerFreeCamera=null,answerCubeGesture=null,answerCubeDragged=false;
 let random=Math.random;
 
 function key(v){return v.join(",")}
@@ -1434,8 +1445,24 @@ function restoreFixedView({face,roll,rx,ry}){
   if(FACE_ORDER.includes(face))return {face,roll:Number.isInteger(roll)&&roll>=0&&roll<4?roll:0};
   return nearestCubeView(new DOMMatrix().rotate(rx%360,ry%360,0));
 }
+function rotatedCamera(start,dx,dy){
+  return new DOMMatrix().rotateAxisAngle(0,1,0,dx*.5).rotateAxisAngle(1,0,0,-dy*.5).multiply(start);
+}
+function updateAnswerCamera(){
+  $("answerCube").style.transform=(answerFreeCamera??cameraMatrix(answerCubeView)).toString();
+}
+function updateAnswerCameraControls(){
+  const enabled=answerFreeCamera!==null;
+  $("answerCameraToggle").setAttribute("aria-pressed",String(enabled));
+  $("answerCameraToggle").title=enabled?"返回固定视角":"自由旋转视角";
+  $("answerDemoScene").classList.toggle("free-camera",enabled);
+  $("answerDemoScene").title=enabled?"拖动魔方自由观察":"单击前进一步，连续双击退回一步";
+}
 function resetAnswerDemo(){
-  answerCubeView=cubeView;answerCubeGesture=null;answerCubeDragged=false;
+  answerCubeView=freeCamera?nearestCubeView(freeCamera):cubeView;
+  answerFreeCamera=null;answerCubeGesture=null;answerCubeDragged=false;
+  clearTimeout(answerDemoClickTimer);answerDemoClickTimer=null;
+  updateAnswerCameraControls();
   answerDemoTiles=cloneTiles(scrambledTilesSnapshot);
   answerDemoMoves=scrambleMoves.slice().reverse().map(m=>({...m,axis:m.axis?.slice(),sign:-m.sign}));
   answerDemoStep=0;
@@ -1451,7 +1478,7 @@ function updateAnswerDemo(){
   const mainRouteKeys=new Set(solutionCells.map(cell=>cell.key));
 
   renderCubeInto($("answerCube"),answerDemoTiles,true,mainRouteKeys);
-  $("answerCube").style.transform=cameraMatrix(answerCubeView).toString();
+  updateAnswerCamera();
 
   // Keep the unfolded net in the exact same move state as the 3D cube.
   // Colored walls and unused white passages remain visible; only the unique
@@ -2215,9 +2242,19 @@ $("answerDemoUndo").addEventListener("click",rewindAnswerDemo);
 $("answerDemoNext").addEventListener("click",advanceAnswerDemo);
 $("answerDemoEnd").addEventListener("click",jumpAnswerDemoEnd);
 const answerDemoScene=$("answerDemoScene");
+$("answerCameraToggle").addEventListener("click",()=>{
+  if(!answerDemoTiles.length)return;
+  clearTimeout(answerDemoClickTimer);answerDemoClickTimer=null;
+  answerCubeGesture=null;
+  if(answerFreeCamera){
+    answerCubeView=nearestCubeView(answerFreeCamera);
+    answerFreeCamera=null;
+  }else answerFreeCamera=cameraMatrix(answerCubeView);
+  updateAnswerCameraControls();updateAnswerCamera();
+});
 answerDemoScene.addEventListener("pointerdown",e=>{
-  if(e.button!==undefined&&e.button!==0)return;
-  answerCubeGesture={pointerId:e.pointerId,x:e.clientX,y:e.clientY,leftSide:startsOnLeft(answerDemoScene,e.clientX),moved:false};
+  if(e.button!==0||answerCubeGesture)return;
+  answerCubeGesture={pointerId:e.pointerId,x:e.clientX,y:e.clientY,leftSide:startsOnLeft(answerDemoScene,e.clientX),freeStart:answerFreeCamera,moved:false};
   answerCubeDragged=false;
   try{answerDemoScene.setPointerCapture?.(e.pointerId)}catch{}
 });
@@ -2226,17 +2263,21 @@ answerDemoScene.addEventListener("pointermove",e=>{
   if(!g||g.pointerId!==e.pointerId)return;
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(Math.abs(dx)+Math.abs(dy)>4){g.moved=true;answerCubeDragged=true}
+  if(g.moved&&g.freeStart){
+    answerFreeCamera=rotatedCamera(g.freeStart,dx,dy);
+    updateAnswerCamera();
+  }
 });
 function finishAnswerCubeGesture(e){
   if(!answerCubeGesture||answerCubeGesture.pointerId!==e.pointerId)return;
-  const {x,y,moved,leftSide}=answerCubeGesture;
-  const wasDragged=moved||Math.hypot(e.clientX-x,e.clientY-y)>4;
+  const {x,y,moved,leftSide,freeStart}=answerCubeGesture;
+  const dx=e.clientX-x,dy=e.clientY-y;
+  const wasDragged=moved||Math.hypot(dx,dy)>4;
   answerCubeGesture=null;
   if(wasDragged){
-    if(e.type==="pointerup"){
-      answerCubeView=adjacentView(answerCubeView,e.clientX-x,e.clientY-y,leftSide);
-      $("answerCube").style.transform=cameraMatrix(answerCubeView).toString();
-    }
+    if(freeStart)answerFreeCamera=e.type==="pointerup"?rotatedCamera(freeStart,dx,dy):freeStart;
+    else if(e.type==="pointerup")answerCubeView=adjacentView(answerCubeView,dx,dy,leftSide);
+    updateAnswerCamera();
     // The synthetic click following a drag must not advance the solution demo.
     answerCubeDragged=true;
     setTimeout(()=>{answerCubeDragged=false},0);
@@ -2244,14 +2285,15 @@ function finishAnswerCubeGesture(e){
 }
 answerDemoScene.addEventListener("pointerup",finishAnswerCubeGesture);
 answerDemoScene.addEventListener("pointercancel",finishAnswerCubeGesture);
+answerDemoScene.addEventListener("lostpointercapture",finishAnswerCubeGesture);
 answerDemoScene.addEventListener("click",()=>{
-  if(answerCubeDragged){answerCubeDragged=false;return}
+  if(answerFreeCamera||answerCubeDragged){answerCubeDragged=false;return}
   if(answerDemoClickTimer)clearTimeout(answerDemoClickTimer);
   answerDemoClickTimer=setTimeout(()=>{advanceAnswerDemo();answerDemoClickTimer=null},360);
 });
 answerDemoScene.addEventListener("dblclick",e=>{
   e.preventDefault();
-  if(answerCubeDragged){answerCubeDragged=false;return}
+  if(answerFreeCamera||answerCubeDragged){answerCubeDragged=false;return}
   if(answerDemoClickTimer){clearTimeout(answerDemoClickTimer);answerDemoClickTimer=null}
   rewindAnswerDemo();
 });
@@ -2470,7 +2512,7 @@ $("cubeCameraToggle").addEventListener("click",()=>{
   updateCameraControls();updateCube();
 });
 function dragFreeCamera(start,dx,dy){
-  freeCamera=new DOMMatrix().rotateAxisAngle(0,1,0,dx*.5).rotateAxisAngle(1,0,0,-dy*.5).multiply(start);
+  freeCamera=rotatedCamera(start,dx,dy);
   updateCube();
 }
 function cancelCubeGesture(){
@@ -2808,7 +2850,12 @@ function pauseGame(){
 }
 async function resumeGame(){
   if(!gameReady||!paused||generating||onlineStarting||rankTransition||document.hidden||currentAttempt?.state!=="ongoing")return;
-  if(currentAttempt.online?.eligible){rankTransition=true;updateGameAvailability();await notifyRank("resume");rankTransition=false}
+  if(currentAttempt.online?.eligible){
+    rankTransition=true;updateGameAvailability();
+    await onlineRestore;
+    await notifyRank("resume");
+    rankTransition=false;
+  }
   if(document.hidden){paused=true;timerStarted=null;updatePauseUI();notifyRank("pause");return}
   paused=false;timerStarted=performance.now();updatePauseUI();scheduleSave();
 }
@@ -2947,7 +2994,7 @@ function renderOnlineIdentity(){
   const configured=onlineConfigured();$("onlineLogin").disabled=!configured||accountBusy;
   $("onlineLogin").hidden=Boolean(onlineSession);$("onlineLogout").hidden=!onlineSession;
   $("onlineIdentity").textContent=onlineSession?`已登录：${onlineSession.user.user_metadata?.username||onlineSession.user.user_metadata?.user_name||onlineSession.user.user_metadata?.name||"玩家"}`:configured?"游客练习":"在线功能尚未配置，本地游戏可正常使用";
-  $("accountProfile").hidden=!onlineSession;$("accountEntry").hidden=Boolean(onlineSession);$("accountOpen").classList.toggle("is-signed-in",Boolean(onlineSession));$("accountOpen").setAttribute("aria-label",onlineSession?"账号：已登录":"登录 / 注册");
+  $("accountProfile").hidden=!onlineSession;$("accountEntry").hidden=Boolean(onlineSession||onlineRestore);$("accountOpen").classList.toggle("is-signed-in",Boolean(onlineSession));$("accountOpen").setAttribute("aria-label",onlineSession?"账号：已登录":onlineRestore?"账号：正在恢复登录":"登录 / 注册");
   const rank=currentAttempt?.online;
   $("onlineHint").textContent=rank?.accepted?"本局完美成绩已上传排行榜。":rank?.invalidReason?`本局仅保存本地：${rank.invalidReason}`:rank?.eligible?"本局为已登录随机挑战，完美解答后自动上传；榜单用时以服务端计时为准。":gameReady&&config.mode==="practice"?"当前为练习模式，成绩保存在本地。":gameReady&&currentAttempt?.source==="random"&&!rank?"本局为本地练习，开始时未登录；重新随机开始后才可上榜。":gameReady&&currentAttempt?.source!=="random"?"本局为指定编号、分享或历史重玩，不参与排行榜。":"登录后在挑战模式随机开始，完美解答可上榜。";
 }
@@ -3098,15 +3145,37 @@ $("onlineLogin").addEventListener("click",async()=>{
   }catch(error){authMessage(`登录失败：${accountErrorMessage(error)}`)}
 });
 $("onlineLogout").addEventListener("click",async()=>{
-  if(!onlineClient)return;await notifyRank("abandon");if(currentAttempt?.online)invalidateOnline(currentAttempt.online,"已退出登录");await onlineClient.auth.signOut();onlineSession=null;renderOnlineIdentity();
+  if(!onlineClient)return;
+  await notifyRank("abandon");
+  try{
+    const {error}=await onlineClient.auth.signOut();
+    if(error)throw error;
+    onlineSession=null;onlineRestoreError="";
+    if(currentAttempt?.online)invalidateOnline(currentAttempt.online,"已退出登录");
+    renderOnlineIdentity();
+  }catch(error){authMessage(accountErrorMessage(error))}
 });
 
 let accountMode="login",guestAction=null,accountBusy=false;
 function authMessage(message,ok=false){$("authMessage").textContent=message;$("authMessage").dataset.ok=String(ok)}
 function switchAccountMode(mode){accountMode=mode;const registering=mode==="register";$("authEmailField").hidden=!registering;$("authEmail").required=registering;$("authRegisterNote").hidden=!registering;$("authLoginTab").setAttribute("aria-selected",String(!registering));$("authRegisterTab").setAttribute("aria-selected",String(registering));$("authPassword").autocomplete=registering?"new-password":"current-password";$("authSubmit").textContent=registering?"注册账号":"登录";authMessage("")}
-function openAccount(){renderOnlineIdentity();authMessage("");openModal("accountModal");if(!onlineSession)$("authUsername").focus()}
+function openAccount(){
+  renderOnlineIdentity();
+  authMessage(onlineSession?"":onlineRestore?"正在恢复上次登录…":onlineRestoreError);
+  openModal("accountModal");
+  if(!onlineSession&&!onlineRestore)$("authUsername").focus();
+}
 $("accountOpen").addEventListener("click",openAccount);$("authLoginTab").addEventListener("click",()=>{if(!accountBusy)switchAccountMode("login")});$("authRegisterTab").addEventListener("click",()=>{if(!accountBusy)switchAccountMode("register")});
-function withGuestReminder(action,mode=pendingConfig.mode){if(onlineSession||mode==="practice"){action();return}guestAction=action;openModal("guestModal")}
+async function withGuestReminder(action,mode=pendingConfig.mode){
+  if(mode==="practice"){action();return}
+  if(onlineRestore&&!onlineSession){
+    if(waitingForSession)return;
+    waitingForSession=true;
+    try{await onlineRestore}finally{waitingForSession=false}
+  }
+  if(onlineSession){action();return}
+  guestAction=action;openModal("guestModal");
+}
 $("guestContinue").addEventListener("click",()=>{const action=guestAction;guestAction=null;closeModal("guestModal");if(action)action()});
 $("guestLogin").addEventListener("click",()=>{guestAction=null;closeModal("guestModal");openAccount()});
 async function accountRequest(path,data){
@@ -3171,7 +3240,7 @@ $("accountForm").addEventListener("submit",async e=>{
     const {data,error}=await client.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
     if(error)throw error;
     if(!data.session)throw Error("会话未建立，请重新登录。");
-    onlineSession=data.session;$("authPassword").value="";
+    onlineSession=data.session;onlineRestoreError="";$("authPassword").value="";
     switchAccountMode("login");closeModal("accountModal");
     showToast(registering?"注册成功，已登录":"登录成功");
   }catch(error){authMessage(accountErrorMessage(error))}
@@ -3179,17 +3248,24 @@ $("accountForm").addEventListener("submit",async e=>{
 });
 
 async function initializeOnline(){
-  renderOnlineIdentity();if(!onlineConfigured())return;
   try{
     const client=getOnlineClient();
-    const {error}=await client.auth.getSession();if(error)throw error;
+    const {data,error}=await client.auth.getSession();
+    if(error)throw error;
+    onlineSession=data.session;
     const hash=sessionStorage.getItem("qkm-login-return-hash");if(hash){sessionStorage.removeItem("qkm-login-return-hash");if(!location.hash){history.replaceState(null,"",location.pathname+hash);readChallengeLink()}}
-    renderOnlineIdentity();
-  }catch(error){if(!accountBusy)authMessage(accountErrorMessage(error))}
+  }catch(error){onlineRestoreError=accountErrorMessage(error)}
 }
 challengeRecords=readRecords();
 clearPuzzle(true);savedResume=readSavedResume();updateResumeBanner();updatePendingSummary();readChallengeLink();
-initializeOnline();
+if(onlineConfigured()){
+  onlineRestore=initializeOnline().finally(()=>{
+    onlineRestore=null;
+    if(!accountBusy)authMessage(onlineSession?"":onlineRestoreError);
+    renderOnlineIdentity();
+  });
+  renderOnlineIdentity();
+}
 updateControlToggle();
 
 })();
