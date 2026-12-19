@@ -7,10 +7,12 @@ type Puzzle = {
   tiles: string[][][];
   solutions: Map<number, {board: number; row: number; col: number}>;
 };
-const {generatePuzzle, seededRandom} = (globalThis as typeof globalThis & {
+type Format = {boardCount: number; optionCount: number; answerCount: number};
+const {generatePuzzle, seededRandom, rankingFormats} = (globalThis as typeof globalThis & {
   MosaicPuzzle: {
-    generatePuzzle(settings: {boardCount: number; optionCount: number}, mixed: boolean, random: () => number): Puzzle;
+    generatePuzzle(settings: Format, mixed: boolean, random: () => number): Puzzle;
     seededRandom(seed: number): () => number;
+    rankingFormats: Record<string, Format>;
   };
 }).MosaicPuzzle;
 const url = Deno.env.get('SUPABASE_URL')!;
@@ -57,11 +59,11 @@ async function requestBody(request: Request): Promise<Record<string, unknown>> {
 }
 
 function answerList(input: unknown): Answer[] | null {
-  if (!Array.isArray(input) || input.length !== 6) return null;
+  if (!Array.isArray(input) || ![2, 4, 6].includes(input.length)) return null;
   const limits = [15, 3, 8, 8];
   if (input.some(row => !Array.isArray(row) || row.length !== limits.length ||
     row.some((value, index) => !Number.isInteger(value) || value < 0 || value >= limits[index]))) return null;
-  if (new Set(input.map(row => row[0])).size !== 6) return null;
+  if (new Set(input.map(row => row[0])).size !== input.length) return null;
   return input.sort((first, second) => first[0] - second[0]);
 }
 
@@ -74,9 +76,12 @@ Deno.serve(async request => {
 
   try {
     if (request.method === 'GET') {
-      const mode = new URL(request.url).searchParams.get('mode') ?? 'full';
+      const query = new URL(request.url).searchParams;
+      const mode = query.get('mode') ?? 'full';
+      const format = query.get('format') ?? '3x15';
       if (!rules.has(mode)) return json({error: '反色规则无效。'}, 400);
-      const {data, error} = await admin.rpc('mosaic_leaderboard', {p_mode: mode});
+      if (!Object.hasOwn(rankingFormats, format)) return json({error: '榜单规格无效。'}, 400);
+      const {data, error} = await admin.rpc('mosaic_leaderboard', {p_mode: mode, p_format: format});
       if (error) throw error;
       return json({rows: data});
     }
@@ -89,19 +94,22 @@ Deno.serve(async request => {
     const body = await requestBody(request);
     if (body.action === 'start') {
       if (typeof body.mode !== 'string' || !rules.has(body.mode)) return json({error: '反色规则无效。'}, 400);
+      const format = body.format ?? '3x15';
+      if (typeof format !== 'string' || !Object.hasOwn(rankingFormats, format)) return json({error: '挑战规格无效。'}, 400);
+      const settings = rankingFormats[format];
       const seed = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 999999999);
-      const puzzle = generatePuzzle({boardCount: 3, optionCount: 15}, body.mode === 'random', seededRandom(seed));
+      const puzzle = generatePuzzle(settings, body.mode === 'random', seededRandom(seed));
       const expected = [...puzzle.solutions].map(([option, place]) => [option, place.board, place.row, place.col]);
-      const started = await admin.rpc('mosaic_start_attempt', {p_user: user, p_mode: body.mode, p_answers: expected, p_seed: seed});
+      const started = await admin.rpc('mosaic_start_attempt', {p_user: user, p_mode: body.mode, p_answers: expected, p_seed: seed, p_format: format});
       if (started.error) throw started.error;
-      return json({id: started.data.id, originals: puzzle.originals, tiles: puzzle.tiles});
+      return json({id: started.data.id, originals: puzzle.originals, tiles: puzzle.tiles, answerCount: settings.answerCount});
     }
-    if (body.action !== 'submit' && body.action !== 'reveal') return json({error: '挑战操作无效。'}, 400);
+    if (body.action !== 'submit' && body.action !== 'reveal' && body.action !== 'abandon') return json({error: '挑战操作无效。'}, 400);
     if (typeof body.id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.id)) {
       return json({error: '挑战编号无效。'}, 400);
     }
     const answers = body.action === 'submit' ? answerList(body.answers) : null;
-    if (body.action === 'submit' && !answers) return json({error: '请提交 6 处有效框选。'}, 400);
+    if (body.action === 'submit' && !answers) return json({error: '请提交符合挑战规格的框选。'}, 400);
     const finished = await admin.rpc('mosaic_finish_attempt', {p_user: user, p_id: body.id, p_action: body.action, p_answers: answers});
     if (finished.error) throw finished.error;
     return json(finished.data);

@@ -5,6 +5,11 @@
   const boardSize = 12;
   const size = 5;
   const target = 6;
+  const rankingFormats = Object.freeze({
+    '1x5': Object.freeze({boardCount: 1, optionCount: 5, answerCount: 2, label: '1 图 5 选 2'}),
+    '2x10': Object.freeze({boardCount: 2, optionCount: 10, answerCount: 4, label: '2 图 10 选 4'}),
+    '3x15': Object.freeze({boardCount: 3, optionCount: 15, answerCount: 6, label: '3 图 15 选 6'})
+  });
   const colorPair = {R: 'a', G: 'a', Y: 'b', P: 'b', B: 'c', O: 'c'};
   const offsets = Array.from({length: size * size}, (_, index) => index);
   const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -150,19 +155,19 @@
     return null;
   }
 
-  function generatePuzzle({boardCount, optionCount}, mixed = false, random = Math.random) {
+  function generatePuzzle({boardCount, optionCount, answerCount = target}, mixed = false, random = Math.random) {
     for (;;) {
       const originals = [];
       const answers = [];
       const reserved = [];
-      const pairedBoard = Math.floor(random() * boardCount);
+      const pairedBoard = Math.floor(random() * Math.min(boardCount, answerCount));
       for (let board = 0; board < boardCount; board++) {
         const grid = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
         fillArea(grid, {row: 0, col: 0}, boardSize, random);
         originals.push(grid);
-        const count = Math.floor(target / boardCount) + (board < target % boardCount ? 1 : 0);
+        const count = Math.floor(answerCount / boardCount) + (board < answerCount % boardCount ? 1 : 0);
         if (board === pairedBoard) {
-          const {regions, available} = pick(pairedWindows, random);
+          const {regions, available} = pick(count <= target ? pairedWindows : pairedWindows.filter(window => window.available.length >= count), random);
           reserved.push(regions);
           answers.push(...spread(available, count, board, random));
         } else {
@@ -230,5 +235,5 @@
     };
   }
 
-  globalThis.MosaicPuzzle = Object.freeze({colors, boardSize, size, target, generatePuzzle, seededRandom});
+  globalThis.MosaicPuzzle = Object.freeze({colors, boardSize, size, target, rankingFormats, generatePuzzle, seededRandom});
 })();

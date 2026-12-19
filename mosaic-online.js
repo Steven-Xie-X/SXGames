@@ -15,6 +15,7 @@
   const logout = byId('ranking-logout');
   const rankStart = byId('rank-start');
   const rankExit = byId('rank-exit');
+  const formatSelect = byId('rank-format');
   const username = byId('account-username');
   const email = byId('account-email');
   const password = byId('account-password');
@@ -65,7 +66,7 @@
     client.auth.onAuthStateChange((_, next) => {
       const previousId = session?.user?.id;
       session = next;
-      if (previousId && previousId !== next?.user?.id) game.leaveChallenge();
+      if (previousId && previousId !== next?.user?.id) game.leaveChallenge(false);
       identity();
     });
     return client;
@@ -94,7 +95,8 @@
     rankingRows.replaceChildren();
     rankStatus.textContent = '正在加载排行榜…';
     try {
-      const {rows} = await request(`/functions/v1/mosaic-api?mode=${rankMode}`);
+      const query = new URLSearchParams({mode: rankMode, format: formatSelect.value});
+      const {rows} = await request(`/functions/v1/mosaic-api?${query}`);
       if (id !== rankingRequest) return;
       rows.forEach((result, index) => {
         const row = document.createElement('tr');
@@ -138,13 +140,14 @@
   byId('show-ranking').addEventListener('click', openRanking);
   full.addEventListener('click', () => { rankMode = 'full'; refreshRanking(); });
   random.addEventListener('click', () => { rankMode = 'random'; refreshRanking(); });
+  formatSelect.addEventListener('change', refreshRanking);
   login.addEventListener('click', openAccount);
   logout.addEventListener('click', async () => {
     try {
+      await game.leaveChallenge();
       const {error} = await authClient().auth.signOut({scope: 'local'});
       if (error) throw error;
       session = null;
-      game.leaveChallenge();
       identity();
     } catch {
       rankStatus.textContent = '退出登录失败，请重试。';
@@ -159,7 +162,7 @@
         openAccount();
         return;
       }
-      game.enterChallenge(rankMode);
+      game.enterChallenge(rankMode, formatSelect.value);
       ranking.close();
     } catch (error) {
       rankStatus.textContent = error.message;

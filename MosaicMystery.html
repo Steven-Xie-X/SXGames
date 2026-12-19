@@ -88,7 +88,10 @@
     .metric { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin: 0; color: var(--muted); font-size: 13px; }
     .metric + .metric { border-inline-start: 1px solid var(--line); }
     .metric dd { margin: 0; color: var(--ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .round-info { margin: -5px 0 12px; text-align: center; }
+    .round-info { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: -3px 0 12px; text-align: center; }
+    .round-mode { border-radius: 6px; background: #dfefe7; color: var(--teal-hover); padding: 3px 8px; font-weight: 750; }
+    .round-mode.challenge { background: #fff0d4; color: #805209; }
+    .round-info .secondary { min-height: 34px; padding: 4px 10px; }
     .empty-board { padding: 28px 12px; margin-top: 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface); text-align: center; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
     .play { display: grid; gap: 14px; min-width: 0; }
@@ -273,10 +276,14 @@
     <dl class="dashboard" aria-label="本局题目">
       <div class="metric"><dt>盘面</dt><dd id="board-total">3</dd></div>
       <div class="metric"><dt>选项</dt><dd id="option-total">15</dd></div>
-      <div class="metric"><dt>配对目标</dt><dd>6</dd></div>
+      <div class="metric"><dt>配对目标</dt><dd id="answer-total">6</dd></div>
       <div class="metric"><dt>用时</dt><dd id="elapsed-time">00:00</dd></div>
     </dl>
-    <p class="note round-info" id="challenge-info" role="status" hidden></p>
+    <div class="note round-info">
+      <span class="round-mode" id="current-mode">练习模式</span>
+      <span id="challenge-info" role="status"></span>
+      <button class="secondary" id="exit-challenge" type="button" hidden>退出挑战模式</button>
+    </div>
     <div class="workspace">
       <div class="play">
         <section class="panel" id="board-section" aria-labelledby="board-title">
@@ -356,8 +363,12 @@
         <input id="board-count" name="board-count" type="number" min="1" max="6" value="3" required>
       </label>
       <label class="parameter">
-        <span>选项数量<span class="note">8–30 个，默认 15</span></span>
-        <input id="option-count" name="option-count" type="number" min="8" max="30" value="15" required>
+        <span>选项数量<span class="note">5–30 个，默认 15</span></span>
+        <input id="option-count" name="option-count" type="number" min="5" max="30" value="15" required>
+      </label>
+      <label class="parameter">
+        <span>配对目标<span class="note">1–12 个，默认 6，至少保留 2 个干扰选项</span></span>
+        <input id="answer-count" name="answer-count" type="number" min="1" max="12" value="6" required>
       </label>
       <button class="primary" type="submit">应用此设置</button>
     </form>
@@ -365,7 +376,7 @@
   <dialog class="panel answer-dialog settings-dialog" id="rules-dialog" aria-labelledby="rules-title">
     <header class="dialog-head"><h2 id="rules-title">游戏规则</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
     <div class="utility-body"><ol>
-      <li>从选项中找出 6 张图案，并分别在原图中框出同方向的 5 × 5 区域。</li>
+      <li>按本局配对目标找出正确选项，并分别在原图中框出同方向的 5 × 5 区域。练习模式可以调整配对目标。</li>
       <li>先点选项，再点区域的左上格。定位后的选项会高亮。再点另一个左上格可以移动框，点已有框可重新选中它。双击或双点选项，或点「取消此框」，可以取消定位。</li>
       <li>全反模式下，每一格都要换成对应的另一种颜色或数字。</li>
       <li>随机模式下，每一格可以保持原值，也可以换成配对值。两种模式下，每张正确选项都只有一处匹配。</li>
@@ -374,8 +385,8 @@
   <dialog class="panel answer-dialog settings-dialog" id="seed-dialog" aria-labelledby="seed-title">
     <header class="dialog-head"><h2 id="seed-title">指定编号</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
     <form class="utility-body" id="seed-form">
-      <label for="seed-number">题目编号（1–999999999）</label>
-      <input class="utility-input" id="seed-number" type="number" min="1" max="999999999" inputmode="numeric" required autofocus>
+      <label for="seed-number">题目编号（1–6 位字母或数字）</label>
+      <input class="utility-input" id="seed-number" type="text" pattern="[A-Za-z0-9]{1,6}" maxlength="6" autocapitalize="characters" autocomplete="off" required autofocus>
       <p class="note">相同编号与相同出题设置会生成同一道题。</p>
       <button class="primary" type="submit">开始此题</button>
     </form>
@@ -405,7 +416,14 @@
         <button class="primary" id="rank-start" type="button">挑战模式</button>
         <button class="secondary" id="rank-exit" type="button" hidden>退出挑战模式</button>
       </div>
-      <p class="note">排行挑战统一使用 3 幅盘面和 15 个选项。答对六处后按服务器用时排名，每人每个模式保留最快成绩。</p>
+      <label>榜单规格
+        <select class="utility-input" id="rank-format">
+          <option value="1x5">1 图 5 选 2</option>
+          <option value="2x10">2 图 10 选 4</option>
+          <option value="3x15" selected>3 图 15 选 6</option>
+        </select>
+      </label>
+      <p class="note">按所选规格和反色规则分别排名。每人每榜保留服务器核验的最快成绩。</p>
       <p class="note" id="rank-status" role="status"></p>
       <table class="ranking-table" aria-label="最快成绩"><thead><tr><th scope="col">名次</th><th scope="col">玩家</th><th scope="col">用时</th></tr></thead><tbody id="ranking-rows"></tbody></table>
     </div>
@@ -432,7 +450,7 @@
   <script src="./supabase-client.js" defer></script>
   <script src="./mosaic-online.js" defer></script>
   <script>
-    const {colors, boardSize, size, target, generatePuzzle, seededRandom} = globalThis.MosaicPuzzle;
+    const {colors, boardSize, size, target, rankingFormats, generatePuzzle, seededRandom} = globalThis.MosaicPuzzle;
     const digits = {R: 1, G: 6, Y: 2, P: 5, B: 3, O: 4};
     const colorStyle = getComputedStyle(document.documentElement);
     const fills = Object.fromEntries(colors.map(color => [color, colorStyle.getPropertyValue(`--${color}`).trim()]));
@@ -441,8 +459,11 @@
       for (const {target: canvas, contentRect: rect} of entries) drawMatrix(canvas, rect);
     });
     const optionsPerPage = 3;
-    const defaults = {boardCount: 3, optionCount: 15};
-    const markerStyles = [['#ffffff', 'solid'], ['#a8f4ff', 'dashed'], ['#fff181', 'solid'], ['#ffbbee', 'dashed'], ['#c7ffae', 'solid'], ['#ffd4a1', 'dotted']];
+    const defaults = {boardCount: 3, optionCount: 15, answerCount: target};
+    const markerStyles = [
+      ['#ffffff', 'solid'], ['#a8f4ff', 'dashed'], ['#fff181', 'solid'], ['#ffbbee', 'dashed'], ['#c7ffae', 'solid'], ['#ffd4a1', 'dotted'],
+      ['#b7c9ff', 'solid'], ['#ffffff', 'dashed'], ['#94ffd9', 'dotted'], ['#ffc79e', 'solid'], ['#d9b7ff', 'dashed'], ['#fff181', 'dotted']
+    ];
     const placements = new Map();
     const boardViews = [];
     const choiceViews = [];
@@ -470,8 +491,10 @@
     const shareStatus = document.getElementById('share-status');
     const boardCountInput = document.getElementById('board-count');
     const optionCountInput = document.getElementById('option-count');
+    const answerCountInput = document.getElementById('answer-count');
     const boardTotal = document.getElementById('board-total');
     const optionTotal = document.getElementById('option-total');
+    const answerTotal = document.getElementById('answer-total');
     const numberMode = document.getElementById('number-mode');
     const rules = document.getElementById('mode-rules');
     const colorRules = rules.textContent;
@@ -499,9 +522,12 @@
     let results = null;
     let answerRevealed = false;
     let parameters = defaults;
-    let puzzleSeed;
-    let sharedSeed;
+    let puzzleCode;
+    let sharedCode;
+    let roundGoal = target;
     let challengeMode = null;
+    let challengeFormat = '3x15';
+    let challengeAbandoned = false;
     let roundMode = null;
     let ranked = null;
     let startingChallenge = false;
@@ -511,6 +537,8 @@
     let lastChoiceTap = null;
     const elapsedTime = document.getElementById('elapsed-time');
     const challengeInfo = document.getElementById('challenge-info');
+    const modeBadge = document.getElementById('current-mode');
+    const exitChallenge = document.getElementById('exit-challenge');
     const newGame = document.getElementById('new-game');
     const seedButton = document.getElementById('show-seed');
     const shareButton = document.getElementById('show-share');
@@ -534,18 +562,24 @@
       newGame.textContent = challengeMode ? '开始游戏' : '随机新题';
       newGame.disabled = startingChallenge;
       seedButton.disabled = Boolean(challengeMode);
-      shareButton.disabled = !ready || puzzleSeed == null;
+      shareButton.disabled = !ready || puzzleCode == null;
       answerButton.disabled = !ready;
-      challengeInfo.hidden = !challengeMode;
+      modeBadge.textContent = challengeMode ? '挑战模式' : '练习模式';
+      modeBadge.classList.toggle('challenge', Boolean(challengeMode));
+      exitChallenge.hidden = !challengeMode;
       if (challengeMode) {
-        const label = challengeMode === 'random' ? '随机' : '全反';
-        challengeInfo.textContent = ranked?.completed ? `挑战完成 · ${label} · 题目编号 ${puzzleSeed}` : `挑战模式 · ${label}`;
+        const rule = challengeMode === 'random' ? '随机' : '全反';
+        const format = rankingFormats[challengeFormat].label;
+        const state = ranked?.completed ? ` · 题目编号 ${puzzleCode ?? '—'}` : challengeAbandoned ? ' · 本局已放弃' : '';
+        challengeInfo.textContent = `${format} · ${rule}${state}`;
+      } else {
+        challengeInfo.textContent = puzzleCode ? `题目编号 ${puzzleCode}` : '';
       }
       document.getElementById('choices-panel').hidden = !ready;
       document.getElementById('empty-board').hidden = ready;
       document.getElementById('empty-board').textContent = challengeMode
         ? '点击「开始游戏」随机生成挑战题。'
-        : sharedSeed ? '已收到分享题目，点击「指定编号」开始。' : '点击「随机新题」或「指定编号」开始。';
+        : sharedCode ? '已收到分享题目，点击「指定编号」开始。' : '点击「随机新题」或「指定编号」开始。';
       document.getElementById('board-help').hidden = !ready;
     }
 
@@ -661,7 +695,7 @@
     function activate(option, keyboard = false, scroll = true) {
       if (active === option) {
         active = null;
-      } else if (placements.has(option) || placements.size < target) {
+      } else if (placements.has(option) || placements.size < roundGoal) {
         active = option;
         if (paged) {
           choicePage = Math.floor(option / optionsPerPage);
@@ -711,7 +745,7 @@
       lastChoiceTap = null;
       placements.set(option, {board, row: box.row, col: box.col});
       results = null;
-      render(`${moved ? '已移动' : '已定位'}选项 ${option + 1}。${placements.size === target ? '可以检查答案。' : '可调整位置或直接选择下一张。'}`);
+      render(`${moved ? '已移动' : '已定位'}选项 ${option + 1}。${placements.size === roundGoal ? '可以检查答案。' : '可调整位置或直接选择下一张。'}`);
     }
 
     function addBoard(rows, index) {
@@ -915,7 +949,7 @@
         button.classList.toggle('correct', correct === true);
         button.classList.toggle('incorrect', correct === false);
         button.classList.toggle('revealed', revealed);
-        button.disabled = !placed && placements.size === target;
+        button.disabled = !placed && placements.size === roundGoal;
         mark.textContent = correct === true ? '✓' : correct === false ? '×' : placed ? '已定位' : '';
         badge.hidden = !revealed;
       });
@@ -933,10 +967,10 @@
         remove.setAttribute('aria-label', `移除选项 ${option + 1}`);
       });
 
-      count.textContent = `${placements.size} / ${target}`;
+      count.textContent = `${placements.size} / ${roundGoal}`;
       progress.value = placements.size;
       reset.disabled = active === null && placements.size === 0;
-      submit.disabled = placements.size !== target || Boolean(ranked?.busy || ranked?.completed);
+      submit.disabled = placements.size !== roundGoal || Boolean(ranked?.busy || ranked?.completed);
       feedback.hidden = results === null;
       activeChoice.hidden = active === null;
       const editing = placements.has(active);
@@ -947,7 +981,7 @@
         ? `选项 ${active + 1} · 再点左上格可移动`
         : `正在框选选项 ${active + 1}`;
       status.textContent = message ?? (active === null
-        ? (placements.size === target ? '六处都已定位，可以检查答案。' : '请选择一个选项。')
+        ? (placements.size === roundGoal ? `${roundGoal} 处都已定位，可以检查答案。` : '请选择一个选项。')
         : `正在定位选项 ${active + 1}，请在原图上框选。`);
     }
 
@@ -972,13 +1006,13 @@
           if (ranked !== round) return;
           if (response.accepted) {
             round.completed = true;
-            puzzleSeed = response.seed;
+            puzzleCode = Number.isInteger(response.seed) ? codeFromSeed(response.seed) : null;
             timerStop = response.durationMs;
             placements.clear();
             snapshot.forEach(([option, location]) => placements.set(option, location));
             results = new Map(snapshot.map(([option]) => [option, true]));
             feedback.classList.remove('incorrect');
-            feedback.textContent = '6 / 6 全部正确，最快成绩已计入排行榜。';
+            feedback.textContent = `${roundGoal} / ${roundGoal} 全部正确，最快成绩已计入排行榜。`;
             updateTimer();
             updateRoundControls();
           } else {
@@ -1000,37 +1034,47 @@
         results.set(option, answer?.board === board && answer.row === row && answer.col === col);
       }
       const correct = [...results.values()].filter(Boolean).length;
-      if (correct === target && timerStop === null && timerStart !== null) {
+      if (correct === roundGoal && timerStop === null && timerStart !== null) {
         timerStop = Math.round(performance.now() - timerStart);
         updateTimer();
       }
       render();
-      feedback.classList.toggle('incorrect', correct !== target);
-      feedback.textContent = correct === target ? '6 / 6 全部正确！' : `${correct} / 6 处正确。可以修改后再检查。`;
+      feedback.classList.toggle('incorrect', correct !== roundGoal);
+      feedback.textContent = correct === roundGoal ? `${roundGoal} / ${roundGoal} 全部正确！` : `${correct} / ${roundGoal} 处正确。可以修改后再检查。`;
     });
+
+    function codeFromSeed(seed) { return seed.toString(36).toUpperCase(); }
+    function normalizeCode(code) {
+      const value = (code ?? '').trim().toUpperCase();
+      return /^[A-Z0-9]{1,6}$/.test(value) ? value : null;
+    }
 
     function puzzleUrl() {
       const url = new URL(location.href);
-      url.search = new URLSearchParams({seed: puzzleSeed, boards: boards.length, options: choices.length, mode: roundMode});
+      url.search = new URLSearchParams({code: puzzleCode, boards: boards.length, options: choices.length,
+        answers: roundGoal, mode: roundMode});
       url.hash = '';
       return url.href;
     }
 
-    function newPuzzle(message, seed = 1 + Math.floor(Math.random() * 999999999)) {
-      const puzzle = generatePuzzle(parameters, randomInversion, seededRandom(seed));
-      loadRound(puzzle, message, {seed, mode: randomInversion ? 'random' : 'full'});
-      if (new URLSearchParams(location.search).has('seed')) {
+    function newPuzzle(message, code = codeFromSeed(Math.floor(Math.random() * 36 ** 6))) {
+      const puzzle = generatePuzzle(parameters, randomInversion, seededRandom(parseInt(code, 36)));
+      loadRound(puzzle, message, {code, mode: randomInversion ? 'random' : 'full'});
+      if (location.search) {
         try { history.replaceState(null, '', puzzleUrl()); } catch {}
       }
     }
 
-    function loadRound(puzzle, message, {seed = null, mode = null, attempt = null} = {}) {
+    function loadRound(puzzle, message, {code = null, mode = null, attempt = null} = {}) {
       roundVersion++;
       boards = puzzle.originals;
       choices = puzzle.tiles;
       solutions = puzzle.solutions;
-      puzzleSeed = seed;
+      const settings = challengeMode ? rankingFormats[challengeFormat] : parameters;
+      roundGoal = puzzle.answerCount ?? (!attempt && choices.length ? solutions.size : settings.answerCount);
+      puzzleCode = code;
       ranked = attempt;
+      challengeAbandoned = false;
       roundMode = mode;
       timerStart = boards.length ? performance.now() : null;
       timerStop = null;
@@ -1043,8 +1087,15 @@
       clearMatrices(boardsRoot);
       tabsRoot.replaceChildren();
       clearMatrices(choicesRoot);
-      boardTotal.textContent = boards.length || (challengeMode ? 3 : parameters.boardCount);
-      optionTotal.textContent = choices.length || (challengeMode ? 15 : parameters.optionCount);
+      boardTotal.textContent = boards.length || settings.boardCount;
+      optionTotal.textContent = choices.length || settings.optionCount;
+      answerTotal.textContent = roundGoal;
+      progress.max = roundGoal;
+      if (slots.length !== roundGoal) {
+        slots.length = 0;
+        document.getElementById('slots').replaceChildren();
+        for (let index = 0; index < roundGoal; index++) addSlot(index);
+      }
       boardsRoot.style.setProperty('--board-columns', Math.max(1, Math.min(3, boards.length)));
       boardsRoot.classList.toggle('single', boards.length === 1);
       tabsRoot.hidden = boards.length < 2;
@@ -1065,13 +1116,17 @@
     async function startChallenge() {
       if (startingChallenge) return;
       const mode = challengeMode;
+      const format = challengeFormat;
       const version = roundVersion;
       startingChallenge = true;
       updateRoundControls();
       status.textContent = '正在准备挑战题…';
       try {
-        const puzzle = await globalThis.MosaicOnline.play('start', {mode});
-        if (roundVersion !== version) return;
+        const puzzle = await globalThis.MosaicOnline.play('start', {mode, format});
+        if (roundVersion !== version) {
+          globalThis.MosaicOnline.play('abandon', {id: puzzle.id}).catch(() => {});
+          return;
+        }
         loadRound({...puzzle, solutions: new Map()}, '挑战已开始，计时中。', {mode, attempt: {id: puzzle.id}});
       } catch (error) {
         if (roundVersion === version) status.textContent = error.message;
@@ -1084,22 +1139,32 @@
     globalThis.MosaicGame = {
       formatTime,
       isChallenge: () => challengeMode !== null,
-      enterChallenge(mode) {
+      enterChallenge(mode, format = '3x15') {
         challengeMode = mode;
-        sharedSeed = null;
+        challengeFormat = format;
+        sharedCode = null;
         if (location.search || location.hash) {
           try { history.replaceState(null, '', location.pathname); } catch {}
         }
         clearRound('已进入挑战模式，点击「开始游戏」出题。');
       },
-      leaveChallenge() {
+      async leaveChallenge(notify = true) {
         if (!challengeMode) return;
+        const attempt = ranked;
         challengeMode = null;
         clearRound('已退出挑战模式。');
+        const version = roundVersion;
+        if (notify && attempt && !attempt.completed) {
+          try {
+            await globalThis.MosaicOnline.play('abandon', {id: attempt.id});
+          } catch {
+            if (version === roundVersion) status.textContent = '已退出挑战模式，未提交本局成绩。';
+          }
+        }
       }
     };
 
-    for (let index = 0; index < target; index++) addSlot(index);
+    exitChallenge.addEventListener('click', () => globalThis.MosaicGame.leaveChallenge());
     document.getElementById('finish-frame').addEventListener('click', () => {
       const option = active;
       active = null;
@@ -1138,7 +1203,7 @@
         solutions = new Map(answers.map(([option, board, row, col]) => [option, {board, row, col}]));
         if (!completed) {
           ranked = null;
-          challengeMode = null;
+          challengeAbandoned = true;
           updateRoundControls();
           status.textContent = '已放弃本次挑战。';
         }
@@ -1171,7 +1236,7 @@
     shareButton.addEventListener('click', () => {
       shareLink.value = puzzleUrl();
       shareStatus.hidden = true;
-      document.getElementById('share-seed').textContent = `题目编号 ${puzzleSeed}`;
+      document.getElementById('share-seed').textContent = `题目编号 ${puzzleCode}`;
       shareDialog.showModal();
     });
     document.getElementById('copy-link').addEventListener('click', async () => {
@@ -1186,36 +1251,43 @@
       shareStatus.hidden = false;
     });
     seedButton.addEventListener('click', () => {
-      seedInput.value = sharedSeed ?? puzzleSeed ?? '';
+      seedInput.value = sharedCode ?? puzzleCode ?? '';
       seedDialog.showModal();
       seedInput.select();
     });
     document.getElementById('seed-form').addEventListener('submit', event => {
       event.preventDefault();
-      if (challengeMode || !validSeed(seedInput.valueAsNumber)) return;
-      sharedSeed = null;
+      const code = normalizeCode(seedInput.value);
+      if (challengeMode || !code) return;
+      sharedCode = null;
       seedDialog.close();
-      newPuzzle('已按编号出题。', seedInput.valueAsNumber);
+      newPuzzle('已按编号出题。', code);
     });
     document.getElementById('show-settings').addEventListener('click', () => {
       boardCountInput.value = parameters.boardCount;
       optionCountInput.value = parameters.optionCount;
+      answerCountInput.value = parameters.answerCount;
+      answerCountInput.setCustomValidity('');
       puzzleSettings.hidden = Boolean(challengeMode);
       displayRule();
       settingsDialog.showModal();
     });
     function validParameters(value) {
-      return [[value?.boardCount, boardCountInput], [value?.optionCount, optionCountInput]].every(([count, input]) =>
-        Number.isInteger(count) && count >= Number(input.min) && count <= Number(input.max));
+      return [[value?.boardCount, boardCountInput], [value?.optionCount, optionCountInput], [value?.answerCount, answerCountInput]]
+        .every(([count, input]) => Number.isInteger(count) && count >= Number(input.min) && count <= Number(input.max))
+        && value.answerCount <= value.optionCount - 2;
     }
-    function validSeed(value) {
-      return Number.isInteger(value) && value >= 1 && value <= 999999999;
-    }
+    [optionCountInput, answerCountInput].forEach(input => input.addEventListener('input', () => answerCountInput.setCustomValidity('')));
     puzzleSettings.addEventListener('submit', event => {
       event.preventDefault();
-      const next = {boardCount: boardCountInput.valueAsNumber, optionCount: optionCountInput.valueAsNumber};
-      if (challengeMode || !validParameters(next)) return;
-      const changed = next.boardCount !== parameters.boardCount || next.optionCount !== parameters.optionCount;
+      const next = {boardCount: boardCountInput.valueAsNumber, optionCount: optionCountInput.valueAsNumber, answerCount: answerCountInput.valueAsNumber};
+      if (challengeMode) return;
+      if (!validParameters(next)) {
+        answerCountInput.setCustomValidity('选项数量至少比配对目标多 2 个。');
+        answerCountInput.reportValidity();
+        return;
+      }
+      const changed = next.boardCount !== parameters.boardCount || next.optionCount !== parameters.optionCount || next.answerCount !== parameters.answerCount;
       parameters = next;
       try { localStorage.setItem('sxgames.mosaic.parameters', JSON.stringify(next)); } catch {}
       settingsDialog.close();
@@ -1236,7 +1308,7 @@
       if (challengeMode) {
         startChallenge();
       } else {
-        sharedSeed = null;
+        sharedCode = null;
         newPuzzle('新题已生成，请选择一个选项。');
       }
     });
@@ -1289,7 +1361,7 @@
     document.addEventListener('fullscreenchange', updateFullscreen);
     document.addEventListener('webkitfullscreenchange', updateFullscreen);
     try {
-      const saved = JSON.parse(localStorage.getItem('sxgames.mosaic.parameters'));
+      const saved = {...defaults, ...JSON.parse(localStorage.getItem('sxgames.mosaic.parameters'))};
       if (validParameters(saved)) parameters = saved;
     } catch {}
     try {
@@ -1297,13 +1369,15 @@
       showNumbers = localStorage.getItem('sxgames.mosaic.numberMode') === 'true';
     } catch {}
     const query = new URLSearchParams(location.search);
-    const requestedSeed = Number(query.get('seed'));
-    const shared = validSeed(requestedSeed);
-    if (shared) {
-      const requested = {boardCount: Number(query.get('boards')), optionCount: Number(query.get('options'))};
+    const legacySeed = Number(query.get('seed'));
+    const legacyCode = Number.isInteger(legacySeed) && legacySeed >= 1 && legacySeed <= 999999999 ? codeFromSeed(legacySeed) : null;
+    const requestedCode = normalizeCode(query.get('code')) ?? legacyCode;
+    if (requestedCode) {
+      const requested = {boardCount: Number(query.get('boards')), optionCount: Number(query.get('options')),
+        answerCount: Number(query.get('answers') ?? target)};
       if (validParameters(requested)) parameters = requested;
       if (['full', 'random'].includes(query.get('mode'))) randomInversion = query.get('mode') === 'random';
-      sharedSeed = requestedSeed;
+      sharedCode = requestedCode;
     }
     displayNumbers(showNumbers);
     clearRound('题目尚未开始。');
