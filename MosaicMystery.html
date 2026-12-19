@@ -37,6 +37,8 @@
     :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
     [hidden] { display: none !important; }
     .shell { width: min(1300px, 100% - 56px); margin: auto; padding: 12px 0 48px; }
+    html:fullscreen .shell, html.game-viewport-expanded .shell { width: calc(100% - 24px); }
+    html.game-viewport-expanded .shell { min-height: 100dvh; }
     .page-nav { margin-bottom: 14px; }
     .topbar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: start; gap: 10px; }
     .topbar-left, .topbar-right, .main-actions { display: flex; align-items: center; gap: 10px; }
@@ -1239,17 +1241,29 @@
       }
     });
     const fullscreen = document.getElementById('fullscreen');
+    let viewportExpanded = false;
     function fullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
     function updateFullscreen() {
-      const enabled = Boolean(fullscreenElement());
+      const enabled = Boolean(fullscreenElement() || viewportExpanded);
       const label = enabled ? '退出全屏' : '全屏';
       fullscreen.setAttribute('aria-pressed', enabled);
       fullscreen.setAttribute('aria-label', label);
       fullscreen.title = label;
     }
+    function expandViewport(expanded) {
+      viewportExpanded = expanded;
+      document.documentElement.classList.toggle('game-viewport-expanded', expanded);
+      updateFullscreen();
+      if (!expanded && status.textContent === '已铺满游戏视口。') render();
+    }
     fullscreen.addEventListener('click', async () => {
+      if (viewportExpanded) {
+        expandViewport(false);
+        return;
+      }
+      const wasFullscreen = Boolean(fullscreenElement());
       try {
-        if (fullscreenElement()) {
+        if (wasFullscreen) {
           const exit = document.exitFullscreen ?? document.webkitExitFullscreen;
           if (!exit) throw new Error();
           await exit.call(document);
@@ -1261,8 +1275,16 @@
         }
         updateFullscreen();
       } catch {
-        status.textContent = '当前浏览器无法切换全屏。';
+        if (wasFullscreen) {
+          status.textContent = '当前浏览器无法退出系统全屏。';
+        } else {
+          expandViewport(true);
+          status.textContent = '已铺满游戏视口。';
+        }
       }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && viewportExpanded && !document.querySelector('dialog[open]')) expandViewport(false);
     });
     document.addEventListener('fullscreenchange', updateFullscreen);
     document.addEventListener('webkitfullscreenchange', updateFullscreen);
