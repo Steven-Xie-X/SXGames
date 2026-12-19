@@ -8,11 +8,13 @@ type Puzzle = {
   solutions: Map<number, {board: number; row: number; col: number}>;
 };
 type Format = {boardCount: number; optionCount: number; answerCount: number};
-const {generatePuzzle, seededRandom, rankingFormats} = (globalThis as typeof globalThis & {
+type Dimensions = {boardSize: number; optionSize: number};
+const {generatePuzzle, seededRandom, rankingFormats, dimensionsFit} = (globalThis as typeof globalThis & {
   MosaicPuzzle: {
-    generatePuzzle(settings: Format, mixed: boolean, random: () => number): Puzzle;
+    generatePuzzle(settings: Format & Dimensions, mixed: boolean, random: () => number): Puzzle;
     seededRandom(seed: number): () => number;
     rankingFormats: Record<string, Format>;
+    dimensionsFit(boardSize: number, optionSize: number, answersPerBoard?: number): boolean;
   };
 }).MosaicPuzzle;
 const url = Deno.env.get('SUPABASE_URL')!;
@@ -60,7 +62,7 @@ async function requestBody(request: Request): Promise<Record<string, unknown>> {
 
 function answerList(input: unknown): Answer[] | null {
   if (!Array.isArray(input) || ![2, 4, 6].includes(input.length)) return null;
-  const limits = [15, 3, 8, 8];
+  const limits = [15, 3, 16, 16];
   if (input.some(row => !Array.isArray(row) || row.length !== limits.length ||
     row.some((value, index) => !Number.isInteger(value) || value < 0 || value >= limits[index]))) return null;
   if (new Set(input.map(row => row[0])).size !== input.length) return null;
@@ -79,9 +81,12 @@ Deno.serve(async request => {
       const query = new URL(request.url).searchParams;
       const mode = query.get('mode') ?? 'full';
       const format = query.get('format') ?? '3x15';
+      const boardSize = Number(query.get('board_size') ?? '12');
+      const optionSize = Number(query.get('option_size') ?? '5');
       if (!rules.has(mode)) return json({error: '反色规则无效。'}, 400);
       if (!Object.hasOwn(rankingFormats, format)) return json({error: '榜单规格无效。'}, 400);
-      const {data, error} = await admin.rpc('mosaic_leaderboard', {p_mode: mode, p_format: format});
+      if (!dimensionsFit(boardSize, optionSize, 2)) return json({error: '盘面和选项尺寸不适用。'}, 400);
+      const {data, error} = await admin.rpc('mosaic_best_times', {p_mode: mode, p_format: format, p_board_size: boardSize, p_option_size: optionSize});
       if (error) throw error;
       return json({rows: data});
     }
@@ -97,10 +102,16 @@ Deno.serve(async request => {
       const format = body.format ?? '3x15';
       if (typeof format !== 'string' || !Object.hasOwn(rankingFormats, format)) return json({error: '挑战规格无效。'}, 400);
       const settings = rankingFormats[format];
+      const boardSize = body.boardSize ?? 12;
+      const optionSize = body.optionSize ?? 5;
+      if (typeof boardSize !== 'number' || typeof optionSize !== 'number' || !dimensionsFit(boardSize, optionSize, 2)) {
+        return json({error: '盘面和选项尺寸不适用于挑战。'}, 400);
+      }
       const seed = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 999999999);
-      const puzzle = generatePuzzle(settings, body.mode === 'random', seededRandom(seed));
+      const puzzle = generatePuzzle({...settings, boardSize, optionSize}, body.mode === 'random', seededRandom(seed));
       const expected = [...puzzle.solutions].map(([option, place]) => [option, place.board, place.row, place.col]);
-      const started = await admin.rpc('mosaic_start_attempt', {p_user: user, p_mode: body.mode, p_answers: expected, p_seed: seed, p_format: format});
+      const started = await admin.rpc('mosaic_start_attempt', {p_user: user, p_mode: body.mode, p_answers: expected,
+        p_seed: seed, p_format: format, p_board_size: boardSize, p_option_size: optionSize});
       if (started.error) throw started.error;
       return json({id: started.data.id, originals: puzzle.originals, tiles: puzzle.tiles, answerCount: settings.answerCount});
     }

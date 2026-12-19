@@ -15,16 +15,21 @@
   const logout = byId('ranking-logout');
   const rankStart = byId('rank-start');
   const rankExit = byId('rank-exit');
-  const formatSelect = byId('rank-format');
+  const formatPicker = byId('rank-format');
+  const rankDimensions = byId('ranking-dimensions');
   const username = byId('account-username');
   const email = byId('account-email');
   const password = byId('account-password');
   const accountSubmit = byId('account-submit');
   const full = byId('rank-full');
   const random = byId('rank-random');
+  const achievedFormat = new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
   let client;
   let session;
   let rankMode = 'full';
+  let rankFormat = '3x15';
   let registering = false;
   let rankingRequest = 0;
 
@@ -92,10 +97,13 @@
     const id = ++rankingRequest;
     full.setAttribute('aria-pressed', rankMode === 'full');
     random.setAttribute('aria-pressed', rankMode === 'random');
+    for (const button of formatPicker.querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.format === rankFormat);
     rankingRows.replaceChildren();
     rankStatus.textContent = '正在加载排行榜…';
     try {
-      const query = new URLSearchParams({mode: rankMode, format: formatSelect.value});
+      const {boardSize, optionSize} = game.rankingDimensions();
+      rankDimensions.textContent = `盘面 ${boardSize} × ${boardSize} · 选项 ${optionSize} × ${optionSize}，按此尺寸分榜。`;
+      const query = new URLSearchParams({mode: rankMode, format: rankFormat, board_size: boardSize, option_size: optionSize});
       const {rows} = await request(`/functions/v1/mosaic-api?${query}`);
       if (id !== rankingRequest) return;
       rows.forEach((result, index) => {
@@ -105,6 +113,17 @@
           cell.textContent = value;
           row.append(cell);
         });
+        const dateCell = document.createElement('td');
+        const stamp = result.completed_at ? new Date(result.completed_at) : null;
+        if (stamp && Number.isFinite(stamp.valueOf())) {
+          const time = document.createElement('time');
+          time.dateTime = stamp.toISOString();
+          time.textContent = achievedFormat.format(stamp);
+          dateCell.append(time);
+        } else {
+          dateCell.textContent = '—';
+        }
+        row.append(dateCell);
         rankingRows.append(row);
       });
       rankStatus.textContent = rows.length ? '' : '这个模式还没有上榜成绩。';
@@ -140,7 +159,12 @@
   byId('show-ranking').addEventListener('click', openRanking);
   full.addEventListener('click', () => { rankMode = 'full'; refreshRanking(); });
   random.addEventListener('click', () => { rankMode = 'random'; refreshRanking(); });
-  formatSelect.addEventListener('change', refreshRanking);
+  formatPicker.addEventListener('click', event => {
+    const button = event.target.closest('button[data-format]');
+    if (!button || button.dataset.format === rankFormat) return;
+    rankFormat = button.dataset.format;
+    refreshRanking();
+  });
   login.addEventListener('click', openAccount);
   logout.addEventListener('click', async () => {
     try {
@@ -162,7 +186,7 @@
         openAccount();
         return;
       }
-      game.enterChallenge(rankMode, formatSelect.value);
+      game.enterChallenge(rankMode, rankFormat);
       ranking.close();
     } catch (error) {
       rankStatus.textContent = error.message;

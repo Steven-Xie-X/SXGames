@@ -11,18 +11,40 @@
     '3x15': Object.freeze({boardCount: 3, optionCount: 15, answerCount: 6, label: '3 图 15 选 6'})
   });
   const colorPair = {R: 'a', G: 'a', Y: 'b', P: 'b', B: 'c', O: 'c'};
-  const offsets = Array.from({length: size * size}, (_, index) => index);
   const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-  const positions = [];
-  for (let row = 0; row <= boardSize - size; row++) {
-    for (let col = 0; col <= boardSize - size; col++) positions.push({row, col});
+  function geometry(side, tile) {
+    const positions = [];
+    for (let row = 0; row <= side - tile; row++) {
+      for (let col = 0; col <= side - tile; col++) positions.push({row, col});
+    }
+    return {positions, reserved: positions.map(origin => ({
+      origin, available: positions.filter(other => overlap(origin, other, tile) === 0)
+    }))};
   }
-  const reservedWindows = positions.map(origin => ({
-    origin, available: positions.filter(other => overlap(origin, other) === 0)
-  }));
-  const pairedWindows = reservedWindows.flatMap(({origin, available}) => available.map(second => ({
-    regions: [origin, second], available: available.filter(other => overlap(other, second) === 0)
+  const defaultGeometry = geometry(boardSize, size);
+  // Retain the original candidate order and random draws for previously shared 12 × 12 / 5 × 5 puzzles.
+  const defaultPairs = defaultGeometry.reserved.flatMap(({origin, available}) => available.map(second => ({
+    regions: [origin, second], available: available.filter(other => overlap(other, second, size) === 0)
   })).filter(window => window.available.length >= target));
+
+  function dimensionsFit(side, tile, answersPerBoard = 1) {
+    return Number.isInteger(side) && Number.isInteger(tile) && side >= 8 && side <= 18 && tile >= 3 && tile <= 7
+      && side >= 2 * tile && (side - 2 * tile + 1) * (side - tile + 1) >= answersPerBoard;
+  }
+
+  function choosePair(layout, tile, count, random) {
+    if (layout === defaultGeometry) {
+      return pick(count <= target ? defaultPairs : defaultPairs.filter(window => window.available.length >= count), random);
+    }
+    for (const {origin, available} of shuffle(layout.reserved, random)) {
+      if (available.length <= count) continue;
+      for (const second of shuffle(available, random)) {
+        const rest = available.filter(other => overlap(other, second, tile) === 0);
+        if (rest.length >= count) return {regions: [origin, second], available: rest};
+      }
+    }
+    throw new RangeError('当前盘面容不下配对目标和干扰区域。');
+  }
 
   function pick(items, random) {
     return items[Math.floor(random() * items.length)];
@@ -37,12 +59,13 @@
     return shuffled;
   }
 
-  function patch(board, {row, col}) {
-    return board.slice(row, row + size).flatMap(line => line.slice(col, col + size));
+  function patch(board, {row, col}, tile) {
+    return board.slice(row, row + tile).flatMap(line => line.slice(col, col + tile));
   }
 
   function patternRows(pattern) {
-    return Array.from({length: size}, (_, row) => pattern.slice(row * size, (row + 1) * size));
+    const tile = Math.sqrt(pattern.length);
+    return Array.from({length: tile}, (_, row) => pattern.slice(row * tile, (row + 1) * tile));
   }
 
   function colorFits(grid, row, col, color) {
@@ -82,18 +105,18 @@
     }
   }
 
-  function overlap(a, b) {
-    return Math.max(0, size - Math.abs(a.row - b.row)) * Math.max(0, size - Math.abs(a.col - b.col));
+  function overlap(a, b, tile) {
+    return Math.max(0, tile - Math.abs(a.row - b.row)) * Math.max(0, tile - Math.abs(a.col - b.col));
   }
 
-  function spread(candidates, count, board, random) {
+  function spread(candidates, count, board, tile, random) {
     const pool = shuffle(candidates, random);
     const chosen = [];
     while (chosen.length < count) {
       let best = 0;
       let least = Infinity;
       pool.forEach((position, index) => {
-        const score = chosen.reduce((sum, used) => sum + overlap(position, used), 0);
+        const score = chosen.reduce((sum, used) => sum + overlap(position, used, tile), 0);
         if (score < least) {
           least = score;
           best = index;
@@ -109,11 +132,13 @@
   }
 
   function addBoardDistractor(board, position, source, mixed, random) {
+    const tile = Math.sqrt(source.length);
+    const offsets = Array.from(source.keys());
     const wanted = matchKey(source, mixed);
     for (let attempt = 0; attempt < 18; attempt++) {
       const edits = new Set(shuffle(offsets, random).slice(0, 3));
-      fillArea(board, position, size, random, source, edits, mixed);
-      const actual = matchKey(patch(board, position), mixed);
+      fillArea(board, position, tile, random, source, edits, mixed);
+      const actual = matchKey(patch(board, position, tile), mixed);
       const differences = offsets.filter(index => wanted[index] !== actual[index]).length;
       if (differences >= 3 && differences <= 6) return true;
     }
@@ -123,10 +148,12 @@
   function reflect(source, mixed, random) {
     if (!mixed) return source.map(color => inverse[color]);
     const rows = patternRows(source);
+    const tile = rows.length;
+    const offsets = Array.from(source.keys());
     const order = shuffle(offsets, random);
     const flip = index => {
-      const row = Math.floor(index / size);
-      const col = index % size;
+      const row = Math.floor(index / tile);
+      const col = index % tile;
       const color = inverse[source[index]];
       if (!colorFits(rows, row, col, color)) return false;
       rows[row][col] = color;
@@ -142,9 +169,10 @@
 
   function makeOptionDistractor(source, edits, mixed, random) {
     const rows = patternRows(source);
-    for (const index of shuffle(offsets, random)) {
-      const row = Math.floor(index / size);
-      const col = index % size;
+    const tile = rows.length;
+    for (const index of shuffle(Array.from(source.keys()), random)) {
+      const row = Math.floor(index / tile);
+      const col = index % tile;
       const prior = rows[row][col];
       const color = shuffle(colors, random).find(candidate => candidate !== prior &&
         (!mixed || candidate !== inverse[prior]) && colorFits(rows, row, col, candidate));
@@ -155,29 +183,31 @@
     return null;
   }
 
-  function generatePuzzle({boardCount, optionCount, answerCount = target}, mixed = false, random = Math.random) {
-    for (;;) {
+  function generatePuzzle({boardCount, optionCount, answerCount = target, boardSize: side = boardSize, optionSize: tile = size}, mixed = false, random = Math.random) {
+    if (!dimensionsFit(side, tile, Math.ceil(answerCount / boardCount))) throw new RangeError('盘面太小，无法容纳配对目标和干扰区域。');
+    const layout = side === boardSize && tile === size ? defaultGeometry : geometry(side, tile);
+    for (let attempt = 0; attempt < 150; attempt++) {
       const originals = [];
       const answers = [];
       const reserved = [];
       const pairedBoard = Math.floor(random() * Math.min(boardCount, answerCount));
       for (let board = 0; board < boardCount; board++) {
-        const grid = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
-        fillArea(grid, {row: 0, col: 0}, boardSize, random);
+        const grid = Array.from({length: side}, () => Array(side).fill(null));
+        fillArea(grid, {row: 0, col: 0}, side, random);
         originals.push(grid);
         const count = Math.floor(answerCount / boardCount) + (board < answerCount % boardCount ? 1 : 0);
         if (board === pairedBoard) {
-          const {regions, available} = pick(count <= target ? pairedWindows : pairedWindows.filter(window => window.available.length >= count), random);
+          const {regions, available} = choosePair(layout, tile, count, random);
           reserved.push(regions);
-          answers.push(...spread(available, count, board, random));
+          answers.push(...spread(available, count, board, tile, random));
         } else {
-          const {origin, available} = pick(reservedWindows.filter(window => window.available.length >= count), random);
+          const {origin, available} = pick(layout.reserved.filter(window => window.available.length >= count), random);
           reserved.push([origin]);
-          answers.push(...spread(available, count, board, random));
+          answers.push(...spread(available, count, board, tile, random));
         }
       }
 
-      const sources = answers.map(location => patch(originals[location.board], location));
+      const sources = answers.map(location => patch(originals[location.board], location, tile));
       const pairedSource = sources[answers.findIndex(location => location.board === pairedBoard)];
       const cluesPlaced = reserved.every((regions, board) => regions.every(position => {
         const source = board === pairedBoard ? pairedSource : pick(sources, random);
@@ -187,8 +217,8 @@
 
       // Index the finished boards, including the planted distractors, before grading any option.
       const counts = new Map();
-      const windows = originals.flatMap(board => positions.map(position => {
-        const pattern = patch(board, position);
+      const windows = originals.flatMap(board => layout.positions.map(position => {
+        const pattern = patch(board, position, tile);
         const key = matchKey(mixed ? pattern : pattern.map(color => inverse[color]), mixed);
         counts.set(key, (counts.get(key) ?? 0) + 1);
         return pattern;
@@ -198,7 +228,7 @@
       const answerLocations = new Map(correct.map((pattern, index) => [matchKey(pattern, mixed), answers[index]]));
 
       // Two visually similar options derived from the same near miss must both fail the board scan.
-      const sample = reflect(patch(originals[pairedBoard], reserved[pairedBoard][0]), mixed, random);
+      const sample = reflect(patch(originals[pairedBoard], reserved[pairedBoard][0], tile), mixed, random);
       const firstWrong = sample && makeOptionDistractor(sample, 2, mixed, random);
       const secondWrong = firstWrong && makeOptionDistractor(firstWrong, 1, mixed, random);
       if (!secondWrong) continue;
@@ -207,7 +237,7 @@
 
       const options = [...correct, firstWrong, secondWrong];
       const distractors = new Set(wrongKeys);
-      while (options.length < optionCount) {
+      for (let tries = 0; options.length < optionCount && tries < 160; tries++) {
         const source = distractors.size % 3 === 2 ? reflect(pick(windows, random), mixed, random) : pick(correct, random);
         const variant = source && makeOptionDistractor(source, pick([2, 3], random), mixed, random);
         if (!variant) continue;
@@ -216,6 +246,7 @@
         distractors.add(key);
         options.push(variant);
       }
+      if (options.length !== optionCount) continue;
 
       const shuffled = shuffle(options, random);
       const solutions = new Map();
@@ -225,6 +256,7 @@
       });
       return {originals, tiles: shuffled.map(patternRows), solutions};
     }
+    throw new Error('未生成符合设置的唯一解，请换个编号或调整尺寸。');
   }
 
   function seededRandom(seed) {
@@ -235,5 +267,5 @@
     };
   }
 
-  globalThis.MosaicPuzzle = Object.freeze({colors, boardSize, size, target, rankingFormats, generatePuzzle, seededRandom});
+  globalThis.MosaicPuzzle = Object.freeze({colors, boardSize, size, target, rankingFormats, dimensionsFit, generatePuzzle, seededRandom});
 })();

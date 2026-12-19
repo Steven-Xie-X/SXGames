@@ -39,7 +39,9 @@
     .shell { width: min(1300px, 100% - 56px); margin: auto; padding: 12px 0 48px; }
     html:fullscreen .shell, html.game-viewport-expanded .shell { width: calc(100% - 24px); }
     html.game-viewport-expanded .shell { min-height: 100dvh; }
-    .page-nav { margin-bottom: 14px; }
+    .page-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .top-toggle { min-height: 37px; white-space: nowrap; }
+    .compact-round { color: var(--muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .topbar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: start; gap: 10px; }
     .topbar-left, .topbar-right, .main-actions { display: flex; align-items: center; gap: 10px; }
     .topbar-right { justify-self: end; }
@@ -84,8 +86,8 @@
     .palette { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
     .pair { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); padding: 5px 8px; border-radius: 7px; font-size: 13px; color: var(--muted); }
     .swatch { width: 11px; height: 11px; border-radius: 3px; }
-    .dashboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; margin: 0 0 15px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 14px; background: #ffffffdb; box-shadow: var(--shadow); }
-    .metric { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin: 0; color: var(--muted); font-size: 13px; }
+    .dashboard { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; row-gap: 8px; margin: 0 0 15px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 14px; background: #ffffffdb; box-shadow: var(--shadow); }
+    .metric { display: flex; justify-content: center; align-items: baseline; gap: 6px; margin: 0; color: var(--muted); font-size: 13px; white-space: nowrap; }
     .metric + .metric { border-inline-start: 1px solid var(--line); }
     .metric dd { margin: 0; color: var(--ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .round-info { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: -3px 0 12px; text-align: center; }
@@ -118,14 +120,16 @@
     .marker-sample { display: inline-block; flex-shrink: 0; width: 13px; height: 13px; border: 2px var(--marker-style) var(--marker-color); border-radius: 3px; background: #18372f; }
     .preview { z-index: 3; border: 2px dashed #fff; background: #0d17252b; box-shadow: 0 0 0 1px #0d1725; }
     .preview.invalid { border-color: #ffb2af; }
-    .choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
-    .choices.paged { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 540px; margin-inline: auto; }
+    .choices { display: grid; grid-template-columns: repeat(var(--choice-columns, 5), minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
     .choice-modes, .choice-pagination { display: flex; align-items: center; gap: 5px; }
     .choice-modes button, .choice-pagination button {
       min-width: 42px; min-height: 36px; padding: 4px 9px; border: 1px solid var(--line);
       border-radius: 7px; background: var(--surface); color: var(--muted); font-size: 13px;
     }
     .choice-modes button[aria-pressed="true"], .choice-pagination button:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); background: #e2f3ea; }
+    .format-modes { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+    .format-modes button { min-height: 32px; padding: 4px 8px; white-space: nowrap; border-color: transparent; background: transparent; }
+    .format-modes button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: #fff; font-weight: 750; }
     .choice-pagination { justify-content: center; margin-top: 10px; }
     .choice-pagination button { font-size: 18px; }
     .page-number { min-width: 76px; font-size: 13px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
@@ -180,6 +184,7 @@
     .setting-switch:checked { background: #259d68; }
     .setting-switch:checked::before { left: 31px; }
     .puzzle-settings { display: grid; gap: 12px; padding: 16px 18px 18px; border-top: 1px solid var(--line); }
+    .practice-parameters { display: contents; }
     .parameter { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 6px 12px; font-weight: 700; }
     .parameter .note { font-weight: 400; }
     .parameter input { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 5px 10px; color: var(--ink); font: inherit; }
@@ -188,13 +193,14 @@
     .utility-body ol { margin: 0; padding-inline-start: 1.45em; }
     .utility-body li + li { margin-top: 6px; }
     .utility-input { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 6px 10px; color: var(--ink); font: inherit; }
-    .ranking-dialog { width: min(530px, calc(100% - 26px)); }
+    .ranking-dialog { width: min(660px, calc(100% - 26px)); }
     .ranking-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .ranking-account { margin-inline-end: auto; overflow-wrap: anywhere; }
     .ranking-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .ranking-table th, .ranking-table td { padding: 6px 5px; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
     .ranking-table th:first-child { width: 52px; }
-    .ranking-table th:last-child, .ranking-table td:last-child { width: 115px; text-align: right; font-variant-numeric: tabular-nums; }
+    .ranking-table :is(th, td):nth-child(3) { width: 104px; text-align: right; font-variant-numeric: tabular-nums; }
+    .ranking-table :is(th, td):last-child { width: 154px; text-align: right; font-variant-numeric: tabular-nums; }
     .answer-grids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
     .answer-board { position: relative; }
     .answer-locations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
@@ -207,6 +213,8 @@
       .panel { padding: 14px; }
       .boards { gap: 6px; }
       .board-card { padding: 5px; }
+      .dashboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .metric:nth-child(5) { border-inline-start: 0; }
     }
     @media (max-width: 760px) {
       .shell { width: calc(100% - 26px); padding-top: 16px; }
@@ -231,7 +239,11 @@
       .boards { display: block; max-width: 380px; margin: 10px auto 0; }
       .boards .board-card:not(.current) { display: none; }
       .to-options { display: inline-block; }
-      .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .choices { grid-template-columns: repeat(var(--choice-columns, 3), minmax(0, 1fr)); }
+      .ranking-table { font-size: 12px; }
+      .ranking-table th:first-child { width: 37px; }
+      .ranking-table :is(th, td):nth-child(3) { width: 77px; }
+      .ranking-table :is(th, td):last-child { width: 99px; }
       .answer-grids { grid-template-columns: minmax(0, 1fr); max-width: 380px; margin-inline: auto; }
     }
     @media (max-width: 435px) {
@@ -242,7 +254,12 @@
 </head>
 <body>
   <main class="shell">
-    <nav class="page-nav" aria-label="页面导航"><a class="back" href="./index.html"><span class="home-icon" aria-hidden="true">⌂</span>返回首页</a></nav>
+    <nav class="page-nav" aria-label="页面导航">
+      <a class="back" id="home-link" href="./index.html"><span class="home-icon" aria-hidden="true">⌂</span>返回首页</a>
+      <span class="compact-round" id="compact-round" hidden></span>
+      <button class="secondary top-toggle" id="toggle-top" type="button" aria-expanded="true" aria-controls="page-top">收起顶部</button>
+    </nav>
+    <div id="page-top">
     <header>
       <div class="topbar">
         <div class="topbar-left">
@@ -275,14 +292,24 @@
     </div>
     <dl class="dashboard" aria-label="本局题目">
       <div class="metric"><dt>盘面</dt><dd id="board-total">3</dd></div>
+      <div class="metric"><dt>盘面尺寸</dt><dd id="board-size-total">12 × 12</dd></div>
       <div class="metric"><dt>选项</dt><dd id="option-total">15</dd></div>
+      <div class="metric"><dt>选项尺寸</dt><dd id="option-size-total">5 × 5</dd></div>
       <div class="metric"><dt>配对目标</dt><dd id="answer-total">6</dd></div>
+      <div class="metric"><dt>反色</dt><dd id="rule-total">全反</dd></div>
+      <div class="metric"><dt>显示</dt><dd id="display-total">颜色</dd></div>
       <div class="metric"><dt>用时</dt><dd id="elapsed-time">00:00</dd></div>
     </dl>
     <div class="note round-info">
       <span class="round-mode" id="current-mode">练习模式</span>
+      <div class="choice-modes format-modes" id="challenge-format" role="group" aria-label="下一局挑战规格" hidden>
+        <button type="button" data-format="1x5" aria-pressed="false">1 图 5 选 2</button>
+        <button type="button" data-format="2x10" aria-pressed="false">2 图 10 选 4</button>
+        <button type="button" data-format="3x15" aria-pressed="true">3 图 15 选 6</button>
+      </div>
       <span id="challenge-info" role="status"></span>
       <button class="secondary" id="exit-challenge" type="button" hidden>退出挑战模式</button>
+    </div>
     </div>
     <div class="workspace">
       <div class="play">
@@ -358,6 +385,7 @@
       <label class="mode-toggle"><span aria-hidden="true">全反</span><input class="setting-switch" id="random-inversion" type="checkbox" role="switch" aria-label="随机反色" aria-describedby="inversion-help"><span aria-hidden="true">随机</span></label>
     </div>
     <form class="puzzle-settings" id="puzzle-settings">
+      <div class="practice-parameters" id="practice-parameters">
       <label class="parameter">
         <span>盘面数量<span class="note">1–6 幅，默认 3</span></span>
         <input id="board-count" name="board-count" type="number" min="1" max="6" value="3" required>
@@ -370,13 +398,23 @@
         <span>配对目标<span class="note">1–12 个，默认 6，至少保留 2 个干扰选项</span></span>
         <input id="answer-count" name="answer-count" type="number" min="1" max="12" value="6" required>
       </label>
+      </div>
+      <label class="parameter">
+        <span>盘面边长<span class="note">8–18 格，默认 12</span></span>
+        <input id="board-size" name="board-size" type="number" min="8" max="18" value="12" required>
+      </label>
+      <label class="parameter">
+        <span>选项边长<span class="note">3–7 格，默认 5</span></span>
+        <input id="option-size" name="option-size" type="number" min="3" max="7" value="5" required>
+      </label>
+      <p class="note" id="settings-message" role="status" hidden></p>
       <button class="primary" type="submit">应用此设置</button>
     </form>
   </dialog>
   <dialog class="panel answer-dialog settings-dialog" id="rules-dialog" aria-labelledby="rules-title">
     <header class="dialog-head"><h2 id="rules-title">游戏规则</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
     <div class="utility-body"><ol>
-      <li>按本局配对目标找出正确选项，并分别在原图中框出同方向的 5 × 5 区域。练习模式可以调整配对目标。</li>
+      <li>按本局配对目标找出正确选项，并在原图中框出同方向、同尺寸的区域。状态栏会显示尺寸和配对目标。</li>
       <li>先点选项，再点区域的左上格。定位后的选项会高亮。再点另一个左上格可以移动框，点已有框可重新选中它。双击或双点选项，或点「取消此框」，可以取消定位。</li>
       <li>全反模式下，每一格都要换成对应的另一种颜色或数字。</li>
       <li>随机模式下，每一格可以保持原值，也可以换成配对值。两种模式下，每张正确选项都只有一处匹配。</li>
@@ -416,16 +454,15 @@
         <button class="primary" id="rank-start" type="button">挑战模式</button>
         <button class="secondary" id="rank-exit" type="button" hidden>退出挑战模式</button>
       </div>
-      <label>榜单规格
-        <select class="utility-input" id="rank-format">
-          <option value="1x5">1 图 5 选 2</option>
-          <option value="2x10">2 图 10 选 4</option>
-          <option value="3x15" selected>3 图 15 选 6</option>
-        </select>
-      </label>
+      <div class="choice-modes format-modes" id="rank-format" role="group" aria-label="榜单规格">
+        <button type="button" data-format="1x5" aria-pressed="false">1 图 5 选 2</button>
+        <button type="button" data-format="2x10" aria-pressed="false">2 图 10 选 4</button>
+        <button type="button" data-format="3x15" aria-pressed="true">3 图 15 选 6</button>
+      </div>
+      <p class="note" id="ranking-dimensions"></p>
       <p class="note">按所选规格和反色规则分别排名。每人每榜保留服务器核验的最快成绩。</p>
       <p class="note" id="rank-status" role="status"></p>
-      <table class="ranking-table" aria-label="最快成绩"><thead><tr><th scope="col">名次</th><th scope="col">玩家</th><th scope="col">用时</th></tr></thead><tbody id="ranking-rows"></tbody></table>
+      <table class="ranking-table" aria-label="最快成绩"><thead><tr><th scope="col">名次</th><th scope="col">玩家</th><th scope="col">最佳用时</th><th scope="col">达成时间</th></tr></thead><tbody id="ranking-rows"></tbody></table>
     </div>
   </dialog>
   <dialog class="panel answer-dialog settings-dialog" id="account-dialog" aria-labelledby="account-title">
@@ -450,7 +487,8 @@
   <script src="./supabase-client.js" defer></script>
   <script src="./mosaic-online.js" defer></script>
   <script>
-    const {colors, boardSize, size, target, rankingFormats, generatePuzzle, seededRandom} = globalThis.MosaicPuzzle;
+    const {colors, boardSize: defaultBoardSize, size: defaultOptionSize, target, rankingFormats,
+      dimensionsFit, generatePuzzle, seededRandom} = globalThis.MosaicPuzzle;
     const digits = {R: 1, G: 6, Y: 2, P: 5, B: 3, O: 4};
     const colorStyle = getComputedStyle(document.documentElement);
     const fills = Object.fromEntries(colors.map(color => [color, colorStyle.getPropertyValue(`--${color}`).trim()]));
@@ -458,8 +496,8 @@
     const matrixObserver = new ResizeObserver(entries => {
       for (const {target: canvas, contentRect: rect} of entries) drawMatrix(canvas, rect);
     });
-    const optionsPerPage = 3;
-    const defaults = {boardCount: 3, optionCount: 15, answerCount: target};
+    let optionsPerPage = 5;
+    const defaults = {boardCount: 3, optionCount: 15, answerCount: target, boardSize: defaultBoardSize, optionSize: defaultOptionSize};
     const markerStyles = [
       ['#ffffff', 'solid'], ['#a8f4ff', 'dashed'], ['#fff181', 'solid'], ['#ffbbee', 'dashed'], ['#c7ffae', 'solid'], ['#ffd4a1', 'dotted'],
       ['#b7c9ff', 'solid'], ['#ffffff', 'dashed'], ['#94ffd9', 'dotted'], ['#ffc79e', 'solid'], ['#d9b7ff', 'dashed'], ['#fff181', 'dotted']
@@ -483,6 +521,8 @@
     const answerGrids = document.getElementById('answer-grids');
     const settingsDialog = document.getElementById('settings-dialog');
     const puzzleSettings = document.getElementById('puzzle-settings');
+    const practiceParameters = document.getElementById('practice-parameters');
+    const settingsMessage = document.getElementById('settings-message');
     const inversionSwitch = document.getElementById('random-inversion');
     const seedDialog = document.getElementById('seed-dialog');
     const seedInput = document.getElementById('seed-number');
@@ -492,9 +532,16 @@
     const boardCountInput = document.getElementById('board-count');
     const optionCountInput = document.getElementById('option-count');
     const answerCountInput = document.getElementById('answer-count');
+    const boardSizeInput = document.getElementById('board-size');
+    const optionSizeInput = document.getElementById('option-size');
     const boardTotal = document.getElementById('board-total');
     const optionTotal = document.getElementById('option-total');
     const answerTotal = document.getElementById('answer-total');
+    const boardSizeTotal = document.getElementById('board-size-total');
+    const optionSizeTotal = document.getElementById('option-size-total');
+    const ruleTotal = document.getElementById('rule-total');
+    const displayTotal = document.getElementById('display-total');
+    const boardHelp = document.getElementById('board-help');
     const numberMode = document.getElementById('number-mode');
     const rules = document.getElementById('mode-rules');
     const colorRules = rules.textContent;
@@ -525,8 +572,11 @@
     let puzzleCode;
     let sharedCode;
     let roundGoal = target;
+    let roundBoardSize = defaultBoardSize;
+    let roundOptionSize = defaultOptionSize;
     let challengeMode = null;
     let challengeFormat = '3x15';
+    let roundFormat = null;
     let challengeAbandoned = false;
     let roundMode = null;
     let ranked = null;
@@ -536,7 +586,12 @@
     let timerStop = null;
     let lastChoiceTap = null;
     const elapsedTime = document.getElementById('elapsed-time');
+    const compactRound = document.getElementById('compact-round');
+    const pageTop = document.getElementById('page-top');
+    const toggleTop = document.getElementById('toggle-top');
+    const homeLink = document.getElementById('home-link');
     const challengeInfo = document.getElementById('challenge-info');
+    const challengeFormatPicker = document.getElementById('challenge-format');
     const modeBadge = document.getElementById('current-mode');
     const exitChallenge = document.getElementById('exit-challenge');
     const newGame = document.getElementById('new-game');
@@ -555,7 +610,18 @@
 
     function updateTimer() {
       elapsedTime.textContent = formatTime(timerStop ?? (timerStart === null ? 0 : performance.now() - timerStart), timerStop !== null);
+      if (!compactRound.hidden) compactRound.textContent = `${modeBadge.textContent} · ${elapsedTime.textContent}`;
     }
+
+    toggleTop.addEventListener('click', () => {
+      const collapsed = !pageTop.hidden;
+      pageTop.hidden = collapsed;
+      homeLink.hidden = collapsed;
+      compactRound.hidden = !collapsed;
+      toggleTop.setAttribute('aria-expanded', !collapsed);
+      toggleTop.textContent = collapsed ? '展开顶部' : '收起顶部';
+      updateTimer();
+    });
 
     function updateRoundControls() {
       const ready = boards.length > 0;
@@ -567,11 +633,16 @@
       modeBadge.textContent = challengeMode ? '挑战模式' : '练习模式';
       modeBadge.classList.toggle('challenge', Boolean(challengeMode));
       exitChallenge.hidden = !challengeMode;
+      challengeFormatPicker.hidden = !challengeMode;
+      for (const button of challengeFormatPicker.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', button.dataset.format === challengeFormat);
+        button.disabled = startingChallenge;
+      }
       if (challengeMode) {
         const rule = challengeMode === 'random' ? '随机' : '全反';
-        const format = rankingFormats[challengeFormat].label;
+        const format = roundFormat && roundFormat !== challengeFormat ? `本局 ${rankingFormats[roundFormat].label} · ` : '';
         const state = ranked?.completed ? ` · 题目编号 ${puzzleCode ?? '—'}` : challengeAbandoned ? ' · 本局已放弃' : '';
-        challengeInfo.textContent = `${format} · ${rule}${state}`;
+        challengeInfo.textContent = `${format}${rule}${state}`;
       } else {
         challengeInfo.textContent = puzzleCode ? `题目编号 ${puzzleCode}` : '';
       }
@@ -580,7 +651,8 @@
       document.getElementById('empty-board').textContent = challengeMode
         ? '点击「开始游戏」随机生成挑战题。'
         : sharedCode ? '已收到分享题目，点击「指定编号」开始。' : '点击「随机新题」或「指定编号」开始。';
-      document.getElementById('board-help').hidden = !ready;
+      boardHelp.hidden = !ready;
+      updateTimer();
     }
 
     function element(tag, className, text) {
@@ -646,6 +718,7 @@
       colorPairs.hidden = enabled;
       numberPairs.hidden = !enabled;
       displayRule();
+      fitChoices();
       document.querySelectorAll('.matrix canvas').forEach(canvas => drawMatrix(canvas, canvas.getBoundingClientRect()));
     }
 
@@ -653,14 +726,18 @@
       const mode = roundMode ?? challengeMode ?? (randomInversion ? 'random' : 'full');
       inversionSwitch.checked = mode === 'random';
       inversionSwitch.disabled = Boolean(challengeMode);
+      const area = `${roundOptionSize} × ${roundOptionSize}`;
+      ruleTotal.textContent = mode === 'random' ? '随机' : '全反';
+      displayTotal.textContent = showNumbers ? '数字' : '颜色';
+      boardHelp.textContent = `点击左上格框选，再点可移动。鼠标也可拖出 ${area} 的框。`;
       if (mode === 'random') {
         rules.textContent = showNumbers
-          ? '随机模式下，每格数字可以保持原值或换成配对数字。请在原图上框出同方向的 5 × 5 区域。'
-          : '随机模式下，每格可以保持原色或换成配对色。请在原图上框出同方向的 5 × 5 区域。';
+          ? `随机模式下，每格数字可以保持原值或换成配对数字。请在原图上框出同方向的 ${area} 区域。`
+          : `随机模式下，每格可以保持原色或换成配对色。请在原图上框出同方向的 ${area} 区域。`;
       } else {
         rules.textContent = showNumbers
-          ? '全反模式下，每格都要换成配对数字。请在原图上框出同方向的 5 × 5 区域。'
-          : colorRules;
+          ? `全反模式下，每格都要换成配对数字。请在原图上框出同方向的 ${area} 区域。`
+          : colorRules.replace('5 × 5', area);
       }
     }
 
@@ -684,13 +761,32 @@
       });
       allChoices.setAttribute('aria-pressed', !paged);
       pagedChoices.setAttribute('aria-pressed', paged);
-      choicesRoot.classList.toggle('paged', paged);
       pagination.hidden = !paged;
       const pages = Math.ceil(choices.length / optionsPerPage);
       pageNumber.textContent = `第 ${choicePage + 1} / ${pages} 页`;
       previousChoices.disabled = choicePage === 0;
       nextChoices.disabled = choicePage >= pages - 1;
     }
+
+    function fitChoices() {
+      const width = choicesRoot.clientWidth;
+      if (!width) return;
+      const gap = 9;
+      const maximum = mobile.matches ? 3 : 5;
+      const cell = mobile.matches ? (showNumbers ? 16 : 14) : (showNumbers ? 19 : 16);
+      const minimum = Math.max(mobile.matches ? 65 : 88, roundOptionSize * cell + 15);
+      const columns = Math.min(maximum, Math.max(1, Math.floor((width + gap) / (minimum + gap))));
+      if (columns === optionsPerPage) return;
+      const first = choicePage * optionsPerPage;
+      const anchor = active !== null && active >= first && active < first + optionsPerPage ? active : first;
+      optionsPerPage = columns;
+      choicesRoot.style.setProperty('--choice-columns', columns);
+      choicePage = Math.floor(Math.min(Math.max(0, choices.length - 1), anchor) / columns);
+      renderChoicePage();
+    }
+
+    const choiceSizeObserver = new ResizeObserver(fitChoices);
+    choiceSizeObserver.observe(choicesRoot);
 
     function activate(option, keyboard = false, scroll = true) {
       if (active === option) {
@@ -714,7 +810,7 @@
 
     function frameAt(board, {row, col}) {
       return [...placements].reverse().find(([, frame]) => frame.board === board && row >= frame.row &&
-        row < frame.row + size && col >= frame.col && col < frame.col + size)?.[0];
+        row < frame.row + roundOptionSize && col >= frame.col && col < frame.col + roundOptionSize)?.[0];
     }
 
     function removeFrame(option, focusChoice = false) {
@@ -735,9 +831,9 @@
         status.textContent = '请先从下方的选项中选择一张图。';
         return;
       }
-      if (box.width !== size || box.height !== size) {
-        status.textContent = '请框出完整的 5 × 5 区域。';
-        boardStatus.textContent = '请框出完整的 5 × 5 区域。';
+      if (box.width !== roundOptionSize || box.height !== roundOptionSize) {
+        status.textContent = `请框出完整的 ${roundOptionSize} × ${roundOptionSize} 区域。`;
+        boardStatus.textContent = status.textContent;
         return;
       }
       const option = active;
@@ -770,12 +866,13 @@
       tabsRoot.append(tab);
       tabs.push(tab);
 
-      const lastStart = rows.length - size;
+      const tile = roundOptionSize;
+      const lastStart = rows.length - tile;
       const keys = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]};
       let pointer = null;
       let cursor = {row: 0, col: 0};
       const label = () => grid.setAttribute('aria-label', `图 ${index + 1}，第 ${cursor.row + 1} 行第 ${cursor.col + 1} 列。方向键移动框，回车确认。`);
-      const snap = cell => ({row: Math.min(cell.row, lastStart), col: Math.min(cell.col, lastStart), width: size, height: size});
+      const snap = cell => ({row: Math.min(cell.row, lastStart), col: Math.min(cell.col, lastStart), width: tile, height: tile});
       const cellAt = event => {
         const rect = grid.getBoundingClientRect();
         const cellIndex = fraction => Math.floor(Math.min(.99999, Math.max(0, fraction)) * rows.length);
@@ -787,7 +884,7 @@
       });
       const showPreview = box => {
         preview.hidden = false;
-        preview.classList.toggle('invalid', box.width !== size || box.height !== size);
+        preview.classList.toggle('invalid', box.width !== tile || box.height !== tile);
         setRect(preview, box, rows.length);
       };
       label();
@@ -901,7 +998,7 @@
 
     function markArea(grid, location, index) {
       const marker = markerElement('div', 'box', index);
-      setRect(marker, {...location, width: size, height: size}, boardSize);
+      setRect(marker, {...location, width: roundOptionSize, height: roundOptionSize}, roundBoardSize);
       grid.append(marker);
       return marker;
     }
@@ -1052,30 +1149,39 @@
     function puzzleUrl() {
       const url = new URL(location.href);
       url.search = new URLSearchParams({code: puzzleCode, boards: boards.length, options: choices.length,
-        answers: roundGoal, mode: roundMode});
+        answers: roundGoal, board_size: roundBoardSize, option_size: roundOptionSize, mode: roundMode});
       url.hash = '';
       return url.href;
     }
 
     function newPuzzle(message, code = codeFromSeed(Math.floor(Math.random() * 36 ** 6))) {
-      const puzzle = generatePuzzle(parameters, randomInversion, seededRandom(parseInt(code, 36)));
+      let puzzle;
+      try {
+        puzzle = generatePuzzle(parameters, randomInversion, seededRandom(parseInt(code, 36)));
+      } catch (error) {
+        status.textContent = error.message;
+        return;
+      }
       loadRound(puzzle, message, {code, mode: randomInversion ? 'random' : 'full'});
       if (location.search) {
         try { history.replaceState(null, '', puzzleUrl()); } catch {}
       }
     }
 
-    function loadRound(puzzle, message, {code = null, mode = null, attempt = null} = {}) {
+    function loadRound(puzzle, message, {code = null, mode = null, format = null, attempt = null} = {}) {
       roundVersion++;
       boards = puzzle.originals;
       choices = puzzle.tiles;
       solutions = puzzle.solutions;
-      const settings = challengeMode ? rankingFormats[challengeFormat] : parameters;
+      const settings = challengeMode ? {...parameters, ...rankingFormats[challengeFormat]} : parameters;
       roundGoal = puzzle.answerCount ?? (!attempt && choices.length ? solutions.size : settings.answerCount);
+      roundBoardSize = boards[0]?.length ?? settings.boardSize;
+      roundOptionSize = choices[0]?.length ?? settings.optionSize;
       puzzleCode = code;
       ranked = attempt;
       challengeAbandoned = false;
       roundMode = mode;
+      roundFormat = format;
       timerStart = boards.length ? performance.now() : null;
       timerStop = null;
       lastChoiceTap = null;
@@ -1090,6 +1196,8 @@
       boardTotal.textContent = boards.length || settings.boardCount;
       optionTotal.textContent = choices.length || settings.optionCount;
       answerTotal.textContent = roundGoal;
+      boardSizeTotal.textContent = `${roundBoardSize} × ${roundBoardSize}`;
+      optionSizeTotal.textContent = `${roundOptionSize} × ${roundOptionSize}`;
       progress.max = roundGoal;
       if (slots.length !== roundGoal) {
         slots.length = 0;
@@ -1107,6 +1215,7 @@
       updateTimer();
       updateRoundControls();
       displayRule();
+      fitChoices();
     }
 
     function clearRound(message) {
@@ -1122,12 +1231,12 @@
       updateRoundControls();
       status.textContent = '正在准备挑战题…';
       try {
-        const puzzle = await globalThis.MosaicOnline.play('start', {mode, format});
+        const puzzle = await globalThis.MosaicOnline.play('start', {mode, format, boardSize: parameters.boardSize, optionSize: parameters.optionSize});
         if (roundVersion !== version) {
           globalThis.MosaicOnline.play('abandon', {id: puzzle.id}).catch(() => {});
           return;
         }
-        loadRound({...puzzle, solutions: new Map()}, '挑战已开始，计时中。', {mode, attempt: {id: puzzle.id}});
+        loadRound({...puzzle, solutions: new Map()}, '挑战已开始，计时中。', {mode, format, attempt: {id: puzzle.id}});
       } catch (error) {
         if (roundVersion === version) status.textContent = error.message;
       } finally {
@@ -1139,6 +1248,7 @@
     globalThis.MosaicGame = {
       formatTime,
       isChallenge: () => challengeMode !== null,
+      rankingDimensions: () => ({boardSize: parameters.boardSize, optionSize: parameters.optionSize}),
       enterChallenge(mode, format = '3x15') {
         challengeMode = mode;
         challengeFormat = format;
@@ -1165,6 +1275,17 @@
     };
 
     exitChallenge.addEventListener('click', () => globalThis.MosaicGame.leaveChallenge());
+    challengeFormatPicker.addEventListener('click', event => {
+      const button = event.target.closest('button[data-format]');
+      if (!button || !challengeMode || startingChallenge || button.dataset.format === challengeFormat) return;
+      challengeFormat = button.dataset.format;
+      if (boards.length) {
+        updateRoundControls();
+        status.textContent = '已选好下一局的挑战规格。';
+      } else {
+        clearRound('已选择挑战规格，点击「开始游戏」出题。');
+      }
+    });
     document.getElementById('finish-frame').addEventListener('click', () => {
       const option = active;
       active = null;
@@ -1267,27 +1388,33 @@
       boardCountInput.value = parameters.boardCount;
       optionCountInput.value = parameters.optionCount;
       answerCountInput.value = parameters.answerCount;
-      answerCountInput.setCustomValidity('');
-      puzzleSettings.hidden = Boolean(challengeMode);
+      boardSizeInput.value = parameters.boardSize;
+      optionSizeInput.value = parameters.optionSize;
+      settingsMessage.hidden = true;
+      practiceParameters.hidden = Boolean(challengeMode);
       displayRule();
       settingsDialog.showModal();
     });
     function validParameters(value) {
       return [[value?.boardCount, boardCountInput], [value?.optionCount, optionCountInput], [value?.answerCount, answerCountInput]]
         .every(([count, input]) => Number.isInteger(count) && count >= Number(input.min) && count <= Number(input.max))
-        && value.answerCount <= value.optionCount - 2;
+        && value.answerCount <= value.optionCount - 2
+        && dimensionsFit(value.boardSize, value.optionSize, Math.ceil(value.answerCount / value.boardCount));
     }
-    [optionCountInput, answerCountInput].forEach(input => input.addEventListener('input', () => answerCountInput.setCustomValidity('')));
+    puzzleSettings.addEventListener('input', () => { settingsMessage.hidden = true; });
     puzzleSettings.addEventListener('submit', event => {
       event.preventDefault();
-      const next = {boardCount: boardCountInput.valueAsNumber, optionCount: optionCountInput.valueAsNumber, answerCount: answerCountInput.valueAsNumber};
-      if (challengeMode) return;
+      const practice = challengeMode ? parameters : {boardCount: boardCountInput.valueAsNumber,
+        optionCount: optionCountInput.valueAsNumber, answerCount: answerCountInput.valueAsNumber};
+      const next = {...practice, boardSize: boardSizeInput.valueAsNumber, optionSize: optionSizeInput.valueAsNumber};
       if (!validParameters(next)) {
-        answerCountInput.setCustomValidity('选项数量至少比配对目标多 2 个。');
-        answerCountInput.reportValidity();
+        settingsMessage.textContent = next.answerCount > next.optionCount - 2
+          ? '选项数量至少比配对目标多 2 个。'
+          : '盘面边长至少是选项边长的两倍，并需要容纳本局的配对目标和干扰区。';
+        settingsMessage.hidden = false;
         return;
       }
-      const changed = next.boardCount !== parameters.boardCount || next.optionCount !== parameters.optionCount || next.answerCount !== parameters.answerCount;
+      const changed = Object.keys(defaults).some(key => next[key] !== parameters[key]);
       parameters = next;
       try { localStorage.setItem('sxgames.mosaic.parameters', JSON.stringify(next)); } catch {}
       settingsDialog.close();
@@ -1374,7 +1501,8 @@
     const requestedCode = normalizeCode(query.get('code')) ?? legacyCode;
     if (requestedCode) {
       const requested = {boardCount: Number(query.get('boards')), optionCount: Number(query.get('options')),
-        answerCount: Number(query.get('answers') ?? target)};
+        answerCount: Number(query.get('answers') ?? target), boardSize: Number(query.get('board_size') ?? defaultBoardSize),
+        optionSize: Number(query.get('option_size') ?? defaultOptionSize)};
       if (validParameters(requested)) parameters = requested;
       if (['full', 'random'].includes(query.get('mode'))) randomInversion = query.get('mode') === 'random';
       sharedCode = requestedCode;
