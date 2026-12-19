@@ -36,22 +36,35 @@
     button:disabled { cursor: default; opacity: .46; }
     :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
     [hidden] { display: none !important; }
-    .shell { width: min(1240px, 100% - 56px); margin: auto; padding: 26px 0 48px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
-    .topbar-left, .topbar-actions { display: flex; align-items: center; gap: 10px; }
-    .back { color: var(--muted); text-decoration: none; }
+    .shell { width: min(1300px, 100% - 56px); margin: auto; padding: 12px 0 48px; }
+    .page-nav { margin-bottom: 14px; }
+    .topbar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: start; gap: 10px; }
+    .topbar-left, .topbar-right, .main-actions { display: flex; align-items: center; gap: 10px; }
+    .topbar-right { justify-self: end; }
+    .back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 13px; background: #ffffff80; color: var(--ink); text-decoration: none; }
     .back:hover { color: var(--teal); }
-    .icon-button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+    .home-icon { font: 25px/.85 system-ui, sans-serif; }
+    .icon-button { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1px solid var(--line); border-radius: 17px; background: #ffffffad; }
     .icon-button:hover { border-color: currentColor; }
-    .settings-trigger { color: var(--ink); font: 22px/1 "Segoe UI Symbol", system-ui, sans-serif; }
+    .settings-trigger { color: var(--ink); font: 26px/1 "Segoe UI Symbol", system-ui, sans-serif; }
+    .help-icon { width: 21px; height: 21px; border: 2px solid currentColor; border-radius: 50%; font-size: 13px; font-weight: 800; line-height: 17px; text-align: center; }
+    .link-icon { display: block; position: relative; width: 23px; height: 17px; transform: rotate(-42deg); }
+    .link-icon::before, .link-icon::after { content: ''; position: absolute; top: 4px; width: 13px; height: 9px; border: 2px solid currentColor; border-radius: 7px; }
+    .link-icon::before { left: 0; }
+    .link-icon::after { right: 0; }
     .answer-trigger { color: #815313; }
     .bulb { position: relative; display: block; width: 15px; height: 15px; margin-top: -4px; border: 2px solid currentColor; border-radius: 50% 50% 42% 42%; }
     .bulb::after { content: ''; position: absolute; bottom: -6px; left: 3px; width: 5px; height: 3px; border-block: 1px solid currentColor; }
-    .hero { display: grid; justify-items: center; gap: 14px; padding-bottom: 24px; text-align: center; }
+    .title-center { text-align: center; }
+    .subtitle { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; letter-spacing: .16em; }
+    .main-actions { justify-content: center; margin: 10px 0 12px; }
+    .main-actions button { flex: 0 1 185px; min-height: 48px; border-radius: 12px; }
+    .main-actions .specify { border-color: #b9d8e8; background: #e0f0f8; color: #174759; }
+    .hero { display: grid; justify-items: center; gap: 8px; padding-bottom: 17px; text-align: center; }
     h1, h2, p, figure { margin: 0; }
     h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.16; letter-spacing: .035em; }
     h2 { font-size: 21px; line-height: 1.3; }
-    .intro { max-width: 42em; margin-top: 11px; color: var(--muted); }
+    .intro { max-width: 43em; color: var(--muted); }
     .palette { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
     .pair { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); padding: 5px 8px; border-radius: 7px; font-size: 13px; color: var(--muted); }
     .swatch { width: 11px; height: 11px; border-radius: 3px; }
@@ -95,6 +108,8 @@
     .choice { display: grid; gap: 6px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 7px; }
     .choice:hover:not(:disabled), .choice[aria-pressed="true"] { border-color: var(--teal); }
     .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--teal); }
+    .choice.revealed { border-color: var(--teal); }
+    .choice-label .revealed-badge { border-radius: 4px; background: #deefe7; padding: 0 4px; color: #155947; }
     .choice.placed .choice-label { color: var(--teal); }
     .choice.correct { border-color: var(--teal); }
     .choice.incorrect, .choice.incorrect .choice-label { border-color: var(--error); color: var(--error); }
@@ -127,22 +142,32 @@
     .settings-dialog { width: min(440px, calc(100% - 26px)); }
     .dialog-head { position: sticky; z-index: 4; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
     .dialog-head form { margin: 0; }
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; cursor: pointer; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 18px; }
+    .setting-row + .setting-row { border-top: 1px solid var(--line); }
     .setting-row strong, .setting-row .note { display: block; }
-    .setting-switch { appearance: none; position: relative; flex: none; width: 46px; height: 26px; margin: 0; border: 1px solid #76958a; border-radius: 20px; background: #dcebe3; cursor: pointer; }
-    .setting-switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #54776a; }
-    .setting-switch:checked { background: var(--teal); border-color: var(--teal); }
-    .setting-switch:checked::before { left: 23px; background: #fff; }
+    .mode-toggle { display: grid; grid-template-columns: minmax(42px, 1fr) 56px minmax(42px, 1fr); align-items: center; gap: 6px; cursor: pointer; }
+    .mode-toggle span { border-radius: 6px; padding: 3px 6px; color: var(--muted); font-size: 13px; text-align: center; white-space: nowrap; }
+    .mode-toggle:not(:has(:checked)) span:first-child { background: #e0eeff; color: #1b57a5; font-weight: 800; }
+    .mode-toggle:has(:checked) span:last-child { background: #dcf5e7; color: #185c3e; font-weight: 800; }
+    .setting-switch { appearance: none; position: relative; width: 56px; height: 29px; margin: 0; border: 0; border-radius: 20px; background: #397be0; cursor: pointer; }
+    .setting-switch::before { content: ''; position: absolute; top: 4px; left: 4px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #14273930; }
+    .setting-switch:checked { background: #259d68; }
+    .setting-switch:checked::before { left: 31px; }
     .puzzle-settings { display: grid; gap: 12px; padding: 16px 18px 18px; border-top: 1px solid var(--line); }
     .parameter { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 6px 12px; font-weight: 700; }
     .parameter .note { font-weight: 400; }
     .parameter input { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 5px 10px; color: var(--ink); font: inherit; }
     .puzzle-settings .primary { justify-self: end; }
+    .utility-body { display: grid; gap: 12px; padding: 17px 18px 20px; }
+    .utility-body ol { margin: 0; padding-inline-start: 1.45em; }
+    .utility-body li + li { margin-top: 6px; }
+    .utility-input { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 6px 10px; color: var(--ink); font: inherit; }
     .answer-grids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
     .answer-board { position: relative; }
-    .answer-locations { margin: 9px 0 1px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
-    .answer-locations li { display: flex; justify-content: center; align-items: center; gap: 6px; text-align: center; }
-    .answer-locations li + li { margin-top: 3px; }
+    .answer-locations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .answer-choice { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--muted); font-size: 11px; text-align: center; }
+    .answer-choice strong { display: flex; align-items: center; gap: 4px; color: var(--ink); }
+    .answer-tile { width: min(100%, 65px); }
     @media (max-width: 1020px) {
       .shell { width: calc(100% - 36px); }
       .workspace { grid-template-columns: minmax(0, 1fr) 254px; gap: 12px; }
@@ -153,11 +178,19 @@
     @media (max-width: 760px) {
       .shell { width: calc(100% - 26px); padding-top: 16px; }
       .hero { gap: 12px; padding-bottom: 16px; }
-      .topbar { margin-bottom: 12px; }
+      .topbar-left, .topbar-right { gap: 5px; }
+      .icon-button { width: 39px; height: 41px; border-radius: 11px; }
+      .page-nav { margin-bottom: 10px; }
       .workspace { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
     @media (max-width: 540px) {
+      .topbar { gap: 5px; }
+      h1 { font-size: clamp(22px, 7vw, 32px); }
+      .subtitle { letter-spacing: .025em; font-size: 9px; }
+      .icon-button { width: 33px; height: 36px; }
+      .main-actions button { flex-basis: 132px; min-height: 42px; }
+      .setting-row { flex-wrap: wrap; justify-content: space-between; }
       .board-tabs { display: flex; gap: 7px; margin-top: 12px; }
       .board-tab { flex: 1; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); min-height: 38px; }
       .board-tab[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); background: #e2f3ea; }
@@ -171,21 +204,26 @@
 </head>
 <body>
   <main class="shell">
-    <div class="topbar">
-      <div class="topbar-left">
-        <button class="icon-button settings-trigger" id="show-settings" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">&#x2699;&#xFE0E;</span></button>
-        <a class="back" href="./index.html">← 返回游戏首页</a>
+    <nav class="page-nav" aria-label="页面导航"><a class="back" href="./index.html"><span class="home-icon" aria-hidden="true">⌂</span>返回首页</a></nav>
+    <header>
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button settings-trigger" id="show-settings" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">&#x2699;&#xFE0E;</span></button>
+          <button class="icon-button" id="show-rules" type="button" aria-label="游戏规则" title="游戏规则" aria-haspopup="dialog" aria-controls="rules-dialog"><span class="help-icon" aria-hidden="true">?</span></button>
+        </div>
+        <div class="title-center"><h1>马赛克之谜</h1><span class="subtitle">MOSAIC MYSTERY · 图案配对</span></div>
+        <div class="topbar-right">
+          <button class="icon-button" id="show-share" type="button" aria-label="分享本题" title="分享本题" aria-haspopup="dialog" aria-controls="share-dialog"><span class="link-icon" aria-hidden="true"></span></button>
+          <button class="icon-button answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
+        </div>
       </div>
-      <div class="topbar-actions">
-        <button class="primary new-game" id="new-game" type="button">换一题</button>
-        <button class="icon-button answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
+      <div class="main-actions">
+        <button class="primary new-game" id="new-game" type="button">随机新题</button>
+        <button class="secondary specify" id="show-seed" type="button" aria-haspopup="dialog" aria-controls="seed-dialog">指定编号</button>
       </div>
-    </div>
-    <header class="hero">
-      <div>
-        <h1>马赛克之谜</h1>
-        <p class="intro" id="mode-rules">找到反色图案，在原图上框出对应的 5 × 5 区域。颜色逐格互换，方向保持一致。</p>
-      </div>
+    </header>
+    <div class="hero">
+      <p class="intro" id="mode-rules">找到反色图案，在原图上框出对应的 5 × 5 区域。颜色逐格互换，方向保持一致。</p>
       <div class="palette" id="color-pairs" aria-label="反色对应关系">
         <span class="pair"><i class="swatch" style="background:var(--R)" aria-hidden="true"></i>红 ↔ 绿<i class="swatch" style="background:var(--G)" aria-hidden="true"></i></span>
         <span class="pair"><i class="swatch" style="background:var(--Y)" aria-hidden="true"></i>黄 ↔ 紫<i class="swatch" style="background:var(--P)" aria-hidden="true"></i></span>
@@ -194,7 +232,7 @@
       <div class="palette" id="number-pairs" aria-label="数字对应关系" hidden>
         <span class="pair">1 ↔ 6</span><span class="pair">2 ↔ 5</span><span class="pair">3 ↔ 4</span>
       </div>
-    </header>
+    </div>
     <dl class="dashboard" aria-label="本局题目">
       <div class="metric"><dt>盘面</dt><dd id="board-total">3</dd></div>
       <div class="metric"><dt>选项</dt><dd id="option-total">15</dd></div>
@@ -260,10 +298,14 @@
       <h2 id="settings-title">设置</h2>
       <form method="dialog"><button class="secondary" type="submit">关闭</button></form>
     </header>
-    <label class="setting-row">
-      <span><strong id="number-mode-label">数字模式</strong><span class="note" id="number-mode-help">用数字显示方格。1 ↔ 6，2 ↔ 5，3 ↔ 4。</span></span>
-      <input class="setting-switch" id="number-mode" type="checkbox" role="switch" aria-labelledby="number-mode-label" aria-describedby="number-mode-help" autofocus>
-    </label>
+    <div class="setting-row">
+      <span><strong>显示方式</strong><span class="note" id="number-mode-help">切换后保留本题和作答。</span></span>
+      <label class="mode-toggle"><span aria-hidden="true">颜色</span><input class="setting-switch" id="number-mode" type="checkbox" role="switch" aria-label="数字显示" aria-describedby="number-mode-help" autofocus><span aria-hidden="true">数字</span></label>
+    </div>
+    <div class="setting-row">
+      <span><strong>反色规则</strong><span class="note" id="inversion-help">切换后生成新题。</span></span>
+      <label class="mode-toggle"><span aria-hidden="true">全反</span><input class="setting-switch" id="random-inversion" type="checkbox" role="switch" aria-label="随机反色" aria-describedby="inversion-help"><span aria-hidden="true">随机</span></label>
+    </div>
     <form class="puzzle-settings" id="puzzle-settings">
       <label class="parameter">
         <span>盘面数量<span class="note">1–6 幅，默认 3</span></span>
@@ -275,6 +317,32 @@
       </label>
       <button class="primary" type="submit">应用并出题</button>
     </form>
+  </dialog>
+  <dialog class="panel answer-dialog settings-dialog" id="rules-dialog" aria-labelledby="rules-title">
+    <header class="dialog-head"><h2 id="rules-title">游戏规则</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
+    <div class="utility-body"><ol>
+      <li>从选项中找出 6 张图案，并分别在原图中框出同方向的 5 × 5 区域。</li>
+      <li>全反模式下，每一格都要换成对应的另一种颜色或数字。</li>
+      <li>随机模式下，每一格可以保持原值，也可以换成配对值。两种模式下，每张正确选项都只有一处匹配。</li>
+    </ol></div>
+  </dialog>
+  <dialog class="panel answer-dialog settings-dialog" id="seed-dialog" aria-labelledby="seed-title">
+    <header class="dialog-head"><h2 id="seed-title">指定编号</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
+    <form class="utility-body" id="seed-form">
+      <label for="seed-number">题目编号（1–999999999）</label>
+      <input class="utility-input" id="seed-number" type="number" min="1" max="999999999" inputmode="numeric" required autofocus>
+      <p class="note">相同编号与相同出题设置会生成同一道题。</p>
+      <button class="primary" type="submit">开始此题</button>
+    </form>
+  </dialog>
+  <dialog class="panel answer-dialog settings-dialog" id="share-dialog" aria-labelledby="share-title">
+    <header class="dialog-head"><h2 id="share-title">分享本题</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
+    <div class="utility-body">
+      <label for="share-link" id="share-seed">题目链接</label>
+      <input class="utility-input" id="share-link" type="url" readonly>
+      <button class="primary" id="copy-link" type="button">复制链接</button>
+      <p class="note" id="share-status" role="status" hidden></p>
+    </div>
   </dialog>
   <script>
     const inverse = {R: 'G', G: 'R', Y: 'P', P: 'Y', B: 'O', O: 'B'};
@@ -291,6 +359,7 @@
     const target = 6;
     const optionsPerPage = 3;
     const defaults = {boardCount: 3, optionCount: 15};
+    const colorPair = {R: 'a', G: 'a', Y: 'b', P: 'b', B: 'c', O: 'c'};
     const offsets = Array.from({length: size * size}, (_, index) => index);
     const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
     const markerStyles = [['#ffffff', 'solid'], ['#a8f4ff', 'dashed'], ['#fff181', 'solid'], ['#ffbbee', 'dashed'], ['#c7ffae', 'solid'], ['#ffd4a1', 'dotted']];
@@ -301,6 +370,9 @@
     const reservedWindows = positions.map(origin => ({
       origin, available: positions.filter(other => overlap(origin, other) === 0)
     }));
+    const pairedWindows = reservedWindows.flatMap(({origin, available}) => available.map(second => ({
+      regions: [origin, second], available: available.filter(other => overlap(other, second) === 0)
+    })).filter(window => window.available.length >= target));
     const placements = new Map();
     const boardViews = [];
     const choiceViews = [];
@@ -320,6 +392,12 @@
     const answerGrids = document.getElementById('answer-grids');
     const settingsDialog = document.getElementById('settings-dialog');
     const puzzleSettings = document.getElementById('puzzle-settings');
+    const inversionSwitch = document.getElementById('random-inversion');
+    const seedDialog = document.getElementById('seed-dialog');
+    const seedInput = document.getElementById('seed-number');
+    const shareDialog = document.getElementById('share-dialog');
+    const shareLink = document.getElementById('share-link');
+    const shareStatus = document.getElementById('share-status');
     const boardCountInput = document.getElementById('board-count');
     const optionCountInput = document.getElementById('option-count');
     const boardTotal = document.getElementById('board-total');
@@ -346,17 +424,20 @@
     let paged = false;
     let choicePage = 0;
     let showNumbers = false;
+    let randomInversion = false;
     let results = null;
+    let answerRevealed = false;
     let parameters = defaults;
+    let puzzleSeed;
 
-    function pick(items) {
-      return items[Math.floor(Math.random() * items.length)];
+    function pick(items, random) {
+      return items[Math.floor(random() * items.length)];
     }
 
-    function shuffle(items) {
+    function shuffle(items, random) {
       const shuffled = items.slice();
       for (let index = shuffled.length - 1; index > 0; index--) {
-        const swap = Math.floor(Math.random() * (index + 1));
+        const swap = Math.floor(random() * (index + 1));
         [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
       }
       return shuffled;
@@ -391,28 +472,28 @@
       return true;
     }
 
-    function fillArea(board, origin, width, preferred = [], altered = new Set()) {
+    function fillArea(board, origin, width, random, preferred = [], altered = new Set(), mixed = false) {
       for (let y = origin.row; y < origin.row + width; y++) board[y].fill(null, origin.col, origin.col + width);
-      let changed = 0;
       for (let index = 0; index < width * width; index++) {
         const row = origin.row + Math.floor(index / width);
         const col = origin.col + index % width;
         const source = preferred[index];
         const preserve = source && !altered.has(index) && colorFits(board, row, col, source);
-        const color = preserve ? source : shuffle(colors).find(candidate =>
-          candidate !== source && colorFits(board, row, col, candidate));
-        board[row][col] = color;
-        if (source && source !== color) changed++;
+        if (preserve) {
+          board[row][col] = source;
+          continue;
+        }
+        const candidates = shuffle(colors, random).filter(color => color !== source && colorFits(board, row, col, color));
+        board[row][col] = candidates.find(color => !mixed || inverse[source] !== color) ?? candidates[0];
       }
-      return changed;
     }
 
     function overlap(a, b) {
       return Math.max(0, size - Math.abs(a.row - b.row)) * Math.max(0, size - Math.abs(a.col - b.col));
     }
 
-    function spread(candidates, count, board) {
-      const pool = shuffle(candidates);
+    function spread(candidates, count, board, random) {
+      const pool = shuffle(candidates, random);
       const chosen = [];
       while (chosen.length < count) {
         let best = 0;
@@ -429,79 +510,123 @@
       return chosen;
     }
 
-    function addBoardDistractor(board, position, sources) {
-      let closest;
-      let bestDistance = Infinity;
-      for (let attempt = 0; attempt < 12; attempt++) {
-        const source = pick(sources);
-        const edits = new Set(shuffle(offsets).slice(0, 3));
-        const distance = fillArea(board, position, size, source, edits);
-        if (distance < bestDistance) {
-          closest = patch(board, position);
-          bestDistance = distance;
-        }
-        if (distance <= 5) return;
-      }
-      for (let y = 0; y < size; y++) {
-        board[position.row + y].splice(position.col, size, ...closest.slice(y * size, (y + 1) * size));
-      }
+    function matchKey(pattern, mixed) {
+      return mixed ? pattern.map(color => colorPair[color]).join('') : pattern.join('');
     }
 
-    function makeOptionDistractor(source) {
+    function addBoardDistractor(board, position, source, mixed, random) {
+      const wanted = matchKey(source, mixed);
+      for (let attempt = 0; attempt < 18; attempt++) {
+        const edits = new Set(shuffle(offsets, random).slice(0, 3));
+        fillArea(board, position, size, random, source, edits, mixed);
+        const actual = matchKey(patch(board, position), mixed);
+        const differences = offsets.filter(index => wanted[index] !== actual[index]).length;
+        if (differences >= 3 && differences <= 6) return true;
+      }
+      return false;
+    }
+
+    function reflect(source, mixed, random) {
+      if (!mixed) return source.map(color => inverse[color]);
       const rows = patternRows(source);
-      for (const index of shuffle(offsets).slice(0, pick([2, 3]))) {
+      const order = shuffle(offsets, random);
+      const flip = index => {
         const row = Math.floor(index / size);
         const col = index % size;
-        rows[row][col] = shuffle(colors).find(color => color !== rows[row][col] && colorFits(rows, row, col, color));
+        const color = inverse[source[index]];
+        if (!colorFits(rows, row, col, color)) return false;
+        rows[row][col] = color;
+        return true;
+      };
+      let flipped = 0;
+      for (const index of order) {
+        if (flipped < offsets.length - 1 && random() < .5 && flip(index)) flipped++;
       }
+      if (!flipped && !order.some(flip)) return null;
       return rows.flat();
     }
 
-    function generatePuzzle({boardCount, optionCount} = parameters) {
+    function makeOptionDistractor(source, edits, mixed, random) {
+      const rows = patternRows(source);
+      for (const index of shuffle(offsets, random)) {
+        const row = Math.floor(index / size);
+        const col = index % size;
+        const prior = rows[row][col];
+        const color = shuffle(colors, random).find(candidate => candidate !== prior &&
+          (!mixed || candidate !== inverse[prior]) && colorFits(rows, row, col, candidate));
+        if (!color) continue;
+        rows[row][col] = color;
+        if (--edits === 0) return rows.flat();
+      }
+      return null;
+    }
+
+    function generatePuzzle({boardCount, optionCount} = parameters, mixed = randomInversion, random = Math.random) {
       for (;;) {
         const originals = [];
         const answers = [];
         const reserved = [];
+        const pairedBoard = Math.floor(random() * boardCount);
         for (let board = 0; board < boardCount; board++) {
           const grid = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
-          fillArea(grid, {row: 0, col: 0}, boardSize);
+          fillArea(grid, {row: 0, col: 0}, boardSize, random);
           originals.push(grid);
           const count = Math.floor(target / boardCount) + (board < target % boardCount ? 1 : 0);
-          const {origin, available} = pick(reservedWindows.filter(window => window.available.length >= count));
-          reserved.push(origin);
-          answers.push(...spread(available, count, board));
+          if (board === pairedBoard) {
+            const {regions, available} = pick(pairedWindows, random);
+            reserved.push(regions);
+            answers.push(...spread(available, count, board, random));
+          } else {
+            const {origin, available} = pick(reservedWindows.filter(window => window.available.length >= count), random);
+            reserved.push([origin]);
+            answers.push(...spread(available, count, board, random));
+          }
         }
 
         const sources = answers.map(location => patch(originals[location.board], location));
-        originals.forEach((board, index) => addBoardDistractor(board, reserved[index], sources));
+        const pairedSource = sources[answers.findIndex(location => location.board === pairedBoard)];
+        const cluesPlaced = reserved.every((regions, board) => regions.every(position => {
+          const source = board === pairedBoard ? pairedSource : pick(sources, random);
+          return addBoardDistractor(originals[board], position, source, mixed, random);
+        }));
+        if (!cluesPlaced) continue;
 
         // Index the finished boards, including the planted distractors, before grading any option.
         const counts = new Map();
         const windows = originals.flatMap(board => positions.map(position => {
-          const pattern = patch(board, position).map(color => inverse[color]);
-          const key = pattern.join('');
+          const pattern = patch(board, position);
+          const key = matchKey(mixed ? pattern : pattern.map(color => inverse[color]), mixed);
           counts.set(key, (counts.get(key) ?? 0) + 1);
           return pattern;
         }));
-        const correct = sources.map(pattern => pattern.map(color => inverse[color]));
-        if (correct.some(pattern => counts.get(pattern.join('')) !== 1)) continue;
-        const answerLocations = new Map(correct.map((pattern, index) => [pattern.join(''), answers[index]]));
+        const correct = sources.map(pattern => reflect(pattern, mixed, random));
+        if (correct.some(pattern => !pattern || counts.get(matchKey(pattern, mixed)) !== 1)) continue;
+        const answerLocations = new Map(correct.map((pattern, index) => [matchKey(pattern, mixed), answers[index]]));
 
-        const options = correct.slice();
-        const distractors = new Set();
+        // Two visually similar options derived from the same near miss must both fail the board scan.
+        const sample = reflect(patch(originals[pairedBoard], reserved[pairedBoard][0]), mixed, random);
+        const firstWrong = sample && makeOptionDistractor(sample, 2, mixed, random);
+        const secondWrong = firstWrong && makeOptionDistractor(firstWrong, 1, mixed, random);
+        if (!secondWrong) continue;
+        const wrongKeys = [firstWrong, secondWrong].map(pattern => matchKey(pattern, mixed));
+        if (wrongKeys.some(key => counts.has(key))) continue;
+
+        const options = [...correct, firstWrong, secondWrong];
+        const distractors = new Set(wrongKeys);
         while (options.length < optionCount) {
-          const source = pick(distractors.size % 3 === 2 ? windows : correct);
-          const variant = makeOptionDistractor(source);
-          const key = variant.join('');
+          const source = distractors.size % 3 === 2 ? reflect(pick(windows, random), mixed, random) : pick(correct, random);
+          const variant = source && makeOptionDistractor(source, pick([2, 3], random), mixed, random);
+          if (!variant) continue;
+          const key = matchKey(variant, mixed);
           if (counts.has(key) || distractors.has(key)) continue;
           distractors.add(key);
           options.push(variant);
         }
 
-        const shuffled = shuffle(options);
+        const shuffled = shuffle(options, random);
         const solutions = new Map();
         shuffled.forEach((pattern, option) => {
-          const location = answerLocations.get(pattern.join(''));
+          const location = answerLocations.get(matchKey(pattern, mixed));
           if (location) solutions.set(option, location);
         });
         return {originals, tiles: shuffled.map(patternRows), solutions};
@@ -570,10 +695,21 @@
       numberMode.checked = enabled;
       colorPairs.hidden = enabled;
       numberPairs.hidden = !enabled;
-      rules.textContent = enabled
-        ? '找到逐格换数的图案，在原图上框出对应的 5 × 5 区域。图案方向保持一致。'
-        : colorRules;
+      displayRule();
       document.querySelectorAll('.matrix canvas').forEach(canvas => drawMatrix(canvas, canvas.getBoundingClientRect()));
+    }
+
+    function displayRule() {
+      inversionSwitch.checked = randomInversion;
+      if (randomInversion) {
+        rules.textContent = showNumbers
+          ? '随机模式下，每格数字可以保持原值或换成配对数字。请在原图上框出同方向的 5 × 5 区域。'
+          : '随机模式下，每格可以保持原色或换成配对色。请在原图上框出同方向的 5 × 5 区域。';
+      } else {
+        rules.textContent = showNumbers
+          ? '全反模式下，每格都要换成配对数字。请在原图上框出同方向的 5 × 5 区域。'
+          : colorRules;
+      }
     }
 
     function setRect(node, box, boardSize) {
@@ -735,14 +871,16 @@
       const button = element('button', 'choice');
       const label = element('span', 'choice-label', `选项 ${option + 1}`);
       const mark = element('span');
+      const badge = element('span', 'revealed-badge', '答案');
+      badge.hidden = true;
       const pattern = matrix(rows, '');
       pattern.setAttribute('aria-hidden', 'true');
       button.type = 'button';
-      label.append(mark);
+      label.append(mark, badge);
       button.append(pattern, label);
       button.addEventListener('click', event => activate(option, event.detail === 0));
       choicesRoot.append(button);
-      choiceViews.push({button, mark});
+      choiceViews.push({button, mark, badge});
     }
 
     function addSlot(index) {
@@ -790,6 +928,8 @@
 
     function showAnswers() {
       clearMatrices(answerGrids);
+      answerRevealed = true;
+      render(status.textContent);
       const entries = [...solutions];
       boards.forEach((rows, board) => {
         const figure = element('figure', 'board-card');
@@ -798,9 +938,12 @@
         for (const [index, [option, location]] of entries.entries()) {
           if (location.board !== board) continue;
           markArea(grid, location, index);
-          const label = element('li');
-          label.append(markerElement('span', 'marker-sample', index), `选项 ${option + 1} · 左上角第 ${location.row + 1} 行第 ${location.col + 1} 列`);
-          list.append(label);
+          const item = element('li', 'answer-choice');
+          const caption = element('strong');
+          caption.append(markerElement('span', 'marker-sample', index), `选项 ${option + 1}`);
+          const coordinate = element('span', '', `左上角 ${location.row + 1} 行 ${location.col + 1} 列`);
+          item.append(matrix(choices[option], 'answer-tile'), caption, coordinate);
+          list.append(item);
         }
         figure.append(element('figcaption', '', `图 ${board + 1}`), grid, list);
         answerGrids.append(figure);
@@ -817,15 +960,18 @@
         marker.classList.toggle('active', option === active);
       }
 
-      choiceViews.forEach(({button, mark}, option) => {
+      choiceViews.forEach(({button, mark, badge}, option) => {
         const placed = placements.has(option);
         const correct = results?.get(option);
+        const revealed = answerRevealed && solutions.has(option);
         button.setAttribute('aria-pressed', option === active);
         button.classList.toggle('placed', placed);
         button.classList.toggle('correct', correct === true);
         button.classList.toggle('incorrect', correct === false);
+        button.classList.toggle('revealed', revealed);
         button.disabled = !placed && placements.size === target;
         mark.textContent = correct === true ? '✓' : correct === false ? '×' : placed ? '已定位' : '';
+        badge.hidden = !revealed;
       });
 
       slots.forEach(({empty, select, name, location, remove}, index) => {
@@ -874,11 +1020,29 @@
       feedback.textContent = correct === target ? '6 / 6 全部正确！' : `${correct} / 6 处正确。可以修改后再检查。`;
     });
 
-    function newPuzzle(message) {
-      const puzzle = generatePuzzle();
+    function seededRandom(seed) {
+      let state = seed;
+      return () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }
+
+    function puzzleUrl() {
+      const url = new URL(location.href);
+      url.search = new URLSearchParams({seed: puzzleSeed, boards: parameters.boardCount, options: parameters.optionCount,
+        mode: randomInversion ? 'random' : 'full'});
+      url.hash = '';
+      return url.href;
+    }
+
+    function newPuzzle(message, seed = 1 + Math.floor(Math.random() * 999999999)) {
+      const puzzle = generatePuzzle(parameters, randomInversion, seededRandom(seed));
       boards = puzzle.originals;
       choices = puzzle.tiles;
       solutions = puzzle.solutions;
+      puzzleSeed = seed;
+      answerRevealed = false;
       placements.clear();
       results = active = null;
       choicePage = 0;
@@ -896,6 +1060,9 @@
       useBoard(0);
       renderChoicePage();
       render(message);
+      if (new URLSearchParams(location.search).has('seed')) {
+        try { history.replaceState(null, '', puzzleUrl()); } catch {}
+      }
     }
 
     for (let index = 0; index < target; index++) addSlot(index);
@@ -917,6 +1084,35 @@
       renderChoicePage();
     });
     document.getElementById('show-answers').addEventListener('click', showAnswers);
+    document.getElementById('show-rules').addEventListener('click', () => document.getElementById('rules-dialog').showModal());
+    document.getElementById('show-share').addEventListener('click', () => {
+      shareLink.value = puzzleUrl();
+      shareStatus.hidden = true;
+      document.getElementById('share-seed').textContent = `题目编号 ${puzzleSeed}`;
+      shareDialog.showModal();
+    });
+    document.getElementById('copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareLink.value);
+        shareStatus.textContent = '已复制本题链接。';
+      } catch {
+        shareLink.focus();
+        shareLink.select();
+        shareStatus.textContent = '链接已选中，可以手动复制。';
+      }
+      shareStatus.hidden = false;
+    });
+    document.getElementById('show-seed').addEventListener('click', () => {
+      seedInput.value = puzzleSeed;
+      seedDialog.showModal();
+      seedInput.select();
+    });
+    document.getElementById('seed-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!validSeed(seedInput.valueAsNumber)) return;
+      seedDialog.close();
+      newPuzzle('已按编号出题。', seedInput.valueAsNumber);
+    });
     document.getElementById('show-settings').addEventListener('click', () => {
       boardCountInput.value = parameters.boardCount;
       optionCountInput.value = parameters.optionCount;
@@ -925,6 +1121,9 @@
     function validParameters(value) {
       return [[value?.boardCount, boardCountInput], [value?.optionCount, optionCountInput]].every(([count, input]) =>
         Number.isInteger(count) && count >= Number(input.min) && count <= Number(input.max));
+    }
+    function validSeed(value) {
+      return Number.isInteger(value) && value >= 1 && value <= 999999999;
     }
     puzzleSettings.addEventListener('submit', event => {
       event.preventDefault();
@@ -939,16 +1138,33 @@
       displayNumbers(numberMode.checked);
       try { localStorage.setItem('sxgames.mosaic.numberMode', String(numberMode.checked)); } catch {}
     });
+    inversionSwitch.addEventListener('change', () => {
+      randomInversion = inversionSwitch.checked;
+      try { localStorage.setItem('sxgames.mosaic.inversionMode', randomInversion ? 'random' : 'full'); } catch {}
+      displayRule();
+      newPuzzle('已按新规则出题。');
+    });
     document.getElementById('new-game').addEventListener('click', () => {
       newPuzzle('新题已生成，请选择一个选项。');
-      document.getElementById('board-section').scrollIntoView({block: 'start'});
     });
     try {
       const saved = JSON.parse(localStorage.getItem('sxgames.mosaic.parameters'));
       if (validParameters(saved)) parameters = saved;
     } catch {}
-    try { displayNumbers(localStorage.getItem('sxgames.mosaic.numberMode') === 'true'); } catch {}
-    newPuzzle();
+    try {
+      randomInversion = localStorage.getItem('sxgames.mosaic.inversionMode') === 'random';
+      showNumbers = localStorage.getItem('sxgames.mosaic.numberMode') === 'true';
+    } catch {}
+    const query = new URLSearchParams(location.search);
+    const requestedSeed = Number(query.get('seed'));
+    const shared = validSeed(requestedSeed);
+    if (shared) {
+      const requested = {boardCount: Number(query.get('boards')), optionCount: Number(query.get('options'))};
+      if (validParameters(requested)) parameters = requested;
+      if (['full', 'random'].includes(query.get('mode'))) randomInversion = query.get('mode') === 'random';
+    }
+    displayNumbers(showNumbers);
+    newPuzzle(undefined, shared ? requestedSeed : undefined);
   </script>
 </body>
 </html>
