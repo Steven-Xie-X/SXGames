@@ -33,8 +33,13 @@
     :focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
     [hidden] { display: none !important; }
     .shell { width: min(1240px, 100% - 56px); margin: auto; padding: 26px 0 48px; }
-    .back { display: inline-block; margin-bottom: 20px; color: var(--muted); text-decoration: none; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .back { color: var(--muted); text-decoration: none; }
     .back:hover { color: var(--mint); }
+    .answer-trigger { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: #ffdc6a; }
+    .answer-trigger:hover { border-color: currentColor; }
+    .bulb { position: relative; display: block; width: 15px; height: 15px; margin-top: -4px; border: 2px solid currentColor; border-radius: 50% 50% 42% 42%; }
+    .bulb::after { content: ''; position: absolute; bottom: -6px; left: 3px; width: 5px; height: 3px; border-block: 1px solid currentColor; }
     .hero { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding-bottom: 24px; }
     h1, h2, p, figure { margin: 0; }
     h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.16; letter-spacing: .035em; }
@@ -75,6 +80,16 @@
     .preview { z-index: 3; border: 2px dashed #fff; background: #0d17252b; box-shadow: 0 0 0 1px #0d1725; }
     .preview.invalid { border-color: var(--coral); }
     .choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+    .choices.paged { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 540px; margin-inline: auto; }
+    .choice-modes, .choice-pagination { display: flex; align-items: center; gap: 5px; }
+    .choice-modes button, .choice-pagination button {
+      min-width: 42px; min-height: 36px; padding: 4px 9px; border: 1px solid var(--line);
+      border-radius: 6px; background: #0d1826; color: var(--muted); font-size: 13px;
+    }
+    .choice-modes button[aria-pressed="true"], .choice-pagination button:hover:not(:disabled) { border-color: var(--mint); color: var(--mint); }
+    .choice-pagination { justify-content: center; margin-top: 10px; }
+    .choice-pagination button { font-size: 18px; }
+    .page-number { min-width: 76px; font-size: 13px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
     .choice { display: grid; gap: 6px; min-width: 0; background: #0d1826; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
     .choice:hover:not(:disabled), .choice[aria-pressed="true"] { border-color: var(--mint); }
     .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--mint); }
@@ -104,6 +119,14 @@
     .primary:hover:not(:disabled) { background: #c7f8e6; }
     .secondary { border: 1px solid var(--line); color: var(--muted); background: transparent; }
     .new-game { width: 100%; margin-top: 8px; }
+    .answer-dialog { width: min(810px, calc(100% - 26px)); max-height: calc(100dvh - 26px); padding: 0; overflow: auto; overscroll-behavior: contain; color: var(--ink); }
+    .answer-dialog::backdrop { background: #060c15bf; }
+    .dialog-head { position: sticky; z-index: 4; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .dialog-head form { margin: 0; }
+    .answer-grids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+    .answer-board { position: relative; }
+    .answer-locations { margin: 9px 0 1px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+    .answer-locations li + li { margin-top: 3px; }
     @media (max-width: 1020px) {
       .shell { width: calc(100% - 36px); }
       .workspace { grid-template-columns: minmax(0, 1fr) 254px; gap: 12px; }
@@ -114,7 +137,7 @@
     @media (max-width: 760px) {
       .shell { width: calc(100% - 26px); padding-top: 16px; }
       .hero { align-items: flex-start; flex-direction: column; gap: 12px; padding-bottom: 16px; }
-      .back { margin-bottom: 12px; }
+      .topbar { margin-bottom: 12px; }
       .workspace { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
@@ -123,16 +146,20 @@
       .board-tab { flex: 1; border: 1px solid var(--line); border-radius: 6px; background: #0d1826; min-height: 38px; }
       .board-tab[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
       .boards { display: block; max-width: 380px; margin: 10px auto 0; }
-      .board-card:not(.current) { display: none; }
-      figcaption { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+      .boards .board-card:not(.current) { display: none; }
+      .boards figcaption { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
       .to-options { display: inline-block; }
       .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .answer-grids { grid-template-columns: minmax(0, 1fr); max-width: 380px; margin-inline: auto; }
     }
   </style>
 </head>
 <body>
   <main class="shell">
-    <a class="back" href="./index.html">← 返回游戏首页</a>
+    <div class="topbar">
+      <a class="back" href="./index.html">← 返回游戏首页</a>
+      <button class="answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
+    </div>
     <header class="hero">
       <div>
         <h1>马赛克之谜</h1>
@@ -162,9 +189,17 @@
         <section class="panel" aria-labelledby="choice-title">
           <div class="section-head">
             <h2 id="choice-title">选项</h2>
-            <p class="note" id="choice-help">先选一张，再去原图框选。</p>
+            <div class="choice-modes" role="group" aria-label="选项展示方式">
+              <button id="all-choices" type="button" aria-pressed="true" aria-controls="choices">全列</button>
+              <button id="paged-choices" type="button" aria-pressed="false" aria-controls="choices">翻选</button>
+            </div>
           </div>
           <div class="choices" id="choices"></div>
+          <div class="choice-pagination" id="choice-pagination" aria-label="选项翻页" hidden>
+            <button id="previous-choices" type="button" aria-label="上一组选项" aria-controls="choices">←</button>
+            <span class="page-number" id="page-number" role="status"></span>
+            <button id="next-choices" type="button" aria-label="下一组选项" aria-controls="choices">→</button>
+          </div>
         </section>
       </div>
       <aside class="panel sidebar" aria-labelledby="answer-title">
@@ -185,6 +220,13 @@
     </div>
     <noscript>请启用 JavaScript 以完成框选和答题。</noscript>
   </main>
+  <dialog class="panel answer-dialog" id="answer-dialog" aria-labelledby="answer-dialog-title">
+    <header class="dialog-head">
+      <h2 id="answer-dialog-title">本题答案</h2>
+      <form method="dialog"><button class="secondary" type="submit" autofocus>关闭</button></form>
+    </header>
+    <div class="answer-grids" id="answer-grids"></div>
+  </dialog>
   <script>
     const inverse = {R: 'G', G: 'R', Y: 'P', P: 'Y', B: 'O', O: 'B'};
     const colors = Object.keys(inverse);
@@ -193,6 +235,7 @@
     const boardCount = 3;
     const optionsCount = 15;
     const target = 6;
+    const optionsPerPage = 3;
     const positions = [];
     for (let row = 0; row <= boardSize - size; row++) {
       for (let col = 0; col <= boardSize - size; col++) positions.push({row, col});
@@ -206,6 +249,14 @@
     const boardsRoot = document.getElementById('boards');
     const tabsRoot = document.getElementById('board-tabs');
     const choicesRoot = document.getElementById('choices');
+    const allChoices = document.getElementById('all-choices');
+    const pagedChoices = document.getElementById('paged-choices');
+    const pagination = document.getElementById('choice-pagination');
+    const pageNumber = document.getElementById('page-number');
+    const previousChoices = document.getElementById('previous-choices');
+    const nextChoices = document.getElementById('next-choices');
+    const answerDialog = document.getElementById('answer-dialog');
+    const answerGrids = document.getElementById('answer-grids');
     const activeChoice = document.getElementById('active-choice');
     const activePattern = document.getElementById('active-pattern');
     const boardStatus = document.getElementById('board-status');
@@ -217,8 +268,11 @@
     const submit = document.getElementById('submit');
     let boards = [];
     let choices = [];
+    let solutions = new Map();
     let active = null;
     let currentBoard = 0;
+    let paged = false;
+    let choicePage = 0;
     let results = null;
 
     function pick(items) {
@@ -251,18 +305,21 @@
         return {...position, pattern, key};
       }));
 
-      const answers = [];
-      for (const boardWindows of windows) {
+      const answerLocations = new Map();
+      const options = [];
+      for (const [board, boardWindows] of windows.entries()) {
         const unique = shuffle(boardWindows.filter(window => counts.get(window.key) === 1));
         const apart = (a, b) => Math.abs(a.row - b.row) >= size || Math.abs(a.col - b.col) >= size;
         const first = unique.find(a => unique.some(b => apart(a, b)));
         if (!first) return generatePuzzle();
         const second = unique.find(b => apart(first, b));
-        answers.push(first.pattern, second.pattern);
+        for (const {key, pattern, row, col} of [first, second]) {
+          answerLocations.set(key, {board, row, col});
+          options.push(pattern);
+        }
       }
 
       // Make distractors from real patches, then exclude duplicates and all valid placements.
-      const options = answers.slice();
       const distractors = new Set();
       const offsets = Array.from({length: size * size}, (_, index) => index);
       while (options.length < optionsCount) {
@@ -277,9 +334,15 @@
         options.push(variant);
       }
 
-      const tiles = shuffle(options).map(pattern =>
+      const shuffled = shuffle(options);
+      const solutions = new Map();
+      shuffled.forEach((pattern, option) => {
+        const location = answerLocations.get(pattern.join(''));
+        if (location) solutions.set(option, location);
+      });
+      const tiles = shuffled.map(pattern =>
         Array.from({length: size}, (_, row) => pattern.slice(row * size, (row + 1) * size)));
-      return {originals, tiles};
+      return {originals, tiles, solutions};
     }
 
     function element(tag, className, text) {
@@ -316,11 +379,30 @@
       tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === currentBoard));
     }
 
+    function renderChoicePage() {
+      const first = choicePage * optionsPerPage;
+      choiceViews.forEach(({button}, option) => {
+        button.hidden = paged && (option < first || option >= first + optionsPerPage);
+      });
+      allChoices.setAttribute('aria-pressed', !paged);
+      pagedChoices.setAttribute('aria-pressed', paged);
+      choicesRoot.classList.toggle('paged', paged);
+      pagination.hidden = !paged;
+      const pages = Math.ceil(choices.length / optionsPerPage);
+      pageNumber.textContent = `第 ${choicePage + 1} / ${pages} 页`;
+      previousChoices.disabled = choicePage === 0;
+      nextChoices.disabled = choicePage >= pages - 1;
+    }
+
     function activate(option, keyboard = false) {
       if (active === option) {
         active = null;
       } else if (placements.has(option) || placements.size < target) {
         active = option;
+        if (paged) {
+          choicePage = Math.floor(option / optionsPerPage);
+          renderChoicePage();
+        }
         const location = placements.get(option);
         if (location) useBoard(location.board);
       }
@@ -469,6 +551,10 @@
         if (active === option) active = null;
         results = null;
         render(`已移除选项 ${option + 1}。`);
+        if (choiceViews[option].button.hidden) {
+          choicePage = Math.floor(option / optionsPerPage);
+          renderChoicePage();
+        }
         choiceViews[option].button.focus({preventScroll: true});
       });
       item.append(empty, select, remove);
@@ -476,17 +562,40 @@
       slots.push({empty, select, name, location, remove});
     }
 
+    function markArea(grid, option, location, className = '') {
+      const marker = element('div', `box ${className}`);
+      marker.append(element('span', 'box-tag', String(option + 1)));
+      marker.setAttribute('aria-hidden', 'true');
+      setRect(marker, {...location, width: size, height: size}, boardSize);
+      grid.append(marker);
+      return marker;
+    }
+
+    function showAnswers() {
+      answerGrids.replaceChildren();
+      boards.forEach((rows, board) => {
+        const figure = element('figure', 'board-card');
+        const grid = matrix(rows, 'answer-board');
+        const list = element('ul', 'answer-locations');
+        for (const [option, location] of solutions) {
+          if (location.board !== board) continue;
+          markArea(grid, option, location, 'correct');
+          list.append(element('li', '', `选项 ${option + 1} · 左上角第 ${location.row + 1} 行第 ${location.col + 1} 列`));
+        }
+        figure.append(element('figcaption', '', `图 ${board + 1}`), grid, list);
+        answerGrids.append(figure);
+      });
+      answerDialog.showModal();
+      answerDialog.scrollTop = 0;
+    }
+
     function render(message) {
       for (const view of boardViews) view.markerLayer.replaceChildren();
       for (const [option, location] of placements) {
-        const marker = element('div', 'box');
-        const label = element('span', 'box-tag', String(option + 1));
+        const marker = markArea(boardViews[location.board].markerLayer, option, location);
         marker.classList.toggle('active', option === active);
         marker.classList.toggle('correct', results?.get(option) === true);
         marker.classList.toggle('incorrect', results?.get(option) === false);
-        setRect(marker, {...location, width: size, height: size}, boards[location.board].length);
-        marker.append(label);
-        boardViews[location.board].markerLayer.append(marker);
       }
 
       choiceViews.forEach(({button, mark}, option) => {
@@ -532,15 +641,14 @@
       placements.clear();
       results = active = null;
       render('已清空，可以重新选择。');
-      choiceViews[0].button.focus({preventScroll: true});
+      choiceViews[paged ? choicePage * optionsPerPage : 0].button.focus({preventScroll: true});
     });
 
     submit.addEventListener('click', () => {
       results = new Map();
       for (const [option, {board, row, col}] of placements) {
-        const matches = choices[option].every((line, dy) =>
-          Array.from(line).every((color, dx) => inverse[color] === boards[board][row + dy][col + dx]));
-        results.set(option, matches);
+        const answer = solutions.get(option);
+        results.set(option, answer?.board === board && answer.row === row && answer.col === col);
       }
       const correct = [...results.values()].filter(Boolean).length;
       render();
@@ -549,11 +657,13 @@
     });
 
     function newPuzzle(message) {
-      const {originals, tiles} = generatePuzzle();
-      boards = originals;
-      choices = tiles;
+      const puzzle = generatePuzzle();
+      boards = puzzle.originals;
+      choices = puzzle.tiles;
+      solutions = puzzle.solutions;
       placements.clear();
       results = active = null;
+      choicePage = 0;
       boardViews.length = choiceViews.length = tabs.length = 0;
       boardsRoot.replaceChildren();
       tabsRoot.replaceChildren();
@@ -561,10 +671,29 @@
       boards.forEach(addBoard);
       choices.forEach(addChoice);
       useBoard(0);
+      renderChoicePage();
       render(message);
     }
 
     for (let index = 0; index < target; index++) addSlot(index);
+    allChoices.addEventListener('click', () => {
+      paged = false;
+      renderChoicePage();
+    });
+    pagedChoices.addEventListener('click', () => {
+      paged = true;
+      if (active !== null) choicePage = Math.floor(active / optionsPerPage);
+      renderChoicePage();
+    });
+    previousChoices.addEventListener('click', () => {
+      choicePage--;
+      renderChoicePage();
+    });
+    nextChoices.addEventListener('click', () => {
+      choicePage++;
+      renderChoicePage();
+    });
+    document.getElementById('show-answers').addEventListener('click', showAnswers);
     document.getElementById('new-game').addEventListener('click', () => {
       newPuzzle('新题已生成，请选择一个选项。');
       document.getElementById('board-section').scrollIntoView({block: 'start'});
