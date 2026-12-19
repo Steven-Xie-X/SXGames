@@ -1,0 +1,234 @@
+(() => {
+  'use strict';
+  const inverse = {R: 'G', G: 'R', Y: 'P', P: 'Y', B: 'O', O: 'B'};
+  const colors = Object.keys(inverse);
+  const boardSize = 12;
+  const size = 5;
+  const target = 6;
+  const colorPair = {R: 'a', G: 'a', Y: 'b', P: 'b', B: 'c', O: 'c'};
+  const offsets = Array.from({length: size * size}, (_, index) => index);
+  const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const positions = [];
+  for (let row = 0; row <= boardSize - size; row++) {
+    for (let col = 0; col <= boardSize - size; col++) positions.push({row, col});
+  }
+  const reservedWindows = positions.map(origin => ({
+    origin, available: positions.filter(other => overlap(origin, other) === 0)
+  }));
+  const pairedWindows = reservedWindows.flatMap(({origin, available}) => available.map(second => ({
+    regions: [origin, second], available: available.filter(other => overlap(other, second) === 0)
+  })).filter(window => window.available.length >= target));
+
+  function pick(items, random) {
+    return items[Math.floor(random() * items.length)];
+  }
+
+  function shuffle(items, random) {
+    const shuffled = items.slice();
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const swap = Math.floor(random() * (index + 1));
+      [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+    }
+    return shuffled;
+  }
+
+  function patch(board, {row, col}) {
+    return board.slice(row, row + size).flatMap(line => line.slice(col, col + size));
+  }
+
+  function patternRows(pattern) {
+    return Array.from({length: size}, (_, row) => pattern.slice(row * size, (row + 1) * size));
+  }
+
+  function colorFits(grid, row, col, color) {
+    for (const [dy, dx] of [[0, 1], [1, 0]]) {
+      const back = grid[row - dy]?.[col - dx] === color;
+      const forward = grid[row + dy]?.[col + dx] === color;
+      if ((back && (forward || grid[row - 2 * dy]?.[col - 2 * dx] === color)) ||
+          (forward && grid[row + 2 * dy]?.[col + 2 * dx] === color)) return false;
+    }
+
+    const connected = [[row, col]];
+    for (const [y, x] of connected) {
+      for (const [dy, dx] of directions) {
+        const ny = y + dy;
+        const nx = x + dx;
+        if (grid[ny]?.[nx] !== color || connected.some(([py, px]) => py === ny && px === nx)) continue;
+        connected.push([ny, nx]);
+        if (connected.length > 3) return false;
+      }
+    }
+    return true;
+  }
+
+  function fillArea(board, origin, width, random, preferred = [], altered = new Set(), mixed = false) {
+    for (let y = origin.row; y < origin.row + width; y++) board[y].fill(null, origin.col, origin.col + width);
+    for (let index = 0; index < width * width; index++) {
+      const row = origin.row + Math.floor(index / width);
+      const col = origin.col + index % width;
+      const source = preferred[index];
+      const preserve = source && !altered.has(index) && colorFits(board, row, col, source);
+      if (preserve) {
+        board[row][col] = source;
+        continue;
+      }
+      const candidates = shuffle(colors, random).filter(color => color !== source && colorFits(board, row, col, color));
+      board[row][col] = candidates.find(color => !mixed || inverse[source] !== color) ?? candidates[0];
+    }
+  }
+
+  function overlap(a, b) {
+    return Math.max(0, size - Math.abs(a.row - b.row)) * Math.max(0, size - Math.abs(a.col - b.col));
+  }
+
+  function spread(candidates, count, board, random) {
+    const pool = shuffle(candidates, random);
+    const chosen = [];
+    while (chosen.length < count) {
+      let best = 0;
+      let least = Infinity;
+      pool.forEach((position, index) => {
+        const score = chosen.reduce((sum, used) => sum + overlap(position, used), 0);
+        if (score < least) {
+          least = score;
+          best = index;
+        }
+      });
+      chosen.push({board, ...pool.splice(best, 1)[0]});
+    }
+    return chosen;
+  }
+
+  function matchKey(pattern, mixed) {
+    return mixed ? pattern.map(color => colorPair[color]).join('') : pattern.join('');
+  }
+
+  function addBoardDistractor(board, position, source, mixed, random) {
+    const wanted = matchKey(source, mixed);
+    for (let attempt = 0; attempt < 18; attempt++) {
+      const edits = new Set(shuffle(offsets, random).slice(0, 3));
+      fillArea(board, position, size, random, source, edits, mixed);
+      const actual = matchKey(patch(board, position), mixed);
+      const differences = offsets.filter(index => wanted[index] !== actual[index]).length;
+      if (differences >= 3 && differences <= 6) return true;
+    }
+    return false;
+  }
+
+  function reflect(source, mixed, random) {
+    if (!mixed) return source.map(color => inverse[color]);
+    const rows = patternRows(source);
+    const order = shuffle(offsets, random);
+    const flip = index => {
+      const row = Math.floor(index / size);
+      const col = index % size;
+      const color = inverse[source[index]];
+      if (!colorFits(rows, row, col, color)) return false;
+      rows[row][col] = color;
+      return true;
+    };
+    let flipped = 0;
+    for (const index of order) {
+      if (flipped < offsets.length - 1 && random() < .5 && flip(index)) flipped++;
+    }
+    if (!flipped && !order.some(flip)) return null;
+    return rows.flat();
+  }
+
+  function makeOptionDistractor(source, edits, mixed, random) {
+    const rows = patternRows(source);
+    for (const index of shuffle(offsets, random)) {
+      const row = Math.floor(index / size);
+      const col = index % size;
+      const prior = rows[row][col];
+      const color = shuffle(colors, random).find(candidate => candidate !== prior &&
+        (!mixed || candidate !== inverse[prior]) && colorFits(rows, row, col, candidate));
+      if (!color) continue;
+      rows[row][col] = color;
+      if (--edits === 0) return rows.flat();
+    }
+    return null;
+  }
+
+  function generatePuzzle({boardCount, optionCount}, mixed = false, random = Math.random) {
+    for (;;) {
+      const originals = [];
+      const answers = [];
+      const reserved = [];
+      const pairedBoard = Math.floor(random() * boardCount);
+      for (let board = 0; board < boardCount; board++) {
+        const grid = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
+        fillArea(grid, {row: 0, col: 0}, boardSize, random);
+        originals.push(grid);
+        const count = Math.floor(target / boardCount) + (board < target % boardCount ? 1 : 0);
+        if (board === pairedBoard) {
+          const {regions, available} = pick(pairedWindows, random);
+          reserved.push(regions);
+          answers.push(...spread(available, count, board, random));
+        } else {
+          const {origin, available} = pick(reservedWindows.filter(window => window.available.length >= count), random);
+          reserved.push([origin]);
+          answers.push(...spread(available, count, board, random));
+        }
+      }
+
+      const sources = answers.map(location => patch(originals[location.board], location));
+      const pairedSource = sources[answers.findIndex(location => location.board === pairedBoard)];
+      const cluesPlaced = reserved.every((regions, board) => regions.every(position => {
+        const source = board === pairedBoard ? pairedSource : pick(sources, random);
+        return addBoardDistractor(originals[board], position, source, mixed, random);
+      }));
+      if (!cluesPlaced) continue;
+
+      // Index the finished boards, including the planted distractors, before grading any option.
+      const counts = new Map();
+      const windows = originals.flatMap(board => positions.map(position => {
+        const pattern = patch(board, position);
+        const key = matchKey(mixed ? pattern : pattern.map(color => inverse[color]), mixed);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        return pattern;
+      }));
+      const correct = sources.map(pattern => reflect(pattern, mixed, random));
+      if (correct.some(pattern => !pattern || counts.get(matchKey(pattern, mixed)) !== 1)) continue;
+      const answerLocations = new Map(correct.map((pattern, index) => [matchKey(pattern, mixed), answers[index]]));
+
+      // Two visually similar options derived from the same near miss must both fail the board scan.
+      const sample = reflect(patch(originals[pairedBoard], reserved[pairedBoard][0]), mixed, random);
+      const firstWrong = sample && makeOptionDistractor(sample, 2, mixed, random);
+      const secondWrong = firstWrong && makeOptionDistractor(firstWrong, 1, mixed, random);
+      if (!secondWrong) continue;
+      const wrongKeys = [firstWrong, secondWrong].map(pattern => matchKey(pattern, mixed));
+      if (wrongKeys.some(key => counts.has(key))) continue;
+
+      const options = [...correct, firstWrong, secondWrong];
+      const distractors = new Set(wrongKeys);
+      while (options.length < optionCount) {
+        const source = distractors.size % 3 === 2 ? reflect(pick(windows, random), mixed, random) : pick(correct, random);
+        const variant = source && makeOptionDistractor(source, pick([2, 3], random), mixed, random);
+        if (!variant) continue;
+        const key = matchKey(variant, mixed);
+        if (counts.has(key) || distractors.has(key)) continue;
+        distractors.add(key);
+        options.push(variant);
+      }
+
+      const shuffled = shuffle(options, random);
+      const solutions = new Map();
+      shuffled.forEach((pattern, option) => {
+        const location = answerLocations.get(matchKey(pattern, mixed));
+        if (location) solutions.set(option, location);
+      });
+      return {originals, tiles: shuffled.map(patternRows), solutions};
+    }
+  }
+
+  function seededRandom(seed) {
+    let state = seed;
+    return () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
+  globalThis.MosaicPuzzle = Object.freeze({colors, boardSize, size, target, generatePuzzle, seededRandom});
+})();

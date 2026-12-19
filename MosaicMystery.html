@@ -52,6 +52,20 @@
     .link-icon::before, .link-icon::after { content: ''; position: absolute; top: 4px; width: 13px; height: 9px; border: 2px solid currentColor; border-radius: 7px; }
     .link-icon::before { left: 0; }
     .link-icon::after { right: 0; }
+    .full-icon { width: 20px; height: 20px; background:
+      linear-gradient(currentColor,currentColor) left top/7px 2px,
+      linear-gradient(currentColor,currentColor) left top/2px 7px,
+      linear-gradient(currentColor,currentColor) right top/7px 2px,
+      linear-gradient(currentColor,currentColor) right top/2px 7px,
+      linear-gradient(currentColor,currentColor) left bottom/7px 2px,
+      linear-gradient(currentColor,currentColor) left bottom/2px 7px,
+      linear-gradient(currentColor,currentColor) right bottom/7px 2px,
+      linear-gradient(currentColor,currentColor) right bottom/2px 7px; background-repeat: no-repeat; }
+    .icon-button[aria-pressed="true"] .full-icon { transform: scale(.75); }
+    .ranking-icon { display: flex; align-items: end; gap: 2px; height: 19px; padding: 0 2px 2px; border-bottom: 2px solid currentColor; }
+    .ranking-icon i { display: block; width: 4px; height: 8px; border: 1px solid currentColor; border-radius: 2px 2px 0 0; }
+    .ranking-icon i:nth-child(2) { height: 15px; }
+    .ranking-icon i:nth-child(3) { height: 11px; }
     .answer-trigger { color: #815313; }
     .bulb { position: relative; display: block; width: 15px; height: 15px; margin-top: -4px; border: 2px solid currentColor; border-radius: 50% 50% 42% 42%; }
     .bulb::after { content: ''; position: absolute; bottom: -6px; left: 3px; width: 5px; height: 3px; border-block: 1px solid currentColor; }
@@ -68,17 +82,22 @@
     .palette { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
     .pair { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); padding: 5px 8px; border-radius: 7px; font-size: 13px; color: var(--muted); }
     .swatch { width: 11px; height: 11px; border-radius: 3px; }
-    .dashboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin: 0 0 15px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 14px; background: #ffffffdb; box-shadow: var(--shadow); }
+    .dashboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; margin: 0 0 15px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 14px; background: #ffffffdb; box-shadow: var(--shadow); }
     .metric { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin: 0; color: var(--muted); font-size: 13px; }
     .metric + .metric { border-inline-start: 1px solid var(--line); }
     .metric dd { margin: 0; color: var(--ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .round-info { margin: -5px 0 12px; text-align: center; }
+    .empty-board { padding: 28px 12px; margin-top: 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface); text-align: center; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
     .play { display: grid; gap: 14px; min-width: 0; }
     .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 19px; box-shadow: var(--shadow); }
     .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
     .note, .status, .slot-location { color: var(--muted); font-size: 13px; }
     .board-tabs { display: none; }
-    .board-status { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--teal); font-size: 13px; }
+    .board-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: var(--teal); font-size: 13px; }
+    .board-edit { display: flex; gap: 6px; margin-inline-start: auto; }
+    .board-edit button { min-height: 36px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 4px 8px; color: var(--ink); }
+    .board-edit .cancel-frame { color: var(--error); }
     .active-pattern { width: 54px; flex-shrink: 0; }
     .to-options { display: none; margin-top: 8px; color: var(--teal); font-size: 13px; }
     .boards { display: grid; grid-template-columns: repeat(var(--board-columns, 3), minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
@@ -105,14 +124,16 @@
     .choice-pagination { justify-content: center; margin-top: 10px; }
     .choice-pagination button { font-size: 18px; }
     .page-number { min-width: 76px; font-size: 13px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
-    .choice { display: grid; gap: 6px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 7px; }
+    .choice { display: grid; gap: 6px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 7px; touch-action: manipulation; }
     .choice:hover:not(:disabled), .choice[aria-pressed="true"] { border-color: var(--teal); }
     .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--teal); }
+    .choice.placed { border-color: var(--teal); background: #d5ede2; box-shadow: inset 0 0 0 1px var(--teal); }
     .choice.revealed { border-color: var(--teal); }
     .choice-label .revealed-badge { border-radius: 4px; background: #deefe7; padding: 0 4px; color: #155947; }
     .choice.placed .choice-label { color: var(--teal); }
     .choice.correct { border-color: var(--teal); }
-    .choice.incorrect, .choice.incorrect .choice-label { border-color: var(--error); color: var(--error); }
+    .choice.incorrect { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+    .choice.incorrect .choice-label { color: var(--error); }
     .choice-label { display: grid; justify-items: center; gap: 2px; padding-inline: 2px; text-align: center; color: var(--muted); font-size: 12px; font-weight: 750; }
     .choice-label span:empty { display: none; }
     .sidebar { position: sticky; top: 14px; }
@@ -162,6 +183,13 @@
     .utility-body ol { margin: 0; padding-inline-start: 1.45em; }
     .utility-body li + li { margin-top: 6px; }
     .utility-input { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 6px 10px; color: var(--ink); font: inherit; }
+    .ranking-dialog { width: min(530px, calc(100% - 26px)); }
+    .ranking-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ranking-account { margin-inline-end: auto; overflow-wrap: anywhere; }
+    .ranking-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .ranking-table th, .ranking-table td { padding: 6px 5px; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+    .ranking-table th:first-child { width: 52px; }
+    .ranking-table th:last-child, .ranking-table td:last-child { width: 115px; text-align: right; font-variant-numeric: tabular-nums; }
     .answer-grids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
     .answer-board { position: relative; }
     .answer-locations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
@@ -191,6 +219,7 @@
       .icon-button { width: 33px; height: 36px; }
       .main-actions button { flex-basis: 132px; min-height: 42px; }
       .setting-row { flex-wrap: wrap; justify-content: space-between; }
+      .metric { flex-direction: column; align-items: center; gap: 0; }
       .board-tabs { display: flex; gap: 7px; margin-top: 12px; }
       .board-tab { flex: 1; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); min-height: 38px; }
       .board-tab[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); background: #e2f3ea; }
@@ -199,6 +228,10 @@
       .to-options { display: inline-block; }
       .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .answer-grids { grid-template-columns: minmax(0, 1fr); max-width: 380px; margin-inline: auto; }
+    }
+    @media (max-width: 435px) {
+      .topbar { grid-template-columns: 1fr 1fr; }
+      .title-center { grid-area: 2 / 1 / 3 / 3; }
     }
   </style>
 </head>
@@ -210,11 +243,13 @@
         <div class="topbar-left">
           <button class="icon-button settings-trigger" id="show-settings" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">&#x2699;&#xFE0E;</span></button>
           <button class="icon-button" id="show-rules" type="button" aria-label="游戏规则" title="游戏规则" aria-haspopup="dialog" aria-controls="rules-dialog"><span class="help-icon" aria-hidden="true">?</span></button>
+          <button class="icon-button" id="fullscreen" type="button" aria-label="全屏" title="全屏" aria-pressed="false"><span class="full-icon" aria-hidden="true"></span></button>
         </div>
         <div class="title-center"><h1>马赛克之谜</h1><span class="subtitle">MOSAIC MYSTERY · 图案配对</span></div>
         <div class="topbar-right">
           <button class="icon-button" id="show-share" type="button" aria-label="分享本题" title="分享本题" aria-haspopup="dialog" aria-controls="share-dialog"><span class="link-icon" aria-hidden="true"></span></button>
           <button class="icon-button answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
+          <button class="icon-button" id="show-ranking" type="button" aria-label="排行榜" title="排行榜" aria-haspopup="dialog" aria-controls="ranking-dialog"><span class="ranking-icon" aria-hidden="true"><i></i><i></i><i></i></span></button>
         </div>
       </div>
       <div class="main-actions">
@@ -237,23 +272,30 @@
       <div class="metric"><dt>盘面</dt><dd id="board-total">3</dd></div>
       <div class="metric"><dt>选项</dt><dd id="option-total">15</dd></div>
       <div class="metric"><dt>配对目标</dt><dd>6</dd></div>
+      <div class="metric"><dt>用时</dt><dd id="elapsed-time">00:00</dd></div>
     </dl>
+    <p class="note round-info" id="challenge-info" role="status" hidden></p>
     <div class="workspace">
       <div class="play">
         <section class="panel" id="board-section" aria-labelledby="board-title">
           <div class="section-head">
             <h2 id="board-title">原图</h2>
-            <p class="note" id="board-help">点击区域左上格，或用鼠标拖出 5 × 5 的框。</p>
+            <p class="note" id="board-help">点击左上格框选，再点可移动。鼠标也可拖出 5 × 5 的框。</p>
           </div>
           <div class="board-status" id="active-choice" hidden>
             <span id="active-pattern" aria-hidden="true"></span>
             <span id="board-status" role="status"></span>
+            <div class="board-edit" id="board-edit" hidden>
+              <button id="finish-frame" type="button">完成定位</button>
+              <button class="cancel-frame" id="cancel-frame" type="button">取消此框</button>
+            </div>
           </div>
           <div class="board-tabs" id="board-tabs" aria-label="切换原图"></div>
+          <p class="note empty-board" id="empty-board">点击「随机新题」或「指定编号」开始。</p>
           <div class="boards" id="boards"></div>
           <a class="to-options" href="#choice-title">查看选项 ↓</a>
         </section>
-        <section class="panel" aria-labelledby="choice-title">
+        <section class="panel" id="choices-panel" aria-labelledby="choice-title" hidden>
           <div class="section-head">
             <h2 id="choice-title">选项</h2>
             <div class="choice-modes" role="group" aria-label="选项展示方式">
@@ -303,7 +345,7 @@
       <label class="mode-toggle"><span aria-hidden="true">颜色</span><input class="setting-switch" id="number-mode" type="checkbox" role="switch" aria-label="数字显示" aria-describedby="number-mode-help" autofocus><span aria-hidden="true">数字</span></label>
     </div>
     <div class="setting-row">
-      <span><strong>反色规则</strong><span class="note" id="inversion-help">切换后生成新题。</span></span>
+      <span><strong>反色规则</strong><span class="note" id="inversion-help">切换后请重新选择出题方式。</span></span>
       <label class="mode-toggle"><span aria-hidden="true">全反</span><input class="setting-switch" id="random-inversion" type="checkbox" role="switch" aria-label="随机反色" aria-describedby="inversion-help"><span aria-hidden="true">随机</span></label>
     </div>
     <form class="puzzle-settings" id="puzzle-settings">
@@ -322,6 +364,7 @@
     <header class="dialog-head"><h2 id="rules-title">游戏规则</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
     <div class="utility-body"><ol>
       <li>从选项中找出 6 张图案，并分别在原图中框出同方向的 5 × 5 区域。</li>
+      <li>先点选项，再点区域的左上格。定位后的选项会高亮。再点另一个左上格可以移动框，点已有框可重新选中它。双击或双点选项，或点「取消此框」，可以取消定位。</li>
       <li>全反模式下，每一格都要换成对应的另一种颜色或数字。</li>
       <li>随机模式下，每一格可以保持原值，也可以换成配对值。两种模式下，每张正确选项都只有一处匹配。</li>
     </ol></div>
@@ -344,9 +387,50 @@
       <p class="note" id="share-status" role="status" hidden></p>
     </div>
   </dialog>
+  <dialog class="panel answer-dialog ranking-dialog" id="ranking-dialog" aria-labelledby="ranking-title">
+    <header class="dialog-head"><h2 id="ranking-title">排行榜</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
+    <div class="utility-body">
+      <div class="ranking-actions">
+        <span class="ranking-account" id="ranking-account">访客</span>
+        <button class="secondary" id="ranking-login" type="button">登录／注册</button>
+        <button class="secondary" id="ranking-logout" type="button" hidden>退出登录</button>
+      </div>
+      <div class="ranking-actions">
+        <div class="choice-modes" role="group" aria-label="榜单反色规则">
+          <button id="rank-full" type="button" aria-pressed="true">全反</button>
+          <button id="rank-random" type="button" aria-pressed="false">随机</button>
+        </div>
+        <button class="primary" id="rank-start" type="button">挑战模式</button>
+        <button class="secondary" id="rank-exit" type="button" hidden>退出挑战模式</button>
+      </div>
+      <p class="note">排行挑战统一使用 3 幅盘面和 15 个选项。答对六处后按服务器用时排名，每人每个模式保留最快成绩。</p>
+      <p class="note" id="rank-status" role="status"></p>
+      <table class="ranking-table" aria-label="最快成绩"><thead><tr><th scope="col">名次</th><th scope="col">玩家</th><th scope="col">用时</th></tr></thead><tbody id="ranking-rows"></tbody></table>
+    </div>
+  </dialog>
+  <dialog class="panel answer-dialog settings-dialog" id="account-dialog" aria-labelledby="account-title">
+    <header class="dialog-head"><h2 id="account-title">SXGames 账号</h2><form method="dialog"><button class="secondary" type="submit">关闭</button></form></header>
+    <form class="utility-body" id="account-form">
+      <div class="choice-modes" role="group" aria-label="账号操作">
+        <button id="account-login-mode" type="button" aria-pressed="true">登录</button>
+        <button id="account-register-mode" type="button" aria-pressed="false">注册</button>
+      </div>
+      <label>用户名<input class="utility-input" id="account-username" autocomplete="username" minlength="3" maxlength="20" required></label>
+      <label id="account-email-row" hidden>邮箱<input class="utility-input" id="account-email" type="email" autocomplete="email" maxlength="254"></label>
+      <label>密码<input class="utility-input" id="account-password" type="password" autocomplete="current-password" minlength="8" maxlength="64" required></label>
+      <p class="note" id="account-status" role="status"></p>
+      <button class="primary" id="account-submit" type="submit">登录</button>
+    </form>
+  </dialog>
+  <dialog class="panel answer-dialog settings-dialog" id="rank-reveal-dialog" aria-labelledby="rank-reveal-title">
+    <header class="dialog-head"><h2 id="rank-reveal-title">放弃本次挑战？</h2><form method="dialog"><button class="secondary" type="submit">继续挑战</button></form></header>
+    <div class="utility-body"><p>放弃后可以查看答案，本次成绩不会上榜。</p><button class="primary" id="rank-reveal" type="button">放弃并查看答案</button><p class="note" id="rank-reveal-status" role="status"></p></div>
+  </dialog>
+  <script src="./supabase/functions/mosaic-api/puzzle.js"></script>
+  <script src="./supabase-client.js" defer></script>
+  <script src="./mosaic-online.js" defer></script>
   <script>
-    const inverse = {R: 'G', G: 'R', Y: 'P', P: 'Y', B: 'O', O: 'B'};
-    const colors = Object.keys(inverse);
+    const {colors, boardSize, size, target, generatePuzzle, seededRandom} = globalThis.MosaicPuzzle;
     const digits = {R: 1, G: 6, Y: 2, P: 5, B: 3, O: 4};
     const colorStyle = getComputedStyle(document.documentElement);
     const fills = Object.fromEntries(colors.map(color => [color, colorStyle.getPropertyValue(`--${color}`).trim()]));
@@ -354,25 +438,9 @@
     const matrixObserver = new ResizeObserver(entries => {
       for (const {target: canvas, contentRect: rect} of entries) drawMatrix(canvas, rect);
     });
-    const boardSize = 12;
-    const size = 5;
-    const target = 6;
     const optionsPerPage = 3;
     const defaults = {boardCount: 3, optionCount: 15};
-    const colorPair = {R: 'a', G: 'a', Y: 'b', P: 'b', B: 'c', O: 'c'};
-    const offsets = Array.from({length: size * size}, (_, index) => index);
-    const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
     const markerStyles = [['#ffffff', 'solid'], ['#a8f4ff', 'dashed'], ['#fff181', 'solid'], ['#ffbbee', 'dashed'], ['#c7ffae', 'solid'], ['#ffd4a1', 'dotted']];
-    const positions = [];
-    for (let row = 0; row <= boardSize - size; row++) {
-      for (let col = 0; col <= boardSize - size; col++) positions.push({row, col});
-    }
-    const reservedWindows = positions.map(origin => ({
-      origin, available: positions.filter(other => overlap(origin, other) === 0)
-    }));
-    const pairedWindows = reservedWindows.flatMap(({origin, available}) => available.map(second => ({
-      regions: [origin, second], available: available.filter(other => overlap(other, second) === 0)
-    })).filter(window => window.available.length >= target));
     const placements = new Map();
     const boardViews = [];
     const choiceViews = [];
@@ -410,6 +478,7 @@
     const activeChoice = document.getElementById('active-choice');
     const activePattern = document.getElementById('active-pattern');
     const boardStatus = document.getElementById('board-status');
+    const boardEdit = document.getElementById('board-edit');
     const count = document.getElementById('count');
     const progress = document.getElementById('progress');
     const status = document.getElementById('status');
@@ -429,208 +498,53 @@
     let answerRevealed = false;
     let parameters = defaults;
     let puzzleSeed;
+    let sharedSeed;
+    let challengeMode = null;
+    let roundMode = null;
+    let ranked = null;
+    let startingChallenge = false;
+    let roundVersion = 0;
+    let timerStart = null;
+    let timerStop = null;
+    let lastChoiceTap = null;
+    const elapsedTime = document.getElementById('elapsed-time');
+    const challengeInfo = document.getElementById('challenge-info');
+    const newGame = document.getElementById('new-game');
+    const seedButton = document.getElementById('show-seed');
+    const shareButton = document.getElementById('show-share');
+    const answerButton = document.getElementById('show-answers');
+    const revealDialog = document.getElementById('rank-reveal-dialog');
+    const revealButton = document.getElementById('rank-reveal');
+    const revealStatus = document.getElementById('rank-reveal-status');
 
-    function pick(items, random) {
-      return items[Math.floor(random() * items.length)];
+    function formatTime(ms, precise = false) {
+      const seconds = Math.floor(ms / 1000);
+      const time = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      return precise ? `${time}.${String(Math.floor(ms % 1000)).padStart(3, '0')}` : time;
     }
 
-    function shuffle(items, random) {
-      const shuffled = items.slice();
-      for (let index = shuffled.length - 1; index > 0; index--) {
-        const swap = Math.floor(random() * (index + 1));
-        [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+    function updateTimer() {
+      elapsedTime.textContent = formatTime(timerStop ?? (timerStart === null ? 0 : performance.now() - timerStart), timerStop !== null);
+    }
+
+    function updateRoundControls() {
+      const ready = boards.length > 0;
+      newGame.textContent = challengeMode ? '开始游戏' : '随机新题';
+      newGame.disabled = startingChallenge;
+      seedButton.disabled = Boolean(challengeMode);
+      shareButton.disabled = !ready || puzzleSeed == null;
+      answerButton.disabled = !ready;
+      challengeInfo.hidden = !challengeMode;
+      if (challengeMode) {
+        const label = challengeMode === 'random' ? '随机' : '全反';
+        challengeInfo.textContent = ranked?.completed ? `挑战完成 · ${label} · 题目编号 ${puzzleSeed}` : `挑战模式 · ${label}`;
       }
-      return shuffled;
-    }
-
-    function patch(board, {row, col}) {
-      return board.slice(row, row + size).flatMap(line => line.slice(col, col + size));
-    }
-
-    function patternRows(pattern) {
-      return Array.from({length: size}, (_, row) => pattern.slice(row * size, (row + 1) * size));
-    }
-
-    function colorFits(grid, row, col, color) {
-      for (const [dy, dx] of [[0, 1], [1, 0]]) {
-        const back = grid[row - dy]?.[col - dx] === color;
-        const forward = grid[row + dy]?.[col + dx] === color;
-        if ((back && (forward || grid[row - 2 * dy]?.[col - 2 * dx] === color)) ||
-            (forward && grid[row + 2 * dy]?.[col + 2 * dx] === color)) return false;
-      }
-
-      const connected = [[row, col]];
-      for (const [y, x] of connected) {
-        for (const [dy, dx] of directions) {
-          const ny = y + dy;
-          const nx = x + dx;
-          if (grid[ny]?.[nx] !== color || connected.some(([py, px]) => py === ny && px === nx)) continue;
-          connected.push([ny, nx]);
-          if (connected.length > 3) return false;
-        }
-      }
-      return true;
-    }
-
-    function fillArea(board, origin, width, random, preferred = [], altered = new Set(), mixed = false) {
-      for (let y = origin.row; y < origin.row + width; y++) board[y].fill(null, origin.col, origin.col + width);
-      for (let index = 0; index < width * width; index++) {
-        const row = origin.row + Math.floor(index / width);
-        const col = origin.col + index % width;
-        const source = preferred[index];
-        const preserve = source && !altered.has(index) && colorFits(board, row, col, source);
-        if (preserve) {
-          board[row][col] = source;
-          continue;
-        }
-        const candidates = shuffle(colors, random).filter(color => color !== source && colorFits(board, row, col, color));
-        board[row][col] = candidates.find(color => !mixed || inverse[source] !== color) ?? candidates[0];
-      }
-    }
-
-    function overlap(a, b) {
-      return Math.max(0, size - Math.abs(a.row - b.row)) * Math.max(0, size - Math.abs(a.col - b.col));
-    }
-
-    function spread(candidates, count, board, random) {
-      const pool = shuffle(candidates, random);
-      const chosen = [];
-      while (chosen.length < count) {
-        let best = 0;
-        let least = Infinity;
-        pool.forEach((position, index) => {
-          const score = chosen.reduce((sum, used) => sum + overlap(position, used), 0);
-          if (score < least) {
-            least = score;
-            best = index;
-          }
-        });
-        chosen.push({board, ...pool.splice(best, 1)[0]});
-      }
-      return chosen;
-    }
-
-    function matchKey(pattern, mixed) {
-      return mixed ? pattern.map(color => colorPair[color]).join('') : pattern.join('');
-    }
-
-    function addBoardDistractor(board, position, source, mixed, random) {
-      const wanted = matchKey(source, mixed);
-      for (let attempt = 0; attempt < 18; attempt++) {
-        const edits = new Set(shuffle(offsets, random).slice(0, 3));
-        fillArea(board, position, size, random, source, edits, mixed);
-        const actual = matchKey(patch(board, position), mixed);
-        const differences = offsets.filter(index => wanted[index] !== actual[index]).length;
-        if (differences >= 3 && differences <= 6) return true;
-      }
-      return false;
-    }
-
-    function reflect(source, mixed, random) {
-      if (!mixed) return source.map(color => inverse[color]);
-      const rows = patternRows(source);
-      const order = shuffle(offsets, random);
-      const flip = index => {
-        const row = Math.floor(index / size);
-        const col = index % size;
-        const color = inverse[source[index]];
-        if (!colorFits(rows, row, col, color)) return false;
-        rows[row][col] = color;
-        return true;
-      };
-      let flipped = 0;
-      for (const index of order) {
-        if (flipped < offsets.length - 1 && random() < .5 && flip(index)) flipped++;
-      }
-      if (!flipped && !order.some(flip)) return null;
-      return rows.flat();
-    }
-
-    function makeOptionDistractor(source, edits, mixed, random) {
-      const rows = patternRows(source);
-      for (const index of shuffle(offsets, random)) {
-        const row = Math.floor(index / size);
-        const col = index % size;
-        const prior = rows[row][col];
-        const color = shuffle(colors, random).find(candidate => candidate !== prior &&
-          (!mixed || candidate !== inverse[prior]) && colorFits(rows, row, col, candidate));
-        if (!color) continue;
-        rows[row][col] = color;
-        if (--edits === 0) return rows.flat();
-      }
-      return null;
-    }
-
-    function generatePuzzle({boardCount, optionCount} = parameters, mixed = randomInversion, random = Math.random) {
-      for (;;) {
-        const originals = [];
-        const answers = [];
-        const reserved = [];
-        const pairedBoard = Math.floor(random() * boardCount);
-        for (let board = 0; board < boardCount; board++) {
-          const grid = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
-          fillArea(grid, {row: 0, col: 0}, boardSize, random);
-          originals.push(grid);
-          const count = Math.floor(target / boardCount) + (board < target % boardCount ? 1 : 0);
-          if (board === pairedBoard) {
-            const {regions, available} = pick(pairedWindows, random);
-            reserved.push(regions);
-            answers.push(...spread(available, count, board, random));
-          } else {
-            const {origin, available} = pick(reservedWindows.filter(window => window.available.length >= count), random);
-            reserved.push([origin]);
-            answers.push(...spread(available, count, board, random));
-          }
-        }
-
-        const sources = answers.map(location => patch(originals[location.board], location));
-        const pairedSource = sources[answers.findIndex(location => location.board === pairedBoard)];
-        const cluesPlaced = reserved.every((regions, board) => regions.every(position => {
-          const source = board === pairedBoard ? pairedSource : pick(sources, random);
-          return addBoardDistractor(originals[board], position, source, mixed, random);
-        }));
-        if (!cluesPlaced) continue;
-
-        // Index the finished boards, including the planted distractors, before grading any option.
-        const counts = new Map();
-        const windows = originals.flatMap(board => positions.map(position => {
-          const pattern = patch(board, position);
-          const key = matchKey(mixed ? pattern : pattern.map(color => inverse[color]), mixed);
-          counts.set(key, (counts.get(key) ?? 0) + 1);
-          return pattern;
-        }));
-        const correct = sources.map(pattern => reflect(pattern, mixed, random));
-        if (correct.some(pattern => !pattern || counts.get(matchKey(pattern, mixed)) !== 1)) continue;
-        const answerLocations = new Map(correct.map((pattern, index) => [matchKey(pattern, mixed), answers[index]]));
-
-        // Two visually similar options derived from the same near miss must both fail the board scan.
-        const sample = reflect(patch(originals[pairedBoard], reserved[pairedBoard][0]), mixed, random);
-        const firstWrong = sample && makeOptionDistractor(sample, 2, mixed, random);
-        const secondWrong = firstWrong && makeOptionDistractor(firstWrong, 1, mixed, random);
-        if (!secondWrong) continue;
-        const wrongKeys = [firstWrong, secondWrong].map(pattern => matchKey(pattern, mixed));
-        if (wrongKeys.some(key => counts.has(key))) continue;
-
-        const options = [...correct, firstWrong, secondWrong];
-        const distractors = new Set(wrongKeys);
-        while (options.length < optionCount) {
-          const source = distractors.size % 3 === 2 ? reflect(pick(windows, random), mixed, random) : pick(correct, random);
-          const variant = source && makeOptionDistractor(source, pick([2, 3], random), mixed, random);
-          if (!variant) continue;
-          const key = matchKey(variant, mixed);
-          if (counts.has(key) || distractors.has(key)) continue;
-          distractors.add(key);
-          options.push(variant);
-        }
-
-        const shuffled = shuffle(options, random);
-        const solutions = new Map();
-        shuffled.forEach((pattern, option) => {
-          const location = answerLocations.get(matchKey(pattern, mixed));
-          if (location) solutions.set(option, location);
-        });
-        return {originals, tiles: shuffled.map(patternRows), solutions};
-      }
+      document.getElementById('choices-panel').hidden = !ready;
+      document.getElementById('empty-board').hidden = ready;
+      document.getElementById('empty-board').textContent = challengeMode
+        ? '点击「开始游戏」随机生成挑战题。'
+        : sharedSeed ? '已收到分享题目，点击「指定编号」开始。' : '点击「随机新题」或「指定编号」开始。';
+      document.getElementById('board-help').hidden = !ready;
     }
 
     function element(tag, className, text) {
@@ -700,8 +614,10 @@
     }
 
     function displayRule() {
-      inversionSwitch.checked = randomInversion;
-      if (randomInversion) {
+      const mode = roundMode ?? challengeMode ?? (randomInversion ? 'random' : 'full');
+      inversionSwitch.checked = mode === 'random';
+      inversionSwitch.disabled = Boolean(challengeMode);
+      if (mode === 'random') {
         rules.textContent = showNumbers
           ? '随机模式下，每格数字可以保持原值或换成配对数字。请在原图上框出同方向的 5 × 5 区域。'
           : '随机模式下，每格可以保持原色或换成配对色。请在原图上框出同方向的 5 × 5 区域。';
@@ -740,7 +656,7 @@
       nextChoices.disabled = choicePage >= pages - 1;
     }
 
-    function activate(option, keyboard = false) {
+    function activate(option, keyboard = false, scroll = true) {
       if (active === option) {
         active = null;
       } else if (placements.has(option) || placements.size < target) {
@@ -755,9 +671,27 @@
       render();
       if (active !== null && keyboard) {
         boardViews[currentBoard].grid.focus();
-      } else if (active !== null && mobile.matches) {
+      } else if (active !== null && scroll && mobile.matches) {
         document.getElementById('board-section').scrollIntoView({block: 'start'});
       }
+    }
+
+    function frameAt(board, {row, col}) {
+      return [...placements].reverse().find(([, frame]) => frame.board === board && row >= frame.row &&
+        row < frame.row + size && col >= frame.col && col < frame.col + size)?.[0];
+    }
+
+    function removeFrame(option, focusChoice = false) {
+      placements.delete(option);
+      if (active === option) active = null;
+      results = null;
+      render(`已取消选项 ${option + 1} 的框选。`);
+      if (!focusChoice) return;
+      if (choiceViews[option].button.hidden) {
+        choicePage = Math.floor(option / optionsPerPage);
+        renderChoicePage();
+      }
+      choiceViews[option].button.focus({preventScroll: true});
     }
 
     function place(board, box) {
@@ -771,10 +705,11 @@
         return;
       }
       const option = active;
+      const moved = placements.has(option);
+      lastChoiceTap = null;
       placements.set(option, {board, row: box.row, col: box.col});
-      active = null;
       results = null;
-      render(`已定位选项 ${option + 1}。${placements.size === target ? '可以检查答案。' : '请选择下一张。'}`);
+      render(`${moved ? '已移动' : '已定位'}选项 ${option + 1}。${placements.size === target ? '可以检查答案。' : '可调整位置或直接选择下一张。'}`);
     }
 
     function addBoard(rows, index) {
@@ -823,7 +758,7 @@
 
       grid.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
-        pointer = {id: event.pointerId, start: cellAt(event), touch: event.pointerType === 'touch'};
+        pointer = {id: event.pointerId, start: cellAt(event), touch: event.pointerType === 'touch', x: event.clientX, y: event.clientY};
         grid.setPointerCapture(event.pointerId);
       });
       grid.addEventListener('pointermove', event => {
@@ -837,11 +772,15 @@
         if (pointer?.id !== event.pointerId) return;
         const cell = cellAt(event);
         const moved = cell.row !== pointer.start.row || cell.col !== pointer.start.col;
-        const box = !pointer.touch && moved ? dragBox(pointer.start, cell) : snap(cell);
-        const touchMoved = pointer.touch && moved;
+        const anchor = pointer.touch ? pointer.start : cell;
+        const box = !pointer.touch && moved ? dragBox(pointer.start, cell) : snap(anchor);
+        const touchMoved = pointer.touch && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 9;
         pointer = null;
         preview.hidden = true;
-        if (!touchMoved) place(index, box);
+        if (touchMoved) return;
+        const existing = active === null ? frameAt(index, anchor) : undefined;
+        if (existing !== undefined) activate(existing, false, false);
+        else place(index, box);
       });
       grid.addEventListener('pointercancel', () => { pointer = null; preview.hidden = true; });
       grid.addEventListener('lostpointercapture', () => { preview.hidden = true; });
@@ -859,10 +798,8 @@
         }
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          const selected = active;
           place(index, snap(cursor));
           preview.hidden = true;
-          if (selected !== null) choiceViews[selected].button.focus();
         }
       });
     }
@@ -878,7 +815,25 @@
       button.type = 'button';
       label.append(mark, badge);
       button.append(pattern, label);
-      button.addEventListener('click', event => activate(option, event.detail === 0));
+      function cancelOption() {
+        if (placements.has(option)) {
+          removeFrame(option);
+        } else if (active === option) {
+          active = null;
+          render(`已取消选中选项 ${option + 1}。`);
+        }
+      }
+      button.addEventListener('click', event => {
+        const now = performance.now();
+        if (event.detail > 0 && lastChoiceTap?.option === option && now - lastChoiceTap.time < 400) {
+          lastChoiceTap = null;
+          cancelOption();
+          return;
+        }
+        lastChoiceTap = event.detail > 0 ? {option, time: now} : null;
+        activate(option, event.detail === 0);
+      });
+      button.addEventListener('dblclick', cancelOption);
       choicesRoot.append(button);
       choiceViews.push({button, mark, badge});
     }
@@ -893,18 +848,7 @@
       select.type = remove.type = 'button';
       select.append(name, location);
       select.addEventListener('click', event => activate(Number(select.dataset.option), event.detail === 0));
-      remove.addEventListener('click', () => {
-        const option = Number(select.dataset.option);
-        placements.delete(option);
-        if (active === option) active = null;
-        results = null;
-        render(`已移除选项 ${option + 1}。`);
-        if (choiceViews[option].button.hidden) {
-          choicePage = Math.floor(option / optionsPerPage);
-          renderChoicePage();
-        }
-        choiceViews[option].button.focus({preventScroll: true});
-      });
+      remove.addEventListener('click', () => removeFrame(Number(select.dataset.option), true));
       item.append(empty, select, remove);
       document.getElementById('slots').append(item);
       slots.push({empty, select, name, location, remove});
@@ -990,12 +934,16 @@
       count.textContent = `${placements.size} / ${target}`;
       progress.value = placements.size;
       reset.disabled = active === null && placements.size === 0;
-      submit.disabled = placements.size !== target;
+      submit.disabled = placements.size !== target || Boolean(ranked?.busy || ranked?.completed);
       feedback.hidden = results === null;
       activeChoice.hidden = active === null;
+      const editing = placements.has(active);
+      boardEdit.hidden = !editing;
       clearMatrices(activePattern);
       if (active !== null) activePattern.append(matrix(choices[active], 'active-pattern'));
-      boardStatus.textContent = active === null ? '' : `正在框选选项 ${active + 1}`;
+      boardStatus.textContent = active === null ? '' : editing
+        ? `选项 ${active + 1} · 再点左上格可移动`
+        : `正在框选选项 ${active + 1}`;
       status.textContent = message ?? (active === null
         ? (placements.size === target ? '六处都已定位，可以检查答案。' : '请选择一个选项。')
         : `正在定位选项 ${active + 1}，请在原图上框选。`);
@@ -1008,40 +956,83 @@
       choiceViews[paged ? choicePage * optionsPerPage : 0].button.focus({preventScroll: true});
     });
 
-    submit.addEventListener('click', () => {
+    submit.addEventListener('click', async () => {
+      if (ranked) {
+        const round = ranked;
+        if (round.busy || round.completed) return;
+        const snapshot = [...placements].sort(([first], [second]) => first - second);
+        round.busy = true;
+        render('正在核对挑战答案…');
+        try {
+          const response = await globalThis.MosaicOnline.play('submit', {
+            id: round.id, answers: snapshot.map(([option, p]) => [option, p.board, p.row, p.col])
+          });
+          if (ranked !== round) return;
+          if (response.accepted) {
+            round.completed = true;
+            puzzleSeed = response.seed;
+            timerStop = response.durationMs;
+            placements.clear();
+            snapshot.forEach(([option, location]) => placements.set(option, location));
+            results = new Map(snapshot.map(([option]) => [option, true]));
+            feedback.classList.remove('incorrect');
+            feedback.textContent = '6 / 6 全部正确，最快成绩已计入排行榜。';
+            updateTimer();
+            updateRoundControls();
+          } else {
+            status.textContent = '有框选需要调整，计时继续。';
+          }
+        } catch (error) {
+          if (ranked === round) status.textContent = error.message;
+        } finally {
+          if (ranked === round) {
+            round.busy = false;
+            render(status.textContent);
+          }
+        }
+        return;
+      }
       results = new Map();
       for (const [option, {board, row, col}] of placements) {
         const answer = solutions.get(option);
         results.set(option, answer?.board === board && answer.row === row && answer.col === col);
       }
       const correct = [...results.values()].filter(Boolean).length;
+      if (correct === target && timerStop === null && timerStart !== null) {
+        timerStop = Math.round(performance.now() - timerStart);
+        updateTimer();
+      }
       render();
       feedback.classList.toggle('incorrect', correct !== target);
       feedback.textContent = correct === target ? '6 / 6 全部正确！' : `${correct} / 6 处正确。可以修改后再检查。`;
     });
 
-    function seededRandom(seed) {
-      let state = seed;
-      return () => {
-        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-        return state / 4294967296;
-      };
-    }
-
     function puzzleUrl() {
       const url = new URL(location.href);
-      url.search = new URLSearchParams({seed: puzzleSeed, boards: parameters.boardCount, options: parameters.optionCount,
-        mode: randomInversion ? 'random' : 'full'});
+      url.search = new URLSearchParams({seed: puzzleSeed, boards: boards.length, options: choices.length, mode: roundMode});
       url.hash = '';
       return url.href;
     }
 
     function newPuzzle(message, seed = 1 + Math.floor(Math.random() * 999999999)) {
       const puzzle = generatePuzzle(parameters, randomInversion, seededRandom(seed));
+      loadRound(puzzle, message, {seed, mode: randomInversion ? 'random' : 'full'});
+      if (new URLSearchParams(location.search).has('seed')) {
+        try { history.replaceState(null, '', puzzleUrl()); } catch {}
+      }
+    }
+
+    function loadRound(puzzle, message, {seed = null, mode = null, attempt = null} = {}) {
+      roundVersion++;
       boards = puzzle.originals;
       choices = puzzle.tiles;
       solutions = puzzle.solutions;
       puzzleSeed = seed;
+      ranked = attempt;
+      roundMode = mode;
+      timerStart = boards.length ? performance.now() : null;
+      timerStop = null;
+      lastChoiceTap = null;
       answerRevealed = false;
       placements.clear();
       results = active = null;
@@ -1050,22 +1041,72 @@
       clearMatrices(boardsRoot);
       tabsRoot.replaceChildren();
       clearMatrices(choicesRoot);
-      boardTotal.textContent = boards.length;
-      optionTotal.textContent = choices.length;
-      boardsRoot.style.setProperty('--board-columns', Math.min(3, boards.length));
+      boardTotal.textContent = boards.length || (challengeMode ? 3 : parameters.boardCount);
+      optionTotal.textContent = choices.length || (challengeMode ? 15 : parameters.optionCount);
+      boardsRoot.style.setProperty('--board-columns', Math.max(1, Math.min(3, boards.length)));
       boardsRoot.classList.toggle('single', boards.length === 1);
-      tabsRoot.hidden = boards.length === 1;
+      tabsRoot.hidden = boards.length < 2;
       boards.forEach(addBoard);
       choices.forEach(addChoice);
       useBoard(0);
       renderChoicePage();
       render(message);
-      if (new URLSearchParams(location.search).has('seed')) {
-        try { history.replaceState(null, '', puzzleUrl()); } catch {}
+      updateTimer();
+      updateRoundControls();
+      displayRule();
+    }
+
+    function clearRound(message) {
+      loadRound({originals: [], tiles: [], solutions: new Map()}, message);
+    }
+
+    async function startChallenge() {
+      if (startingChallenge) return;
+      const mode = challengeMode;
+      const version = roundVersion;
+      startingChallenge = true;
+      updateRoundControls();
+      status.textContent = '正在准备挑战题…';
+      try {
+        const puzzle = await globalThis.MosaicOnline.play('start', {mode});
+        if (roundVersion !== version) return;
+        loadRound({...puzzle, solutions: new Map()}, '挑战已开始，计时中。', {mode, attempt: {id: puzzle.id}});
+      } catch (error) {
+        if (roundVersion === version) status.textContent = error.message;
+      } finally {
+        startingChallenge = false;
+        updateRoundControls();
       }
     }
 
+    globalThis.MosaicGame = {
+      formatTime,
+      isChallenge: () => challengeMode !== null,
+      enterChallenge(mode) {
+        challengeMode = mode;
+        sharedSeed = null;
+        if (location.search || location.hash) {
+          try { history.replaceState(null, '', location.pathname); } catch {}
+        }
+        clearRound('已进入挑战模式，点击「开始游戏」出题。');
+      },
+      leaveChallenge() {
+        if (!challengeMode) return;
+        challengeMode = null;
+        clearRound('已退出挑战模式。');
+      }
+    };
+
     for (let index = 0; index < target; index++) addSlot(index);
+    document.getElementById('finish-frame').addEventListener('click', () => {
+      const option = active;
+      active = null;
+      render();
+      if (option !== null) choiceViews[option].button.focus({preventScroll: true});
+    });
+    document.getElementById('cancel-frame').addEventListener('click', () => {
+      if (active !== null) removeFrame(active, true);
+    });
     allChoices.addEventListener('click', () => {
       paged = false;
       renderChoicePage();
@@ -1083,9 +1124,49 @@
       choicePage++;
       renderChoicePage();
     });
-    document.getElementById('show-answers').addEventListener('click', showAnswers);
+    async function revealRankedAnswer() {
+      const round = ranked;
+      if (!round || round.busy) return;
+      round.busy = true;
+      revealButton.disabled = true;
+      render('正在读取答案…');
+      try {
+        const {answers, completed} = await globalThis.MosaicOnline.play('reveal', {id: round.id});
+        if (ranked !== round) return;
+        solutions = new Map(answers.map(([option, board, row, col]) => [option, {board, row, col}]));
+        if (!completed) {
+          ranked = null;
+          challengeMode = null;
+          updateRoundControls();
+          status.textContent = '已放弃本次挑战。';
+        }
+        if (revealDialog.open) revealDialog.close();
+        showAnswers();
+      } catch (error) {
+        if (ranked !== round) return;
+        revealStatus.textContent = error.message;
+        status.textContent = error.message;
+      } finally {
+        round.busy = false;
+        revealButton.disabled = false;
+        if (ranked === round) render(status.textContent);
+      }
+    }
+
+    answerButton.addEventListener('click', () => {
+      if (!boards.length) return;
+      if (!ranked) {
+        showAnswers();
+      } else if (ranked.completed) {
+        revealRankedAnswer();
+      } else {
+        revealStatus.textContent = '';
+        revealDialog.showModal();
+      }
+    });
+    revealButton.addEventListener('click', revealRankedAnswer);
     document.getElementById('show-rules').addEventListener('click', () => document.getElementById('rules-dialog').showModal());
-    document.getElementById('show-share').addEventListener('click', () => {
+    shareButton.addEventListener('click', () => {
       shareLink.value = puzzleUrl();
       shareStatus.hidden = true;
       document.getElementById('share-seed').textContent = `题目编号 ${puzzleSeed}`;
@@ -1102,20 +1183,23 @@
       }
       shareStatus.hidden = false;
     });
-    document.getElementById('show-seed').addEventListener('click', () => {
-      seedInput.value = puzzleSeed;
+    seedButton.addEventListener('click', () => {
+      seedInput.value = sharedSeed ?? puzzleSeed ?? '';
       seedDialog.showModal();
       seedInput.select();
     });
     document.getElementById('seed-form').addEventListener('submit', event => {
       event.preventDefault();
-      if (!validSeed(seedInput.valueAsNumber)) return;
+      if (challengeMode || !validSeed(seedInput.valueAsNumber)) return;
+      sharedSeed = null;
       seedDialog.close();
       newPuzzle('已按编号出题。', seedInput.valueAsNumber);
     });
     document.getElementById('show-settings').addEventListener('click', () => {
       boardCountInput.value = parameters.boardCount;
       optionCountInput.value = parameters.optionCount;
+      puzzleSettings.hidden = Boolean(challengeMode);
+      displayRule();
       settingsDialog.showModal();
     });
     function validParameters(value) {
@@ -1128,25 +1212,59 @@
     puzzleSettings.addEventListener('submit', event => {
       event.preventDefault();
       const next = {boardCount: boardCountInput.valueAsNumber, optionCount: optionCountInput.valueAsNumber};
-      if (!validParameters(next)) return;
+      if (challengeMode || !validParameters(next)) return;
+      const changed = next.boardCount !== parameters.boardCount || next.optionCount !== parameters.optionCount;
       parameters = next;
       try { localStorage.setItem('sxgames.mosaic.parameters', JSON.stringify(next)); } catch {}
       settingsDialog.close();
-      newPuzzle('已按新参数出题。');
+      if (changed) clearRound('设置已保存，请选择出题方式。');
     });
     numberMode.addEventListener('change', () => {
       displayNumbers(numberMode.checked);
       try { localStorage.setItem('sxgames.mosaic.numberMode', String(numberMode.checked)); } catch {}
     });
     inversionSwitch.addEventListener('change', () => {
+      if (challengeMode) return;
       randomInversion = inversionSwitch.checked;
       try { localStorage.setItem('sxgames.mosaic.inversionMode', randomInversion ? 'random' : 'full'); } catch {}
-      displayRule();
-      newPuzzle('已按新规则出题。');
+      clearRound('规则已更新，请选择出题方式。');
     });
-    document.getElementById('new-game').addEventListener('click', () => {
-      newPuzzle('新题已生成，请选择一个选项。');
+    newGame.addEventListener('click', () => {
+      if (challengeMode) {
+        startChallenge();
+      } else {
+        sharedSeed = null;
+        newPuzzle('新题已生成，请选择一个选项。');
+      }
     });
+    const fullscreen = document.getElementById('fullscreen');
+    function fullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
+    function updateFullscreen() {
+      const enabled = Boolean(fullscreenElement());
+      const label = enabled ? '退出全屏' : '全屏';
+      fullscreen.setAttribute('aria-pressed', enabled);
+      fullscreen.setAttribute('aria-label', label);
+      fullscreen.title = label;
+    }
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (fullscreenElement()) {
+          const exit = document.exitFullscreen ?? document.webkitExitFullscreen;
+          if (!exit) throw new Error();
+          await exit.call(document);
+        } else {
+          const root = document.documentElement;
+          const enter = root.requestFullscreen ?? root.webkitRequestFullscreen;
+          if (!enter) throw new Error();
+          await enter.call(root);
+        }
+        updateFullscreen();
+      } catch {
+        status.textContent = '当前浏览器无法切换全屏。';
+      }
+    });
+    document.addEventListener('fullscreenchange', updateFullscreen);
+    document.addEventListener('webkitfullscreenchange', updateFullscreen);
     try {
       const saved = JSON.parse(localStorage.getItem('sxgames.mosaic.parameters'));
       if (validParameters(saved)) parameters = saved;
@@ -1162,9 +1280,11 @@
       const requested = {boardCount: Number(query.get('boards')), optionCount: Number(query.get('options'))};
       if (validParameters(requested)) parameters = requested;
       if (['full', 'random'].includes(query.get('mode'))) randomInversion = query.get('mode') === 'random';
+      sharedSeed = requestedSeed;
     }
     displayNumbers(showNumbers);
-    newPuzzle(undefined, shared ? requestedSeed : undefined);
+    clearRound('题目尚未开始。');
+    setInterval(updateTimer, 250);
   </script>
 </body>
 </html>

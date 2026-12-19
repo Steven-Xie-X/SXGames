@@ -1,2 +1,5 @@
 [functions.qkm-api]
 verify_jwt = false
+
+[functions.mosaic-api]
+verify_jwt = false
