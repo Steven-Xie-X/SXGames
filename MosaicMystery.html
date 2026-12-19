@@ -3,44 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d1725">
+  <meta name="theme-color" content="#ecf5ef">
   <meta name="description" content="从 15 张马赛克选项中找出 6 张反色图，并在原图中框出对应区域。">
   <title>马赛克之谜 · SXGames</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0d1725;
-      --panel: #142235;
-      --line: #2a3d51;
-      --ink: #f1f5fb;
-      --muted: #adbdce;
-      --mint: #a8f0d5;
-      --coral: #ffaaa7;
-      --R: #ff6463; --G: #9acd58; --Y: #ffdc6a;
-      --P: #9b67c6; --B: #00aad9; --O: #e8872f;
+      color-scheme: light;
+      --bg: #eff6f1;
+      --panel: #fff;
+      --surface: #f2f8f5;
+      --line: #cbded4;
+      --ink: #153831;
+      --muted: #45645d;
+      --teal: #176c5e;
+      --teal-hover: #10574c;
+      --error: #a9253b;
+      --shadow: 0 12px 32px #245a4211;
+      --R: #d4354e; --G: #5fba68; --Y: #f8dc55;
+      --P: #7043a7; --B: #257ed0; --O: #f28a36;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       color: var(--ink);
-      background: radial-gradient(ellipse at 10% 0%, #1a3443 0, transparent 50%), var(--bg);
+      background: radial-gradient(ellipse at 4% 0%, #dceee4 0, transparent 53%),
+                  radial-gradient(ellipse at 100% 70%, #ddecef 0, transparent 52%), var(--bg);
       font: 15px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     }
     a { color: inherit; }
     button { font: inherit; color: inherit; cursor: pointer; }
     button:disabled { cursor: default; opacity: .46; }
-    :focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
     [hidden] { display: none !important; }
     .shell { width: min(1240px, 100% - 56px); margin: auto; padding: 26px 0 48px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
-    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-left, .topbar-actions { display: flex; align-items: center; gap: 10px; }
     .back { color: var(--muted); text-decoration: none; }
-    .back:hover { color: var(--mint); }
+    .back:hover { color: var(--teal); }
     .icon-button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
     .icon-button:hover { border-color: currentColor; }
     .settings-trigger { color: var(--ink); font: 22px/1 "Segoe UI Symbol", system-ui, sans-serif; }
-    .answer-trigger { color: #ffdc6a; }
+    .answer-trigger { color: #815313; }
     .bulb { position: relative; display: block; width: 15px; height: 15px; margin-top: -4px; border: 2px solid currentColor; border-radius: 50% 50% 42% 42%; }
     .bulb::after { content: ''; position: absolute; bottom: -6px; left: 3px; width: 5px; height: 3px; border-block: 1px solid currentColor; }
     .hero { display: grid; justify-items: center; gap: 14px; padding-bottom: 24px; text-align: center; }
@@ -51,87 +55,93 @@
     .palette { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
     .pair { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); padding: 5px 8px; border-radius: 7px; font-size: 13px; color: var(--muted); }
     .swatch { width: 11px; height: 11px; border-radius: 3px; }
+    .dashboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin: 0 0 15px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 14px; background: #ffffffdb; box-shadow: var(--shadow); }
+    .metric { display: flex; justify-content: center; align-items: baseline; gap: 7px; margin: 0; color: var(--muted); font-size: 13px; }
+    .metric + .metric { border-inline-start: 1px solid var(--line); }
+    .metric dd { margin: 0; color: var(--ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
     .play { display: grid; gap: 14px; min-width: 0; }
-    .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 19px; }
+    .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 19px; box-shadow: var(--shadow); }
     .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
     .note, .status, .slot-location { color: var(--muted); font-size: 13px; }
     .board-tabs { display: none; }
-    .board-status { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--mint); font-size: 13px; }
+    .board-status { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--teal); font-size: 13px; }
     .active-pattern { width: 54px; flex-shrink: 0; }
-    .to-options { display: none; margin-top: 8px; color: var(--mint); font-size: 13px; }
-    .boards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-    .board-card { border-radius: 9px; background: #0d1826; padding: 8px; min-width: 0; }
-    figcaption { padding: 1px 0 6px; font-size: 13px; font-weight: 700; }
+    .to-options { display: none; margin-top: 8px; color: var(--teal); font-size: 13px; }
+    .boards { display: grid; grid-template-columns: repeat(var(--board-columns, 3), minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .boards.single { max-width: 380px; margin-inline: auto; }
+    .board-card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px; min-width: 0; }
+    figcaption { padding: 1px 0 6px; text-align: center; font-size: 13px; font-weight: 700; }
     .matrix { position: relative; aspect-ratio: 1; background: #151821; overflow: hidden; border-radius: 3px; }
     .matrix canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
     .board { position: relative; user-select: none; cursor: crosshair; touch-action: pan-y; }
     .box, .preview { position: absolute; pointer-events: none; inset: auto; }
-    .box { border: 2px solid var(--box-color, #fff); box-shadow: 0 0 0 1px #0b1524, inset 0 0 0 1px #0b1524; }
-    .box.active { z-index: 2; --box-color: var(--mint); border-width: 3px; }
-    .box.correct { --box-color: var(--mint); }
-    .box.incorrect { --box-color: var(--coral); }
-    .box-tag {
-      position: absolute; top: 1px; left: 1px; display: grid; place-items: center;
-      min-width: 21px; padding: 0 3px; border-radius: 2px; background: var(--box-color, #fff);
-      color: #132031; font-size: 11px; font-weight: 850; line-height: 17px;
-    }
+    .box { border: 2px var(--marker-style) var(--marker-color); box-shadow: 0 0 0 1px #0b1524, inset 0 0 0 1px #0b1524; }
+    .box.active { z-index: 2; border-width: 3px; }
+    .marker-sample { display: inline-block; flex-shrink: 0; width: 13px; height: 13px; border: 2px var(--marker-style) var(--marker-color); border-radius: 3px; background: #18372f; }
     .preview { z-index: 3; border: 2px dashed #fff; background: #0d17252b; box-shadow: 0 0 0 1px #0d1725; }
-    .preview.invalid { border-color: var(--coral); }
+    .preview.invalid { border-color: #ffb2af; }
     .choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
     .choices.paged { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 540px; margin-inline: auto; }
     .choice-modes, .choice-pagination { display: flex; align-items: center; gap: 5px; }
     .choice-modes button, .choice-pagination button {
       min-width: 42px; min-height: 36px; padding: 4px 9px; border: 1px solid var(--line);
-      border-radius: 6px; background: #0d1826; color: var(--muted); font-size: 13px;
+      border-radius: 7px; background: var(--surface); color: var(--muted); font-size: 13px;
     }
-    .choice-modes button[aria-pressed="true"], .choice-pagination button:hover:not(:disabled) { border-color: var(--mint); color: var(--mint); }
+    .choice-modes button[aria-pressed="true"], .choice-pagination button:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); background: #e2f3ea; }
     .choice-pagination { justify-content: center; margin-top: 10px; }
     .choice-pagination button { font-size: 18px; }
     .page-number { min-width: 76px; font-size: 13px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
-    .choice { display: grid; gap: 6px; min-width: 0; background: #0d1826; border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
-    .choice:hover:not(:disabled), .choice[aria-pressed="true"] { border-color: var(--mint); }
-    .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--mint); }
-    .choice.placed .choice-label { color: var(--mint); }
-    .choice.correct { border-color: var(--mint); }
-    .choice.incorrect, .choice.incorrect .choice-label { border-color: var(--coral); color: var(--coral); }
-    .choice-label { display: flex; align-items: center; justify-content: space-between; padding-inline: 2px; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .choice { display: grid; gap: 6px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 7px; }
+    .choice:hover:not(:disabled), .choice[aria-pressed="true"] { border-color: var(--teal); }
+    .choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--teal); }
+    .choice.placed .choice-label { color: var(--teal); }
+    .choice.correct { border-color: var(--teal); }
+    .choice.incorrect, .choice.incorrect .choice-label { border-color: var(--error); color: var(--error); }
+    .choice-label { display: grid; justify-items: center; gap: 2px; padding-inline: 2px; text-align: center; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .choice-label span:empty { display: none; }
     .sidebar { position: sticky; top: 14px; }
-    .count { color: var(--mint); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    progress { display: block; width: 100%; height: 7px; margin: 12px 0; accent-color: var(--mint); }
+    .count { color: var(--teal); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    progress { display: block; width: 100%; height: 7px; margin: 12px 0; accent-color: var(--teal); }
     .status { min-height: 3.2em; }
-    .feedback { margin-top: 10px; color: var(--mint); font-weight: 700; }
-    .feedback.incorrect { color: var(--coral); }
+    .feedback { margin-top: 10px; color: var(--teal); font-weight: 700; }
+    .feedback.incorrect { color: var(--error); }
     .slots { display: grid; gap: 6px; list-style: none; margin: 12px 0 16px; padding: 0; }
     .slot { display: flex; gap: 6px; align-items: stretch; min-height: 36px; }
-    .slot-empty, .slot-select { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: #101d2c; }
+    .slot-empty, .slot-select { flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
     .slot-empty { border-style: dashed; color: var(--muted); font-size: 13px; }
     .slot-select { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left; font-size: 13px; }
-    .slot-select[aria-pressed="true"] { border-color: var(--mint); }
-    .slot-name { white-space: nowrap; font-weight: 750; }
+    .slot-select[aria-pressed="true"] { border-color: var(--teal); }
+    .slot-name { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 750; }
     .slot-location { font-size: 12px; text-align: right; }
-    .remove { min-width: 38px; border-radius: 6px; border: 1px solid var(--line); background: #101d2c; color: var(--muted); }
+    .remove { min-width: 38px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
     .remove:hover, .secondary:hover:not(:disabled) { color: var(--ink); border-color: var(--muted); }
     .actions { display: flex; gap: 8px; }
     .primary, .secondary { min-height: 42px; padding: 6px 13px; border-radius: 7px; font-weight: 750; }
-    .primary { flex: 1; border: 1px solid var(--mint); color: #102820; background: var(--mint); }
-    .primary:hover:not(:disabled) { background: #c7f8e6; }
+    .primary { flex: 1; border: 1px solid var(--teal); color: #fff; background: var(--teal); }
+    .primary:hover:not(:disabled) { background: var(--teal-hover); }
     .secondary { border: 1px solid var(--line); color: var(--muted); background: transparent; }
-    .new-game { width: 100%; margin-top: 8px; }
+    .new-game { white-space: nowrap; box-shadow: 0 4px 12px #21665322; }
     .answer-dialog { width: min(810px, calc(100% - 26px)); max-height: calc(100dvh - 26px); padding: 0; overflow: auto; overscroll-behavior: contain; color: var(--ink); }
-    .answer-dialog::backdrop { background: #060c15bf; }
+    .answer-dialog::backdrop { background: #153c376e; }
     .settings-dialog { width: min(440px, calc(100% - 26px)); }
     .dialog-head { position: sticky; z-index: 4; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
     .dialog-head form { margin: 0; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; cursor: pointer; }
     .setting-row strong, .setting-row .note { display: block; }
-    .setting-switch { appearance: none; position: relative; flex: none; width: 46px; height: 26px; margin: 0; border: 1px solid #768b9e; border-radius: 20px; background: #0d1826; cursor: pointer; }
-    .setting-switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #adbdce; }
-    .setting-switch:checked { background: var(--mint); border-color: var(--mint); }
-    .setting-switch:checked::before { left: 23px; background: #102820; }
+    .setting-switch { appearance: none; position: relative; flex: none; width: 46px; height: 26px; margin: 0; border: 1px solid #76958a; border-radius: 20px; background: #dcebe3; cursor: pointer; }
+    .setting-switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #54776a; }
+    .setting-switch:checked { background: var(--teal); border-color: var(--teal); }
+    .setting-switch:checked::before { left: 23px; background: #fff; }
+    .puzzle-settings { display: grid; gap: 12px; padding: 16px 18px 18px; border-top: 1px solid var(--line); }
+    .parameter { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 6px 12px; font-weight: 700; }
+    .parameter .note { font-weight: 400; }
+    .parameter input { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 5px 10px; color: var(--ink); font: inherit; }
+    .puzzle-settings .primary { justify-self: end; }
     .answer-grids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
     .answer-board { position: relative; }
     .answer-locations { margin: 9px 0 1px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
+    .answer-locations li { display: flex; justify-content: center; align-items: center; gap: 6px; text-align: center; }
     .answer-locations li + li { margin-top: 3px; }
     @media (max-width: 1020px) {
       .shell { width: calc(100% - 36px); }
@@ -149,11 +159,10 @@
     }
     @media (max-width: 540px) {
       .board-tabs { display: flex; gap: 7px; margin-top: 12px; }
-      .board-tab { flex: 1; border: 1px solid var(--line); border-radius: 6px; background: #0d1826; min-height: 38px; }
-      .board-tab[aria-pressed="true"] { border-color: var(--mint); color: var(--mint); }
+      .board-tab { flex: 1; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); min-height: 38px; }
+      .board-tab[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); background: #e2f3ea; }
       .boards { display: block; max-width: 380px; margin: 10px auto 0; }
       .boards .board-card:not(.current) { display: none; }
-      .boards figcaption { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
       .to-options { display: inline-block; }
       .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .answer-grids { grid-template-columns: minmax(0, 1fr); max-width: 380px; margin-inline: auto; }
@@ -167,12 +176,15 @@
         <button class="icon-button settings-trigger" id="show-settings" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">&#x2699;&#xFE0E;</span></button>
         <a class="back" href="./index.html">← 返回游戏首页</a>
       </div>
-      <button class="icon-button answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
+      <div class="topbar-actions">
+        <button class="primary new-game" id="new-game" type="button">换一题</button>
+        <button class="icon-button answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
+      </div>
     </div>
     <header class="hero">
       <div>
         <h1>马赛克之谜</h1>
-        <p class="intro" id="mode-rules">从 15 个选项中找出 6 个反色图案，并在原图上框出各自对应的 5 × 5 区域。颜色逐格互换，图案方向保持一致。</p>
+        <p class="intro" id="mode-rules">找到反色图案，在原图上框出对应的 5 × 5 区域。颜色逐格互换，方向保持一致。</p>
       </div>
       <div class="palette" id="color-pairs" aria-label="反色对应关系">
         <span class="pair"><i class="swatch" style="background:var(--R)" aria-hidden="true"></i>红 ↔ 绿<i class="swatch" style="background:var(--G)" aria-hidden="true"></i></span>
@@ -183,6 +195,11 @@
         <span class="pair">1 ↔ 6</span><span class="pair">2 ↔ 5</span><span class="pair">3 ↔ 4</span>
       </div>
     </header>
+    <dl class="dashboard" aria-label="本局题目">
+      <div class="metric"><dt>盘面</dt><dd id="board-total">3</dd></div>
+      <div class="metric"><dt>选项</dt><dd id="option-total">15</dd></div>
+      <div class="metric"><dt>配对目标</dt><dd>6</dd></div>
+    </dl>
     <div class="workspace">
       <div class="play">
         <section class="panel" id="board-section" aria-labelledby="board-title">
@@ -227,7 +244,6 @@
           <button class="secondary" id="reset" type="button" disabled>清空</button>
           <button class="primary" id="submit" type="button" disabled>检查答案</button>
         </div>
-        <button class="secondary new-game" id="new-game" type="button">换一题</button>
       </aside>
     </div>
     <noscript>请启用 JavaScript 以完成框选和答题。</noscript>
@@ -248,6 +264,17 @@
       <span><strong id="number-mode-label">数字模式</strong><span class="note" id="number-mode-help">用数字显示方格。1 ↔ 6，2 ↔ 5，3 ↔ 4。</span></span>
       <input class="setting-switch" id="number-mode" type="checkbox" role="switch" aria-labelledby="number-mode-label" aria-describedby="number-mode-help" autofocus>
     </label>
+    <form class="puzzle-settings" id="puzzle-settings">
+      <label class="parameter">
+        <span>盘面数量<span class="note">1–6 幅，默认 3</span></span>
+        <input id="board-count" name="board-count" type="number" min="1" max="6" value="3" required>
+      </label>
+      <label class="parameter">
+        <span>选项数量<span class="note">8–30 个，默认 15</span></span>
+        <input id="option-count" name="option-count" type="number" min="8" max="30" value="15" required>
+      </label>
+      <button class="primary" type="submit">应用并出题</button>
+    </form>
   </dialog>
   <script>
     const inverse = {R: 'G', G: 'R', Y: 'P', P: 'Y', B: 'O', O: 'B'};
@@ -261,14 +288,19 @@
     });
     const boardSize = 12;
     const size = 5;
-    const boardCount = 3;
-    const optionsCount = 15;
     const target = 6;
     const optionsPerPage = 3;
+    const defaults = {boardCount: 3, optionCount: 15};
+    const offsets = Array.from({length: size * size}, (_, index) => index);
+    const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const markerStyles = [['#ffffff', 'solid'], ['#a8f4ff', 'dashed'], ['#fff181', 'solid'], ['#ffbbee', 'dashed'], ['#c7ffae', 'solid'], ['#ffd4a1', 'dotted']];
     const positions = [];
     for (let row = 0; row <= boardSize - size; row++) {
       for (let col = 0; col <= boardSize - size; col++) positions.push({row, col});
     }
+    const reservedWindows = positions.map(origin => ({
+      origin, available: positions.filter(other => overlap(origin, other) === 0)
+    }));
     const placements = new Map();
     const boardViews = [];
     const choiceViews = [];
@@ -287,6 +319,11 @@
     const answerDialog = document.getElementById('answer-dialog');
     const answerGrids = document.getElementById('answer-grids');
     const settingsDialog = document.getElementById('settings-dialog');
+    const puzzleSettings = document.getElementById('puzzle-settings');
+    const boardCountInput = document.getElementById('board-count');
+    const optionCountInput = document.getElementById('option-count');
+    const boardTotal = document.getElementById('board-total');
+    const optionTotal = document.getElementById('option-total');
     const numberMode = document.getElementById('number-mode');
     const rules = document.getElementById('mode-rules');
     const colorRules = rules.textContent;
@@ -310,6 +347,7 @@
     let choicePage = 0;
     let showNumbers = false;
     let results = null;
+    let parameters = defaults;
 
     function pick(items) {
       return items[Math.floor(Math.random() * items.length)];
@@ -324,61 +362,150 @@
       return shuffled;
     }
 
-    function invertedPatch(board, {row, col}) {
-      return board.slice(row, row + size).flatMap(line => line.slice(col, col + size).map(color => inverse[color]));
+    function patch(board, {row, col}) {
+      return board.slice(row, row + size).flatMap(line => line.slice(col, col + size));
     }
 
-    function generatePuzzle() {
-      const originals = Array.from({length: boardCount}, () =>
-        Array.from({length: boardSize}, () => Array.from({length: boardSize}, () => pick(colors))));
+    function patternRows(pattern) {
+      return Array.from({length: size}, (_, row) => pattern.slice(row * size, (row + 1) * size));
+    }
 
-      // Count every possible placement before choosing the six valid options.
-      const counts = new Map();
-      const windows = originals.map(board => positions.map(position => {
-        const pattern = invertedPatch(board, position);
-        const key = pattern.join('');
-        counts.set(key, (counts.get(key) ?? 0) + 1);
-        return {...position, pattern, key};
-      }));
-
-      const answerLocations = new Map();
-      const options = [];
-      for (const [board, boardWindows] of windows.entries()) {
-        const unique = shuffle(boardWindows.filter(window => counts.get(window.key) === 1));
-        const apart = (a, b) => Math.abs(a.row - b.row) >= size || Math.abs(a.col - b.col) >= size;
-        const first = unique.find(a => unique.some(b => apart(a, b)));
-        if (!first) return generatePuzzle();
-        const second = unique.find(b => apart(first, b));
-        for (const {key, pattern, row, col} of [first, second]) {
-          answerLocations.set(key, {board, row, col});
-          options.push(pattern);
-        }
+    function colorFits(grid, row, col, color) {
+      for (const [dy, dx] of [[0, 1], [1, 0]]) {
+        const back = grid[row - dy]?.[col - dx] === color;
+        const forward = grid[row + dy]?.[col + dx] === color;
+        if ((back && (forward || grid[row - 2 * dy]?.[col - 2 * dx] === color)) ||
+            (forward && grid[row + 2 * dy]?.[col + 2 * dx] === color)) return false;
       }
 
-      // Make distractors from real patches, then exclude duplicates and all valid placements.
-      const distractors = new Set();
-      const offsets = Array.from({length: size * size}, (_, index) => index);
-      while (options.length < optionsCount) {
-        const {pattern} = pick(pick(windows));
-        const variant = pattern.slice();
-        for (const offset of shuffle(offsets).slice(0, pick([2, 3]))) {
-          variant[offset] = pick(colors.filter(color => color !== variant[offset]));
+      const connected = [[row, col]];
+      for (const [y, x] of connected) {
+        for (const [dy, dx] of directions) {
+          const ny = y + dy;
+          const nx = x + dx;
+          if (grid[ny]?.[nx] !== color || connected.some(([py, px]) => py === ny && px === nx)) continue;
+          connected.push([ny, nx]);
+          if (connected.length > 3) return false;
         }
-        const key = variant.join('');
-        if (counts.has(key) || distractors.has(key)) continue;
-        distractors.add(key);
-        options.push(variant);
       }
+      return true;
+    }
 
-      const shuffled = shuffle(options);
-      const solutions = new Map();
-      shuffled.forEach((pattern, option) => {
-        const location = answerLocations.get(pattern.join(''));
-        if (location) solutions.set(option, location);
-      });
-      const tiles = shuffled.map(pattern =>
-        Array.from({length: size}, (_, row) => pattern.slice(row * size, (row + 1) * size)));
-      return {originals, tiles, solutions};
+    function fillArea(board, origin, width, preferred = [], altered = new Set()) {
+      for (let y = origin.row; y < origin.row + width; y++) board[y].fill(null, origin.col, origin.col + width);
+      let changed = 0;
+      for (let index = 0; index < width * width; index++) {
+        const row = origin.row + Math.floor(index / width);
+        const col = origin.col + index % width;
+        const source = preferred[index];
+        const preserve = source && !altered.has(index) && colorFits(board, row, col, source);
+        const color = preserve ? source : shuffle(colors).find(candidate =>
+          candidate !== source && colorFits(board, row, col, candidate));
+        board[row][col] = color;
+        if (source && source !== color) changed++;
+      }
+      return changed;
+    }
+
+    function overlap(a, b) {
+      return Math.max(0, size - Math.abs(a.row - b.row)) * Math.max(0, size - Math.abs(a.col - b.col));
+    }
+
+    function spread(candidates, count, board) {
+      const pool = shuffle(candidates);
+      const chosen = [];
+      while (chosen.length < count) {
+        let best = 0;
+        let least = Infinity;
+        pool.forEach((position, index) => {
+          const score = chosen.reduce((sum, used) => sum + overlap(position, used), 0);
+          if (score < least) {
+            least = score;
+            best = index;
+          }
+        });
+        chosen.push({board, ...pool.splice(best, 1)[0]});
+      }
+      return chosen;
+    }
+
+    function addBoardDistractor(board, position, sources) {
+      let closest;
+      let bestDistance = Infinity;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const source = pick(sources);
+        const edits = new Set(shuffle(offsets).slice(0, 3));
+        const distance = fillArea(board, position, size, source, edits);
+        if (distance < bestDistance) {
+          closest = patch(board, position);
+          bestDistance = distance;
+        }
+        if (distance <= 5) return;
+      }
+      for (let y = 0; y < size; y++) {
+        board[position.row + y].splice(position.col, size, ...closest.slice(y * size, (y + 1) * size));
+      }
+    }
+
+    function makeOptionDistractor(source) {
+      const rows = patternRows(source);
+      for (const index of shuffle(offsets).slice(0, pick([2, 3]))) {
+        const row = Math.floor(index / size);
+        const col = index % size;
+        rows[row][col] = shuffle(colors).find(color => color !== rows[row][col] && colorFits(rows, row, col, color));
+      }
+      return rows.flat();
+    }
+
+    function generatePuzzle({boardCount, optionCount} = parameters) {
+      for (;;) {
+        const originals = [];
+        const answers = [];
+        const reserved = [];
+        for (let board = 0; board < boardCount; board++) {
+          const grid = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
+          fillArea(grid, {row: 0, col: 0}, boardSize);
+          originals.push(grid);
+          const count = Math.floor(target / boardCount) + (board < target % boardCount ? 1 : 0);
+          const {origin, available} = pick(reservedWindows.filter(window => window.available.length >= count));
+          reserved.push(origin);
+          answers.push(...spread(available, count, board));
+        }
+
+        const sources = answers.map(location => patch(originals[location.board], location));
+        originals.forEach((board, index) => addBoardDistractor(board, reserved[index], sources));
+
+        // Index the finished boards, including the planted distractors, before grading any option.
+        const counts = new Map();
+        const windows = originals.flatMap(board => positions.map(position => {
+          const pattern = patch(board, position).map(color => inverse[color]);
+          const key = pattern.join('');
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+          return pattern;
+        }));
+        const correct = sources.map(pattern => pattern.map(color => inverse[color]));
+        if (correct.some(pattern => counts.get(pattern.join('')) !== 1)) continue;
+        const answerLocations = new Map(correct.map((pattern, index) => [pattern.join(''), answers[index]]));
+
+        const options = correct.slice();
+        const distractors = new Set();
+        while (options.length < optionCount) {
+          const source = pick(distractors.size % 3 === 2 ? windows : correct);
+          const variant = makeOptionDistractor(source);
+          const key = variant.join('');
+          if (counts.has(key) || distractors.has(key)) continue;
+          distractors.add(key);
+          options.push(variant);
+        }
+
+        const shuffled = shuffle(options);
+        const solutions = new Map();
+        shuffled.forEach((pattern, option) => {
+          const location = answerLocations.get(pattern.join(''));
+          if (location) solutions.set(option, location);
+        });
+        return {originals, tiles: shuffled.map(patternRows), solutions};
+      }
     }
 
     function element(tag, className, text) {
@@ -444,7 +571,7 @@
       colorPairs.hidden = enabled;
       numberPairs.hidden = !enabled;
       rules.textContent = enabled
-        ? '从 15 个选项中找出 6 个逐格换数的图案，在原图上框出各自对应的 5 × 5 区域。图案方向保持一致。'
+        ? '找到逐格换数的图案，在原图上框出对应的 5 × 5 区域。图案方向保持一致。'
         : colorRules;
       document.querySelectorAll('.matrix canvas').forEach(canvas => drawMatrix(canvas, canvas.getBoundingClientRect()));
     }
@@ -645,10 +772,17 @@
       slots.push({empty, select, name, location, remove});
     }
 
-    function markArea(grid, option, location, className = '') {
-      const marker = element('div', `box ${className}`);
-      marker.append(element('span', 'box-tag', String(option + 1)));
-      marker.setAttribute('aria-hidden', 'true');
+    function markerElement(tag, className, index) {
+      const node = element(tag, className);
+      const [color, style] = markerStyles[index];
+      node.style.setProperty('--marker-color', color);
+      node.style.setProperty('--marker-style', style);
+      node.setAttribute('aria-hidden', 'true');
+      return node;
+    }
+
+    function markArea(grid, location, index) {
+      const marker = markerElement('div', 'box', index);
       setRect(marker, {...location, width: size, height: size}, boardSize);
       grid.append(marker);
       return marker;
@@ -656,14 +790,17 @@
 
     function showAnswers() {
       clearMatrices(answerGrids);
+      const entries = [...solutions];
       boards.forEach((rows, board) => {
         const figure = element('figure', 'board-card');
         const grid = matrix(rows, 'answer-board');
         const list = element('ul', 'answer-locations');
-        for (const [option, location] of solutions) {
+        for (const [index, [option, location]] of entries.entries()) {
           if (location.board !== board) continue;
-          markArea(grid, option, location, 'correct');
-          list.append(element('li', '', `选项 ${option + 1} · 左上角第 ${location.row + 1} 行第 ${location.col + 1} 列`));
+          markArea(grid, location, index);
+          const label = element('li');
+          label.append(markerElement('span', 'marker-sample', index), `选项 ${option + 1} · 左上角第 ${location.row + 1} 行第 ${location.col + 1} 列`);
+          list.append(label);
         }
         figure.append(element('figcaption', '', `图 ${board + 1}`), grid, list);
         answerGrids.append(figure);
@@ -673,12 +810,11 @@
     }
 
     function render(message) {
+      const entries = [...placements];
       for (const view of boardViews) view.markerLayer.replaceChildren();
-      for (const [option, location] of placements) {
-        const marker = markArea(boardViews[location.board].markerLayer, option, location);
+      for (const [index, [option, location]] of entries.entries()) {
+        const marker = markArea(boardViews[location.board].markerLayer, location, index);
         marker.classList.toggle('active', option === active);
-        marker.classList.toggle('correct', results?.get(option) === true);
-        marker.classList.toggle('incorrect', results?.get(option) === false);
       }
 
       choiceViews.forEach(({button, mark}, option) => {
@@ -692,7 +828,6 @@
         mark.textContent = correct === true ? '✓' : correct === false ? '×' : placed ? '已定位' : '';
       });
 
-      const entries = [...placements];
       slots.forEach(({empty, select, name, location, remove}, index) => {
         const entry = entries[index];
         empty.hidden = Boolean(entry);
@@ -701,7 +836,7 @@
         const [option, box] = entry;
         select.dataset.option = option;
         select.setAttribute('aria-pressed', option === active);
-        name.textContent = `选项 ${option + 1}`;
+        name.replaceChildren(markerElement('span', 'marker-sample', index), `选项 ${option + 1}`);
         location.textContent = `图 ${box.board + 1} · ${box.row + 1} 行 ${box.col + 1} 列`;
         remove.setAttribute('aria-label', `移除选项 ${option + 1}`);
       });
@@ -751,6 +886,11 @@
       clearMatrices(boardsRoot);
       tabsRoot.replaceChildren();
       clearMatrices(choicesRoot);
+      boardTotal.textContent = boards.length;
+      optionTotal.textContent = choices.length;
+      boardsRoot.style.setProperty('--board-columns', Math.min(3, boards.length));
+      boardsRoot.classList.toggle('single', boards.length === 1);
+      tabsRoot.hidden = boards.length === 1;
       boards.forEach(addBoard);
       choices.forEach(addChoice);
       useBoard(0);
@@ -777,7 +917,24 @@
       renderChoicePage();
     });
     document.getElementById('show-answers').addEventListener('click', showAnswers);
-    document.getElementById('show-settings').addEventListener('click', () => settingsDialog.showModal());
+    document.getElementById('show-settings').addEventListener('click', () => {
+      boardCountInput.value = parameters.boardCount;
+      optionCountInput.value = parameters.optionCount;
+      settingsDialog.showModal();
+    });
+    function validParameters(value) {
+      return [[value?.boardCount, boardCountInput], [value?.optionCount, optionCountInput]].every(([count, input]) =>
+        Number.isInteger(count) && count >= Number(input.min) && count <= Number(input.max));
+    }
+    puzzleSettings.addEventListener('submit', event => {
+      event.preventDefault();
+      const next = {boardCount: boardCountInput.valueAsNumber, optionCount: optionCountInput.valueAsNumber};
+      if (!validParameters(next)) return;
+      parameters = next;
+      try { localStorage.setItem('sxgames.mosaic.parameters', JSON.stringify(next)); } catch {}
+      settingsDialog.close();
+      newPuzzle('已按新参数出题。');
+    });
     numberMode.addEventListener('change', () => {
       displayNumbers(numberMode.checked);
       try { localStorage.setItem('sxgames.mosaic.numberMode', String(numberMode.checked)); } catch {}
@@ -786,6 +943,10 @@
       newPuzzle('新题已生成，请选择一个选项。');
       document.getElementById('board-section').scrollIntoView({block: 'start'});
     });
+    try {
+      const saved = JSON.parse(localStorage.getItem('sxgames.mosaic.parameters'));
+      if (validParameters(saved)) parameters = saved;
+    } catch {}
     try { displayNumbers(localStorage.getItem('sxgames.mosaic.numberMode') === 'true'); } catch {}
     newPuzzle();
   </script>
