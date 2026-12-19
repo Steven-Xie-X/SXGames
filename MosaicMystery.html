@@ -178,7 +178,7 @@
     .parameter { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 6px 12px; font-weight: 700; }
     .parameter .note { font-weight: 400; }
     .parameter input { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); padding: 5px 10px; color: var(--ink); font: inherit; }
-    .puzzle-settings .primary { justify-self: end; }
+    .puzzle-settings .primary { justify-self: center; }
     .utility-body { display: grid; gap: 12px; padding: 17px 18px 20px; }
     .utility-body ol { margin: 0; padding-inline-start: 1.45em; }
     .utility-body li + li { margin-top: 6px; }
@@ -357,7 +357,7 @@
         <span>选项数量<span class="note">8–30 个，默认 15</span></span>
         <input id="option-count" name="option-count" type="number" min="8" max="30" value="15" required>
       </label>
-      <button class="primary" type="submit">应用并出题</button>
+      <button class="primary" type="submit">应用此设置</button>
     </form>
   </dialog>
   <dialog class="panel answer-dialog settings-dialog" id="rules-dialog" aria-labelledby="rules-title">
@@ -1217,7 +1217,8 @@
       parameters = next;
       try { localStorage.setItem('sxgames.mosaic.parameters', JSON.stringify(next)); } catch {}
       settingsDialog.close();
-      if (changed) clearRound('设置已保存，请选择出题方式。');
+      if (changed && !boards.length) clearRound('设置已保存，请选择出题方式。');
+      else if (changed) status.textContent = '设置已保存，将用于下一道题。';
     });
     numberMode.addEventListener('change', () => {
       displayNumbers(numberMode.checked);
