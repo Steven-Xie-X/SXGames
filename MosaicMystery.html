@@ -34,18 +34,21 @@
     [hidden] { display: none !important; }
     .shell { width: min(1240px, 100% - 56px); margin: auto; padding: 26px 0 48px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
     .back { color: var(--muted); text-decoration: none; }
     .back:hover { color: var(--mint); }
-    .answer-trigger { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: #ffdc6a; }
-    .answer-trigger:hover { border-color: currentColor; }
+    .icon-button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); }
+    .icon-button:hover { border-color: currentColor; }
+    .settings-trigger { color: var(--ink); font: 22px/1 "Segoe UI Symbol", system-ui, sans-serif; }
+    .answer-trigger { color: #ffdc6a; }
     .bulb { position: relative; display: block; width: 15px; height: 15px; margin-top: -4px; border: 2px solid currentColor; border-radius: 50% 50% 42% 42%; }
     .bulb::after { content: ''; position: absolute; bottom: -6px; left: 3px; width: 5px; height: 3px; border-block: 1px solid currentColor; }
-    .hero { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding-bottom: 24px; }
+    .hero { display: grid; justify-items: center; gap: 14px; padding-bottom: 24px; text-align: center; }
     h1, h2, p, figure { margin: 0; }
     h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.16; letter-spacing: .035em; }
     h2 { font-size: 21px; line-height: 1.3; }
     .intro { max-width: 42em; margin-top: 11px; color: var(--muted); }
-    .palette { display: flex; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
+    .palette { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; white-space: nowrap; }
     .pair { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); padding: 5px 8px; border-radius: 7px; font-size: 13px; color: var(--muted); }
     .swatch { width: 11px; height: 11px; border-radius: 3px; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
@@ -60,13 +63,9 @@
     .boards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
     .board-card { border-radius: 9px; background: #0d1826; padding: 8px; min-width: 0; }
     figcaption { padding: 1px 0 6px; font-size: 13px; font-weight: 700; }
-    .matrix {
-      display: grid; grid-template-columns: repeat(var(--size), minmax(0, 1fr));
-      grid-template-rows: repeat(var(--size), minmax(0, 1fr));
-      aspect-ratio: 1; gap: 1px; background: #151821; overflow: hidden; border-radius: 3px;
-    }
+    .matrix { position: relative; aspect-ratio: 1; background: #151821; overflow: hidden; border-radius: 3px; }
+    .matrix canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
     .board { position: relative; user-select: none; cursor: crosshair; touch-action: pan-y; }
-    .cell { pointer-events: none; }
     .box, .preview { position: absolute; pointer-events: none; inset: auto; }
     .box { border: 2px solid var(--box-color, #fff); box-shadow: 0 0 0 1px #0b1524, inset 0 0 0 1px #0b1524; }
     .box.active { z-index: 2; --box-color: var(--mint); border-width: 3px; }
@@ -121,8 +120,15 @@
     .new-game { width: 100%; margin-top: 8px; }
     .answer-dialog { width: min(810px, calc(100% - 26px)); max-height: calc(100dvh - 26px); padding: 0; overflow: auto; overscroll-behavior: contain; color: var(--ink); }
     .answer-dialog::backdrop { background: #060c15bf; }
+    .settings-dialog { width: min(440px, calc(100% - 26px)); }
     .dialog-head { position: sticky; z-index: 4; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
     .dialog-head form { margin: 0; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; cursor: pointer; }
+    .setting-row strong, .setting-row .note { display: block; }
+    .setting-switch { appearance: none; position: relative; flex: none; width: 46px; height: 26px; margin: 0; border: 1px solid #768b9e; border-radius: 20px; background: #0d1826; cursor: pointer; }
+    .setting-switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #adbdce; }
+    .setting-switch:checked { background: var(--mint); border-color: var(--mint); }
+    .setting-switch:checked::before { left: 23px; background: #102820; }
     .answer-grids { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
     .answer-board { position: relative; }
     .answer-locations { margin: 9px 0 1px; padding: 0; list-style: none; color: var(--muted); font-size: 12px; }
@@ -136,7 +142,7 @@
     }
     @media (max-width: 760px) {
       .shell { width: calc(100% - 26px); padding-top: 16px; }
-      .hero { align-items: flex-start; flex-direction: column; gap: 12px; padding-bottom: 16px; }
+      .hero { gap: 12px; padding-bottom: 16px; }
       .topbar { margin-bottom: 12px; }
       .workspace { grid-template-columns: 1fr; }
       .sidebar { position: static; }
@@ -157,18 +163,24 @@
 <body>
   <main class="shell">
     <div class="topbar">
-      <a class="back" href="./index.html">← 返回游戏首页</a>
-      <button class="answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
+      <div class="topbar-left">
+        <button class="icon-button settings-trigger" id="show-settings" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings-dialog"><span aria-hidden="true">&#x2699;&#xFE0E;</span></button>
+        <a class="back" href="./index.html">← 返回游戏首页</a>
+      </div>
+      <button class="icon-button answer-trigger" id="show-answers" type="button" aria-label="查看答案" title="查看答案" aria-haspopup="dialog" aria-controls="answer-dialog"><span class="bulb" aria-hidden="true"></span></button>
     </div>
     <header class="hero">
       <div>
         <h1>马赛克之谜</h1>
-        <p class="intro">从 15 个选项中找出 6 个反色图案，并在原图上框出各自对应的 5 × 5 区域。颜色逐格互换，图案方向保持一致。</p>
+        <p class="intro" id="mode-rules">从 15 个选项中找出 6 个反色图案，并在原图上框出各自对应的 5 × 5 区域。颜色逐格互换，图案方向保持一致。</p>
       </div>
-      <div class="palette" aria-label="反色对应关系">
+      <div class="palette" id="color-pairs" aria-label="反色对应关系">
         <span class="pair"><i class="swatch" style="background:var(--R)" aria-hidden="true"></i>红 ↔ 绿<i class="swatch" style="background:var(--G)" aria-hidden="true"></i></span>
         <span class="pair"><i class="swatch" style="background:var(--Y)" aria-hidden="true"></i>黄 ↔ 紫<i class="swatch" style="background:var(--P)" aria-hidden="true"></i></span>
         <span class="pair"><i class="swatch" style="background:var(--B)" aria-hidden="true"></i>蓝 ↔ 橙<i class="swatch" style="background:var(--O)" aria-hidden="true"></i></span>
+      </div>
+      <div class="palette" id="number-pairs" aria-label="数字对应关系" hidden>
+        <span class="pair">1 ↔ 6</span><span class="pair">2 ↔ 5</span><span class="pair">3 ↔ 4</span>
       </div>
     </header>
     <div class="workspace">
@@ -227,9 +239,26 @@
     </header>
     <div class="answer-grids" id="answer-grids"></div>
   </dialog>
+  <dialog class="panel answer-dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <header class="dialog-head">
+      <h2 id="settings-title">设置</h2>
+      <form method="dialog"><button class="secondary" type="submit">关闭</button></form>
+    </header>
+    <label class="setting-row">
+      <span><strong id="number-mode-label">数字模式</strong><span class="note" id="number-mode-help">用数字显示方格。1 ↔ 6，2 ↔ 5，3 ↔ 4。</span></span>
+      <input class="setting-switch" id="number-mode" type="checkbox" role="switch" aria-labelledby="number-mode-label" aria-describedby="number-mode-help" autofocus>
+    </label>
+  </dialog>
   <script>
     const inverse = {R: 'G', G: 'R', Y: 'P', P: 'Y', B: 'O', O: 'B'};
     const colors = Object.keys(inverse);
+    const digits = {R: 1, G: 6, Y: 2, P: 5, B: 3, O: 4};
+    const colorStyle = getComputedStyle(document.documentElement);
+    const fills = Object.fromEntries(colors.map(color => [color, colorStyle.getPropertyValue(`--${color}`).trim()]));
+    const matrixRows = new WeakMap();
+    const matrixObserver = new ResizeObserver(entries => {
+      for (const {target: canvas, contentRect: rect} of entries) drawMatrix(canvas, rect);
+    });
     const boardSize = 12;
     const size = 5;
     const boardCount = 3;
@@ -257,6 +286,12 @@
     const nextChoices = document.getElementById('next-choices');
     const answerDialog = document.getElementById('answer-dialog');
     const answerGrids = document.getElementById('answer-grids');
+    const settingsDialog = document.getElementById('settings-dialog');
+    const numberMode = document.getElementById('number-mode');
+    const rules = document.getElementById('mode-rules');
+    const colorRules = rules.textContent;
+    const colorPairs = document.getElementById('color-pairs');
+    const numberPairs = document.getElementById('number-pairs');
     const activeChoice = document.getElementById('active-choice');
     const activePattern = document.getElementById('active-pattern');
     const boardStatus = document.getElementById('board-status');
@@ -273,6 +308,7 @@
     let currentBoard = 0;
     let paged = false;
     let choicePage = 0;
+    let showNumbers = false;
     let results = null;
 
     function pick(items) {
@@ -354,16 +390,63 @@
 
     function matrix(rows, className) {
       const grid = element('div', `matrix ${className}`);
-      grid.style.setProperty('--size', rows.length);
-      for (const row of rows) {
-        for (const color of row) {
-          const cell = element('div', 'cell');
-          cell.setAttribute('aria-hidden', 'true');
-          cell.style.backgroundColor = `var(--${color})`;
-          grid.append(cell);
-        }
-      }
+      const canvas = element('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      matrixRows.set(canvas, rows);
+      matrixObserver.observe(canvas);
+      grid.append(canvas);
       return grid;
+    }
+
+    function drawMatrix(canvas, {width, height}) {
+      if (!width || !height) return;
+      const rows = matrixRows.get(canvas);
+      const ratio = window.devicePixelRatio || 1;
+      const pixelWidth = Math.round(width * ratio);
+      const pixelHeight = Math.round(height * ratio);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+      const context = canvas.getContext('2d');
+      const line = Math.max(1, Math.round(ratio));
+      const edge = (index, length) => Math.round(index * (length - line) / rows.length);
+      context.fillStyle = '#11151c';
+      context.fillRect(0, 0, pixelWidth, pixelHeight);
+      if (showNumbers) {
+        const fontSize = Math.floor(Math.min(pixelWidth, pixelHeight) / rows.length * .65);
+        context.font = `700 ${fontSize}px system-ui, sans-serif`;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+      }
+
+      // Draw the lines on the device pixel grid so their width is consistent.
+      rows.forEach((row, y) => row.forEach((color, x) => {
+        const left = edge(x, pixelWidth) + line;
+        const top = edge(y, pixelHeight) + line;
+        const cellWidth = edge(x + 1, pixelWidth) - left;
+        const cellHeight = edge(y + 1, pixelHeight) - top;
+        context.fillStyle = showNumbers ? '#eff3f8' : fills[color];
+        context.fillRect(left, top, cellWidth, cellHeight);
+        if (showNumbers) {
+          context.fillStyle = '#172433';
+          context.fillText(digits[color], left + cellWidth / 2, top + cellHeight / 2);
+        }
+      }));
+    }
+
+    function clearMatrices(container) {
+      container.querySelectorAll('canvas').forEach(canvas => matrixObserver.unobserve(canvas));
+      container.replaceChildren();
+    }
+
+    function displayNumbers(enabled) {
+      showNumbers = enabled;
+      numberMode.checked = enabled;
+      colorPairs.hidden = enabled;
+      numberPairs.hidden = !enabled;
+      rules.textContent = enabled
+        ? '从 15 个选项中找出 6 个逐格换数的图案，在原图上框出各自对应的 5 × 5 区域。图案方向保持一致。'
+        : colorRules;
+      document.querySelectorAll('.matrix canvas').forEach(canvas => drawMatrix(canvas, canvas.getBoundingClientRect()));
     }
 
     function setRect(node, box, boardSize) {
@@ -572,7 +655,7 @@
     }
 
     function showAnswers() {
-      answerGrids.replaceChildren();
+      clearMatrices(answerGrids);
       boards.forEach((rows, board) => {
         const figure = element('figure', 'board-card');
         const grid = matrix(rows, 'answer-board');
@@ -629,7 +712,7 @@
       submit.disabled = placements.size !== target;
       feedback.hidden = results === null;
       activeChoice.hidden = active === null;
-      activePattern.replaceChildren();
+      clearMatrices(activePattern);
       if (active !== null) activePattern.append(matrix(choices[active], 'active-pattern'));
       boardStatus.textContent = active === null ? '' : `正在框选选项 ${active + 1}`;
       status.textContent = message ?? (active === null
@@ -665,9 +748,9 @@
       results = active = null;
       choicePage = 0;
       boardViews.length = choiceViews.length = tabs.length = 0;
-      boardsRoot.replaceChildren();
+      clearMatrices(boardsRoot);
       tabsRoot.replaceChildren();
-      choicesRoot.replaceChildren();
+      clearMatrices(choicesRoot);
       boards.forEach(addBoard);
       choices.forEach(addChoice);
       useBoard(0);
@@ -694,10 +777,16 @@
       renderChoicePage();
     });
     document.getElementById('show-answers').addEventListener('click', showAnswers);
+    document.getElementById('show-settings').addEventListener('click', () => settingsDialog.showModal());
+    numberMode.addEventListener('change', () => {
+      displayNumbers(numberMode.checked);
+      try { localStorage.setItem('sxgames.mosaic.numberMode', String(numberMode.checked)); } catch {}
+    });
     document.getElementById('new-game').addEventListener('click', () => {
       newPuzzle('新题已生成，请选择一个选项。');
       document.getElementById('board-section').scrollIntoView({block: 'start'});
     });
+    try { displayNumbers(localStorage.getItem('sxgames.mosaic.numberMode') === 'true'); } catch {}
     newPuzzle();
   </script>
 </body>
