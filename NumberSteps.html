@@ -122,18 +122,18 @@
     .equation-sign { color: var(--blue-deep); text-align: center; font-size: clamp(24px, 4vw, 36px); font-weight: 750; }
     .equation-sign.unset { color: var(--muted); }
     .editor-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; }
-    .operators, .edit-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .operators, .edit-actions, .builder-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+    .builder-tools { align-items: center; gap: 8px 12px; }
+    .to-bank { color: var(--blue-deep); font-size: 13px; text-underline-offset: 3px; }
     .operation { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 5px; min-width: 66px; min-height: 43px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--blue-deep); }
     .operation b { font-size: 23px; font-weight: 750; line-height: 1; }
     .operation span { font-size: 12px; font-weight: 700; }
     .operation:hover:not(:disabled), .bank-tile:hover:not(:disabled) { border-color: var(--blue); }
     .operation[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
     .edit-actions .secondary { padding-inline: 9px; }
-    .commit-row { display: flex; align-items: center; gap: 8px 14px; margin-top: 14px; }
-    .commit-row .primary { flex: 0 0 auto; min-width: 130px; }
-    .editor-status { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .edit-actions .primary { min-width: 116px; }
+    .editor-status { margin-top: 9px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
     .editor-status.error { color: var(--error); }
-    .to-bank { display: none; }
     .bank-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .bank-tools select { max-width: 100%; min-height: 36px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 13px; }
     .bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 9px; margin-top: 12px; }
@@ -181,6 +181,10 @@
     .key-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: baseline; }
     kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: 12px ui-monospace, Consolas, monospace; white-space: nowrap; }
     .form-error { color: var(--error); font-size: 13px; overflow-wrap: anywhere; }
+    @media (min-width: 761px) and (max-height: 850px) {
+      .equation-tray { padding: 9px; }
+      .equation-card { min-height: 96px; padding-block: 7px; }
+    }
     @media (max-width: 1020px) {
       .shell { width: calc(100% - 36px); }
       .workspace { grid-template-columns: minmax(0, 1fr) 254px; gap: 12px; }
@@ -211,11 +215,9 @@
       .operation { min-width: 53px; min-height: 44px; }
       .operand { font-size: clamp(24px, 7vw, 36px); }
       .operand:placeholder-shown { font-size: 16px; }
-      .commit-row { flex-wrap: wrap; }
-      .commit-row .primary { min-height: 44px; }
+      .edit-actions button { min-height: 44px; }
       .bank-grid { grid-template-columns: repeat(auto-fill, minmax(61px, 1fr)); gap: 7px; }
       .bank-tile { min-height: 48px; }
-      .to-bank { display: inline-block; color: var(--blue-deep); font-size: 13px; }
       .compact-round { font-size: 12px; }
     }
     @media (max-width: 435px) {
@@ -288,7 +290,7 @@
         <section class="panel" aria-labelledby="builder-title">
           <div class="section-head">
             <h2 id="builder-title">运算台</h2>
-            <p class="note">点选库中数字，也可以直接输入。</p>
+            <div class="builder-tools"><span class="note">点选库中数字，也可以直接输入。</span><a class="to-bank" href="#bank-section">数字库 ↓</a></div>
           </div>
           <div class="equation-tray" role="group" aria-label="本步算式">
             <div class="equation-card" id="left-card">
@@ -316,13 +318,10 @@
             <div class="edit-actions">
               <button class="secondary" id="swap" type="button"><span aria-hidden="true">⇄</span> 交换左右</button>
               <button class="secondary" id="clear" type="button">清空算式</button>
+              <button class="primary" id="commit" type="button" disabled>加入数字库</button>
             </div>
           </div>
-          <div class="commit-row">
-            <button class="primary" id="commit" type="button" disabled>加入数字库</button>
-            <p class="editor-status" id="editor-status" role="status" aria-atomic="true"></p>
-            <a class="to-bank" href="#bank-section">数字库 ↓</a>
-          </div>
+          <p class="editor-status" id="editor-status" role="status" aria-atomic="true"></p>
         </section>
 
         <section class="panel" id="bank-section" aria-labelledby="bank-title">
