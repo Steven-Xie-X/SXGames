@@ -198,7 +198,7 @@
     const previous = saved(level);
     if (previous && !confirm('已有未完成的这一档挑战。放弃本题并开始新题？这会中断本档连续成绩。')) return;
     generating = true;
-    openStatus('正在生成并验证最少步数…');
+    openStatus('正在筛选挑战题并验证最少步数…');
     let puzzle;
     try {
       puzzle = await game.generate(level);

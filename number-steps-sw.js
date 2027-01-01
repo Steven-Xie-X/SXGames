@@ -1,5 +1,5 @@
-const cacheName = 'sxgames-number-steps-v4';
-const urls = ['NumberSteps.html', 'number-steps-online.js?v=4', 'supabase-client.js', 'supabase/functions/number-steps-api/generator-core.js']
+const cacheName = 'sxgames-number-steps-v5';
+const urls = ['NumberSteps.html', 'number-steps-online.js?v=5', 'supabase-client.js', 'supabase/functions/number-steps-api/generator-core.js?v=5']
   .map(path => new URL(path, self.registration.scope).href);
 const ownedPages = new Set(urls);
 
@@ -21,7 +21,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (!url.pathname.endsWith('/number-steps-online.js')) url.search = '';
+  if (!url.pathname.endsWith('.js')) url.search = '';
   url.hash = '';
   if (!ownedPages.has(url.href)) return;
   if (!event.request.url.startsWith(self.registration.scope)) return;

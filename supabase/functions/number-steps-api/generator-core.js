@@ -186,6 +186,61 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
     }
   }
 
+
+  // Model common mental shortcuts independently of the reference solution.
+  // A fixed set of small helpers plus one running value catches doubling,
+  // counting up from one, and slight changes to the given number.
+  const shortcutKits = [[], [1], [1, 2], [1, 2, 3], [1, 2, 4], [1, 2, 4, 8]];
+
+  function hasEasyRoute(start, target, minimum) {
+    for (const kit of shortcutKits) {
+      const helpers = [...new Set([start, ...kit])];
+      const budget = minimum - (helpers.length - 1);
+      if (budget <= 0) continue;
+
+      // A square followed by a small correction is also obvious.
+      const adjustment = Math.abs(start * start - target);
+      if (adjustment && helpers.includes(adjustment) && budget >= 2) return true;
+      if (helpers.includes(target) || hasRunningValueRoute(helpers, target, budget)) return true;
+    }
+    return false;
+  }
+
+  function hasRunningValueRoute(helpers, target, budget) {
+    const ceiling = Math.max(target, ...helpers) * 3;
+    // The bound only applies to mental shortcuts. The minimum-step solver is unrestricted.
+    const before = runningValues(helpers, helpers, Math.floor(budget / 2), ceiling, false);
+    const after = runningValues([target], helpers, Math.ceil(budget / 2), ceiling, true);
+    for (const value of after) if (before.has(value)) return true;
+    return false;
+  }
+
+  function runningValues(initial, helpers, distance, ceiling, reverse) {
+    let active = initial;
+    const reached = new Set(initial);
+    for (let step = 0; step < distance && active.length; step++) {
+      const next = [];
+      for (const value of active) {
+        add(reverse ? value / 2 : value * 2);
+        for (const helper of helpers) {
+          add(value + helper);
+          add(value - helper);
+          add(helper - value);
+          add(value * helper);
+          add(value / helper);
+          add(helper / value);
+        }
+      }
+      active = next;
+      function add(value) {
+        if (!Number.isInteger(value) || value <= 0 || value > ceiling || reached.has(value)) return;
+        reached.add(value);
+        next.push(value);
+      }
+    }
+    return reached;
+  }
+
   function handleGeneration({ data }) {
     try {
       if (data.code) {
@@ -195,6 +250,7 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
       const recent = new Set(data.recent);
       for (let attempt = 0; ; attempt++) {
         const puzzle = generateNumberPuzzle(randomPuzzleId(data.level));
+        if (data.challenge && hasEasyRoute(puzzle.start, puzzle.end, puzzle.minimum)) continue;
         if (!recent.has(puzzle.start + ':' + puzzle.end) || attempt >= 7) {
           self.postMessage({ puzzle });
           return;
@@ -205,5 +261,5 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
     }
   }
 
-  return { normalizePuzzleId, levelForId, randomPuzzleId, seededPuzzleRandom, startsByLevel, higherTargets, candidatePairs, solveCandidates, firstMatchingPair, generateNumberPuzzle, handleGeneration };
+  return { normalizePuzzleId, levelForId, randomPuzzleId, seededPuzzleRandom, startsByLevel, higherTargets, candidatePairs, solveCandidates, firstMatchingPair, generateNumberPuzzle, hasEasyRoute, handleGeneration };
 };
