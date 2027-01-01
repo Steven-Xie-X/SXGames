@@ -257,8 +257,9 @@
       .wide-tool { display: none; }
       .compact-tool { display: inline; }
       .editor-tools .editor-status { grid-area: 2 / 1 / 3 / 4; margin: 0; font-size: 11px; line-height: 1.3; }
-      .bank-grid { grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); gap: 5px; margin-top: 6px; }
+      .bank-grid { grid-template-columns: repeat(auto-fill, minmax(33px, 1fr)); gap: 4px; margin-top: 6px; }
       .bank-tile { min-height: 40px; padding: 4px; font-size: 17px; }
+      .bank-tile.compact-value { font-size: 12px; }
       .bank-tile[data-slot]:not([data-slot=""]) { padding-top: 15px; }
       .bank-tools select { min-height: 30px; }
       .rank-table :is(th, td) { padding: 9px 5px; font-size: 12px; }
@@ -275,19 +276,27 @@
       .operand { font-size: clamp(24px, 7vw, 36px); }
       .operand:placeholder-shown { font-size: 16px; }
       .compact-round { font-size: 12px; }
-      .page-nav { margin-bottom: 7px; }
-      .main-actions { margin: 5px 0 6px; }
-      .hero { gap: 5px; padding-bottom: 7px; }
-      .intro { font-size: 13px; }
+      .shell { padding-top: 8px; }
+      .page-nav { margin-bottom: 5px; }
+      .back { padding: 4px 8px; }
+      .main-actions { margin: 4px 0 3px; }
+      .hero { gap: 5px; padding-bottom: 5px; }
+      .intro { font-size: 12px; }
       .pair { padding: 2px 5px; font-size: 11px; }
       .dashboard { padding: 4px 3px; row-gap: 3px; margin-bottom: 8px; }
+      .metric { line-height: 1.15; }
       .metric dt { font-size: 11px; }
-      .metric dd { font-size: 16px; }
+      .metric dd { font-size: 15px; }
       .round-info { margin: 0 0 7px; }
       .level-switch { padding: 2px; }
       .level-switch button { min-height: 27px; }
+      .play .panel { padding: 8px; }
+      .builder-tools .note { display: none; }
       .rank-account { gap: 8px; padding: 9px; }
       .rank-account button { padding: 5px 8px; font-size: 12px; }
+    }
+    @media (max-width: 540px) and (max-height: 720px) {
+      .hero .palette { display: none; }
     }
     @media (max-width: 435px) {
       .topbar { grid-template-columns: 1fr 1fr; }
@@ -325,7 +334,7 @@
       </header>
 
       <div class="hero">
-        <p class="intro">用数字库里的数做四则运算，以最少步数得到目标数字。</p>
+        <p class="intro">用四则运算，以最少步数得到目标数字。</p>
         <div class="palette" aria-label="运算要点">
           <span class="pair"><b aria-hidden="true">↻</b>原数可复用</span>
           <span class="pair"><b aria-hidden="true">÷</b>除法须整除</span>
@@ -874,6 +883,7 @@
         button.classList.toggle('is-start', value === BigInt(puzzle.start));
         button.classList.toggle('is-latest', value === latest);
         button.classList.toggle('is-long', text.length > 5);
+        button.classList.toggle('compact-value', text.length > 3);
         button.disabled = solved;
         return button;
       }));
