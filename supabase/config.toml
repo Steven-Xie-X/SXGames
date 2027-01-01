@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.mosaic-api]
 verify_jwt = false
+
+[functions.number-steps-api]
+verify_jwt = false
