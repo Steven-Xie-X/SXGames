@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.0';
-import { levels, metrics, validRoute } from './verify.mjs';
+import { hasPuzzle, levels, metrics, validRoute } from './verify.mjs';
 
 const url = Deno.env.get('SUPABASE_URL')!;
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -31,7 +31,7 @@ async function readBody(request: Request) {
     const chunk = await reader.read();
     if (chunk.done) break;
     length += chunk.value.byteLength;
-    if (length > 120_000) {
+    if (length > 450_000) {
       await reader.cancel();
       throw new RequestError('请求内容过大。', 413);
     }
@@ -112,21 +112,23 @@ async function signIn(request: Request, value: unknown, password: unknown) {
 }
 
 function validateEvent(raw: any, userId: string, now: number) {
+  const bank = raw?.bank ?? 1;
   if (!raw || typeof raw.id !== 'string' || !validUuid.test(raw.id)
     || typeof raw.device !== 'string' || !validUuid.test(raw.device)
     || !Number.isInteger(raw.seq) || raw.seq < 1 || raw.seq > 2147483647
-    || !levels.has(raw.level) || !Number.isInteger(raw.index) || raw.index < 0 || raw.index > 11
+    || !levels.has(raw.level) || !Number.isInteger(raw.index) || !hasPuzzle(raw.level, raw.index, bank)
     || !Number.isSafeInteger(raw.started) || !Number.isSafeInteger(raw.ended)
     || raw.started < 1577836800000 || raw.ended < raw.started || raw.ended > now + 300_000
     || !['solved', 'abandoned'].includes(raw.outcome)) {
     throw new RequestError('挑战记录格式不正确。');
   }
   const elapsed = raw.ended - raw.started;
-  if (raw.outcome === 'solved' && (elapsed < 1 || !validRoute(raw.level, raw.index, raw.moves))) {
+  if (raw.outcome === 'solved' && (elapsed < 1 || !validRoute(raw.level, raw.index, raw.moves, bank))) {
     throw new RequestError('作答未通过最优解核验。');
   }
   return {
     id: raw.id, user_id: userId, device_id: raw.device, sequence: raw.seq, level: raw.level, puzzle_index: raw.index,
+    bank_version: bank,
     started_at: new Date(raw.started).toISOString(), finished_at: new Date(raw.ended).toISOString(), elapsed_ms: elapsed,
     outcome: raw.outcome
   };
@@ -148,8 +150,11 @@ Deno.serve(async request => {
       const query = new URL(request.url).searchParams;
       const level = Number(query.get('level'));
       const metric = query.get('metric') || 'Best';
-      if (!levels.has(level) || !metrics.has(metric)) throw new RequestError('未知的排行榜分类。');
-      const rows = checked(await admin.rpc('number_steps_ranking', { p_level: level, p_metric: metric }));
+      const bank = Number(query.get('bank') ?? 1);
+      if (!levels.has(level) || !metrics.has(metric) || !hasPuzzle(level, 0, bank)) {
+        throw new RequestError('未知的排行榜分类。');
+      }
+      const rows = checked(await admin.rpc('number_steps_rank_by_bank', { p_level: level, p_metric: metric, p_bank: bank }));
       return reply({ rows });
     }
     if (request.method !== 'POST') return reply({ error: '不支持此请求。' }, 405);

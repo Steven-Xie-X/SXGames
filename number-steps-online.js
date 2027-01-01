@@ -14,7 +14,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const storageKey = 'sxgames.number-steps.challenges.v1';
-  const levels = { 4: '入门', 5: '进阶', 6: '高阶', 7: '专家' };
+  const bankVersion = game.challengeSize ? 2 : 1;
   const metrics = {
     Best: '最佳单次',
     MO3: '连续 3 次成绩的算术平均',
@@ -74,7 +74,7 @@
       if (!keepActive) data.active = data.active.filter(row => row.id !== run.id);
       if (run.assisted || data.queue.some(row => row.id === run.id)) return;
       data.queue.push({
-        id: run.id, device: run.device, seq: run.seq, level: run.level, index: run.index,
+        id: run.id, device: run.device, seq: run.seq, level: run.level, index: run.index, bank: run.bank ?? 1,
         owner: run.owner, started: run.started, outcome, ended, moves: outcome === 'solved' ? moves : []
       });
     });
@@ -128,7 +128,7 @@
       button.setAttribute('aria-pressed', String(button.dataset.metric === metric));
     }
     const same = current && !current.ended && current.level === Number(selectedLevel);
-    byId('rank-start').textContent = same ? '返回挑战' : '开始' + levels[selectedLevel] + '挑战';
+    byId('rank-start').textContent = same ? '返回挑战' : '开始 ' + selectedLevel + ' 步挑战';
     byId('rank-resume').hidden = same || !saved(selectedLevel);
     byId('rank-exit').hidden = !current;
     byId('rank-description').textContent = metrics[metric];
@@ -150,11 +150,11 @@
     updateControls();
     tableMessage('正在加载…');
     try {
-      const query = new URLSearchParams({ level: selectedLevel, metric });
+      const query = new URLSearchParams({ level: selectedLevel, metric, bank: bankVersion });
       const { rows } = await request(endpoint + '?' + query);
       if (id !== requestId) return;
       if (!rows.length) {
-        tableMessage('此难度还没有 ' + metric + ' 成绩。');
+        tableMessage('此步数还没有 ' + metric + ' 成绩。');
         return;
       }
       const tableRows = rows.map(row => {
@@ -184,7 +184,7 @@
     current = run;
     if (ranking.open) ranking.close();
     if (finish.open) finish.close();
-    game.enter(String(run.level), run.index, run.moves);
+    game.enter(String(run.level), run.index, run.moves, run.bank ?? 1);
   }
 
   function abandon(run) {
@@ -198,16 +198,18 @@
     if (previous) abandon(previous);
     let run;
     editJournal(data => {
-      const identity = owner() || 'guest';
+      const identity = (owner() || 'guest') + (bankVersion === 2 ? ':bank2' : '');
       const stream = data.streams[identity] ??= { device: crypto.randomUUID(), counts: {} };
       const numberLevel = Number(level);
-      const last = data.recent[level] ?? [];
-      let choices = Array.from({ length: 12 }, (_, index) => index).filter(index => !last.includes(index));
+      const puzzleCount = game.challengeSize?.(level) ?? 12;
+      const recentKey = bankVersion === 2 ? '2:' + level : level;
+      const last = data.recent[recentKey] ?? [];
+      const choices = Array.from({ length: puzzleCount }, (_, index) => index).filter(index => !last.includes(index));
       const index = choices[Math.floor(Math.random() * choices.length)];
-      data.recent[level] = [...last, index].slice(-8);
+      data.recent[recentKey] = [...last, index].slice(-Math.min(8, puzzleCount - 1));
       stream.counts[level] = (stream.counts[level] || 0) + 1;
       run = {
-        id: crypto.randomUUID(), device: stream.device, seq: stream.counts[level], level: numberLevel, index,
+        id: crypto.randomUUID(), device: stream.device, seq: stream.counts[level], level: numberLevel, index, bank: bankVersion,
         owner: owner(), started: Date.now(), moves: [], assisted: false
       };
       data.active.push(run);
@@ -243,7 +245,9 @@
     current.ended = wallFinish(current);
     closeEvent(current, 'solved', moves, current.ended);
     byId('rank-finish-time').textContent = asTime(current.ended - current.started);
-    byId('rank-finish-note').textContent = '编号 ' + code + (current.assisted ? ' · 已查看答案，本局不计榜' : '');
+    const note = current.assisted ? ' · 已查看答案，本局不计榜'
+      : bankVersion === 2 && current.bank !== 2 ? ' · 旧题库成绩单独保留' : '';
+    byId('rank-finish-note').textContent = '编号 ' + code + note;
     finish.showModal();
     upload();
   }

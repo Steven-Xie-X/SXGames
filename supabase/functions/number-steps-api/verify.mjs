@@ -1,5 +1,5 @@
-// Index order matches the four published practice banks in NumberSteps.html.
-const bank = {
+// Version 1 continues to validate the previous ranked and offline attempts.
+const legacyBank = {
   "4": [
     [
       3,
@@ -202,12 +202,32 @@ const bank = {
   ]
 };
 
-const integer = /^[1-9][0-9]{0,159}$/;
-export const levels = new Set([4, 5, 6, 7]);
+// Version 2 shares the positions of challengePuzzles in NumberSteps.html.
+const challengeBank = {
+  4: [[11, 133], [12, 182], [17, 271], [19, 341], [29, 756], [37, 1331], [77, 5700], [77, 151], [29, 84], [37, 152], [17, 580], [19, 724]],
+  5: [[11, 239], [12, 505], [17, 562], [19, 704], [29, 931], [37, 1408], [77, 6163], [77, 471], [29, 1458], [37, 1151], [17, 1159], [19, 1580]],
+  6: [[11, 804], [12, 1027], [17, 1164], [19, 1384], [29, 1720], [37, 2112], [77, 2967], [77, 6199], [29, 2038], [37, 3120], [17, 1596], [19, 2378]],
+  7: [[11, 1499], [12, 1877], [17, 2302], [19, 2713], [29, 3182], [37, 3928], [77, 4692], [77, 6313], [29, 4980], [37, 5208], [17, 3270], [19, 4092]],
+  8: [[11, 2383], [12, 2723], [17, 3109], [19, 3735], [37, 4229], [77, 5087], [11, 5561], [12, 5923], [17, 6393], [19, 7103], [37, 7603], [77, 8017]],
+  9: [[77, 4259], [37, 6190], [77, 6036], [12, 6115], [77, 7285], [37, 7193], [77, 8055], [12, 8863], [77, 8977], [19, 9551], [37, 9413], [19, 9951]],
+};
+
+// With a two-digit start, even eight successive squares fit in 512 digits.
+const integer = /^[1-9][0-9]{0,511}$/;
+export const levels = new Set([4, 5, 6, 7, 8, 9]);
 export const metrics = new Set(['Best', 'MO3', 'AO5', 'AO12']);
 
-export function validRoute(level, index, moves) {
-  const puzzle = bank[level]?.[index];
+function getPuzzle(level, index, version) {
+  if (version === 1) return legacyBank[level]?.[index];
+  if (version === 2) return challengeBank[level]?.[index];
+}
+
+export function hasPuzzle(level, index, version) {
+  return Boolean(getPuzzle(level, index, version));
+}
+
+export function validRoute(level, index, moves, version = 1) {
+  const puzzle = getPuzzle(level, index, version);
   if (!puzzle || !Array.isArray(moves) || moves.length !== level) return false;
   const [start, finish] = puzzle.map(BigInt);
   const numbers = new Map([[String(start), start]]);

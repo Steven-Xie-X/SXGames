@@ -82,6 +82,8 @@
     .level-switch button { min-width: 48px; min-height: 32px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 13px; }
     .level-switch button:hover { color: var(--blue-deep); }
     .level-switch button[aria-pressed="true"] { background: var(--blue); color: #fff; font-weight: 750; }
+    #bank-order button { min-width: 70px; min-height: 28px; white-space: nowrap; }
+    #rank-levels { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
     .play { display: grid; gap: 14px; min-width: 0; }
     .panel { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: var(--shadow); }
@@ -124,20 +126,15 @@
     .editor-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; }
     .editor-tools .editor-status { flex: 0 0 100%; margin-top: 0; }
     .compact-tool { display: none; }
-    .operators, .edit-actions, .builder-tools { display: flex; flex-wrap: wrap; gap: 6px; }
-    .builder-tools { align-items: center; gap: 8px 12px; }
-    .to-bank { color: var(--blue-deep); font-size: 13px; text-underline-offset: 3px; }
+    .operators, .edit-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .operation { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 5px; min-width: 66px; min-height: 43px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--blue-deep); }
     .operation b { font-size: 23px; font-weight: 750; line-height: 1; }
     .operation span { font-size: 12px; font-weight: 700; }
     .operation:hover:not(:disabled), .bank-tile:hover:not(:disabled) { border-color: var(--blue); }
     .operation[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
     .edit-actions .secondary { padding-inline: 9px; }
-    .edit-actions .primary { min-width: 116px; }
     .editor-status { margin-top: 9px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
     .editor-status.error { color: var(--error); }
-    .bank-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .bank-tools select { max-width: 100%; min-height: 36px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 13px; }
     .bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 9px; margin-top: 12px; }
     .bank-tile {
       display: flex; align-items: center; justify-content: center; position: relative; min-width: 0;
@@ -246,22 +243,20 @@
       .equation-tray { margin-top: 7px; padding: 6px; }
       .equation-card { min-height: 66px; gap: 1px; padding: 5px; }
       .equation-card .field-label { font-size: 11px; }
-      .editor-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(75px, 1.7fr); gap: 4px; margin-top: 6px; }
+      .editor-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 30px 30px; gap: 4px; margin-top: 6px; }
       .operators, .edit-actions { display: contents; }
       .operation { grid-row: 1; min-width: 0; min-height: 41px; padding: 3px; }
       .operation span { display: none; }
-      .edit-actions .primary { grid-area: 1 / 5; min-width: 0; min-height: 41px; padding: 4px; font-size: 13px; white-space: nowrap; }
-      .edit-actions .secondary { grid-row: 2; min-width: 0; min-height: 30px; padding: 2px 5px; font-size: 12px; }
-      #swap { grid-column: 4; }
-      #clear { grid-column: 5; }
+      .edit-actions .secondary { grid-row: 1; min-width: 0; min-height: 34px; padding: 2px 5px; font-size: 12px; }
+      #swap { grid-column: 5; }
+      #clear { grid-column: 6; }
       .wide-tool { display: none; }
       .compact-tool { display: inline; }
-      .editor-tools .editor-status { grid-area: 2 / 1 / 3 / 4; margin: 0; font-size: 11px; line-height: 1.3; }
+      .editor-tools .editor-status { grid-area: 2 / 1 / 3 / 7; margin: 0; font-size: 11px; line-height: 1.3; }
       .bank-grid { grid-template-columns: repeat(auto-fill, minmax(33px, 1fr)); gap: 4px; margin-top: 6px; }
       .bank-tile { min-height: 40px; padding: 4px; font-size: 17px; }
       .bank-tile.compact-value { font-size: 12px; }
       .bank-tile[data-slot]:not([data-slot=""]) { padding-top: 15px; }
-      .bank-tools select { min-height: 30px; }
       .rank-table :is(th, td) { padding: 9px 5px; font-size: 12px; }
     }
     @media (max-width: 540px) {
@@ -289,9 +284,8 @@
       .metric dd { font-size: 15px; }
       .round-info { margin: 0 0 7px; }
       .level-switch { padding: 2px; }
-      .level-switch button { min-height: 27px; }
+      .level-switch button { min-width: 34px; min-height: 27px; padding-inline: 3px; font-size: 12px; }
       .play .panel { padding: 8px; }
-      .builder-tools .note { display: none; }
       .rank-account { gap: 8px; padding: 9px; }
       .rank-account button { padding: 5px 8px; font-size: 12px; }
     }
@@ -305,7 +299,7 @@
       .hero { padding-bottom: 3px; }
       .hero .palette { display: none; }
       .level-switch button { min-height: 24px; padding-block: 2px; }
-      .edit-actions .secondary { min-height: 28px; }
+      .bank-tile { min-height: 34px; }
     }
     @media (max-width: 435px) {
       .topbar { grid-template-columns: 1fr 1fr; }
@@ -354,8 +348,8 @@
       <dl class="dashboard" aria-label="本局题目">
         <div class="metric"><dt>起始</dt><dd id="start"></dd></div>
         <div class="metric"><dt>目标</dt><dd id="target" class="target-total"></dd></div>
-        <div class="metric"><dt>难度</dt><dd id="level-name"></dd></div>
-        <div class="metric"><dt>步数</dt><dd id="steps">0</dd></div>
+        <div class="metric"><dt>最少步数</dt><dd id="level-name"></dd></div>
+        <div class="metric"><dt>已用步数</dt><dd id="steps">0</dd></div>
         <div class="metric"><dt>库中数字</dt><dd id="bank-total">1</dd></div>
         <div class="metric"><dt>个人最佳</dt><dd id="personal-best">—</dd></div>
         <div class="metric"><dt>题号</dt><dd id="puzzle-id"></dd></div>
@@ -363,11 +357,13 @@
       </dl>
       <div class="note round-info">
         <span class="round-mode" id="round-mode">随机题目</span>
-        <div class="level-switch" id="levels" role="group" aria-label="难度">
-          <button type="button" data-level="4" aria-pressed="true">入门</button>
-          <button type="button" data-level="5" aria-pressed="false">进阶</button>
-          <button type="button" data-level="6" aria-pressed="false">高阶</button>
-          <button type="button" data-level="7" aria-pressed="false">专家</button>
+        <div class="level-switch" id="levels" role="group" aria-label="最少步数">
+          <button type="button" data-level="4" aria-pressed="true">4 步</button>
+          <button type="button" data-level="5" aria-pressed="false">5 步</button>
+          <button type="button" data-level="6" aria-pressed="false">6 步</button>
+          <button type="button" data-level="7" aria-pressed="false">7 步</button>
+          <button type="button" data-level="8" aria-pressed="false">8 步</button>
+          <button type="button" data-level="9" aria-pressed="false">9 步</button>
         </div>
       </div>
     </div>
@@ -375,19 +371,16 @@
     <div class="workspace">
       <div class="play">
         <section class="panel" aria-labelledby="builder-title">
-          <div class="section-head">
-            <h2 id="builder-title">运算台</h2>
-            <div class="builder-tools"><span class="note">点选库中数字，也可以直接输入。</span><a class="to-bank" href="#bank-section">数字库 ↓</a></div>
-          </div>
+          <div class="section-head"><h2 id="builder-title">运算台</h2></div>
           <div class="equation-tray" role="group" aria-label="本步算式">
             <div class="equation-card" id="left-card">
               <label class="field-label" for="left">左操作数</label>
-              <input class="operand" id="left" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="输入或点选">
+              <input class="operand" id="left" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="输入或点选">
             </div>
             <span class="equation-sign unset" id="symbol" aria-hidden="true">?</span>
             <div class="equation-card" id="right-card">
               <label class="field-label" for="right">右操作数</label>
-              <input class="operand" id="right" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="输入或点选">
+              <input class="operand" id="right" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="输入或点选">
             </div>
             <span class="equation-sign" aria-hidden="true">=</span>
             <div class="equation-card result-card" id="result-card">
@@ -405,7 +398,6 @@
             <div class="edit-actions">
               <button class="secondary" id="swap" type="button" aria-label="交换左右" title="交换左右"><span aria-hidden="true">⇄</span><span class="wide-tool"> 交换左右</span></button>
               <button class="secondary" id="clear" type="button" aria-label="清空算式" title="清空算式"><span class="compact-tool" aria-hidden="true">×</span><span class="wide-tool">清空算式</span></button>
-              <button class="primary" id="commit" type="button" disabled>加入数字库</button>
             </div>
             <p class="editor-status" id="editor-status" role="status" aria-atomic="true"></p>
           </div>
@@ -414,9 +406,9 @@
         <section class="panel" id="bank-section" aria-labelledby="bank-title">
           <div class="section-head">
             <h2 id="bank-title">数字库</h2>
-            <div class="bank-tools">
-              <label class="note" for="bank-order">排序</label>
-              <select id="bank-order"><option value="added">加入顺序</option><option value="ascending">从小到大</option></select>
+            <div class="level-switch" id="bank-order" role="group" aria-label="数字库排序">
+              <button type="button" data-order="added" aria-pressed="true">加入顺序</button>
+              <button type="button" data-order="ascending" aria-pressed="false">从小到大</button>
             </div>
           </div>
           <div class="bank-grid" id="bank" role="group" aria-labelledby="bank-title"></div>
@@ -439,9 +431,9 @@
   <dialog class="panel utility-dialog" id="settings" aria-labelledby="settings-title">
     <header class="dialog-head"><h2 id="settings-title">设置</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
     <div class="utility-body">
-      <label class="setting-row" for="difficulty"><strong>难度</strong><select class="utility-input" id="difficulty"><option value="4">入门</option><option value="5">进阶</option><option value="6">高阶</option><option value="7">专家</option></select></label>
+      <label class="setting-row" for="difficulty"><strong>最少步数</strong><select class="utility-input" id="difficulty"><option value="4">4 步</option><option value="5">5 步</option><option value="6">6 步</option><option value="7">7 步</option><option value="8">8 步</option><option value="9">9 步</option></select></label>
       <div class="setting-row">
-        <div><label for="chain"><strong>连续运算</strong></label><p class="note" id="chain-note">提交后自动把结果填入下一步的左操作数。</p></div>
+        <div><label for="chain"><strong>连续运算</strong></label><p class="note" id="chain-note">把本步结果自动填入下一步的左操作数。</p></div>
         <input id="chain" type="checkbox" aria-describedby="chain-note">
       </div>
       <div class="setting-row"><strong>操作帮助</strong><button class="secondary" id="keys-button" type="button">键盘快捷键</button></div>
@@ -453,9 +445,9 @@
     <div class="utility-body">
       <ol>
         <li>数字库最初只有起始数字。每一步从库中选两个数字和一个运算符，可以选两次同一个数字。</li>
-        <li>结果必须是正整数，除法必须整除。每加入一个新数字计一步，原有数字可以继续使用。</li>
-        <li>四档题目的最少步数分别为 4、5、6、7。任何合法路线以最少步数到达目标，都算最优通关。</li>
-        <li>从排行榜进入挑战。只有最优通关才能上榜；查看答案后可以继续本局，但本局不计成绩并中断连胜记录。离开页面的时间也计入挑战用时。</li>
+        <li>算式成立后，尚未出现的正整数会自动加入数字库，计一步。除法须整除，原有数字可继续使用。</li>
+        <li>每种模式都有最少 4 至 9 步的题。只要以最少步数合法到达目标，任何路线都算最优通关。</li>
+        <li>排行榜使用独立的挑战题库，同一步数下的题目也更难。只有最优通关才能上榜。查看答案后可继续本局，但本局不计榜，并会中断连续成绩。离开页面的时间也计入挑战用时。</li>
       </ol>
       <div class="rules-example">
         <p><strong>示例　从 8 到 77（题号 N606）</strong></p>
@@ -500,8 +492,8 @@
     <div class="utility-body">
       <dl class="key-list">
         <dt><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></dt><dd>选择加、减、乘、除</dd>
-        <dt><kbd>Enter</kbd></dt><dd>在操作数输入框内提交算式</dd>
-        <dt><kbd>Ctrl</kbd> <kbd>Enter</kbd></dt><dd>在答题区提交算式</dd>
+        <dt><kbd>Enter</kbd></dt><dd>确认键入的完整数字，例如区分 1 和 12</dd>
+        <dt><kbd>Ctrl</kbd> <kbd>Enter</kbd></dt><dd>重算撤销后保留的算式</dd>
         <dt><kbd>Z</kbd></dt><dd>在输入框外撤销一步</dd>
         <dt><kbd>Esc</kbd></dt><dd>清空算式</dd>
       </dl>
@@ -516,9 +508,13 @@
         <div class="rank-identity"><strong id="rank-player">未登录</strong><span id="rank-identity">游客也能挑战</span></div>
         <button class="secondary" id="rank-account" type="button">登录 / 注册</button>
       </div>
-      <div class="rank-tabs" id="rank-levels" role="group" aria-label="排行榜难度">
-        <button type="button" data-level="4" aria-pressed="true">入门</button><button type="button" data-level="5" aria-pressed="false">进阶</button>
-        <button type="button" data-level="6" aria-pressed="false">高阶</button><button type="button" data-level="7" aria-pressed="false">专家</button>
+      <div class="rank-tabs" id="rank-levels" role="group" aria-label="排行榜步数">
+          <button type="button" data-level="4" aria-pressed="true">4 步</button>
+          <button type="button" data-level="5" aria-pressed="false">5 步</button>
+          <button type="button" data-level="6" aria-pressed="false">6 步</button>
+          <button type="button" data-level="7" aria-pressed="false">7 步</button>
+          <button type="button" data-level="8" aria-pressed="false">8 步</button>
+          <button type="button" data-level="9" aria-pressed="false">9 步</button>
       </div>
       <div class="rank-actions">
         <button class="primary" id="rank-start" type="button">开始挑战</button><button class="secondary" id="rank-upload" type="button">上传成绩</button>
@@ -569,7 +565,7 @@
   </dialog>
 
   <script src="./supabase-client.js" defer></script>
-  <script src="./number-steps-online.js" defer></script>
+  <script src="./number-steps-online.js?v=2" defer></script>
   <script>
     // Route lengths were verified by exhaustive search with exact integer arithmetic.
     // Keep this order stable because each puzzle's position is part of its shareable ID.
@@ -630,7 +626,126 @@
         [5, 533, [["5", "+", "5"], ["5", "×", "5"], ["10", "÷", "5"], ["25", "−", "2"], ["2", "+", "2"], ["23", "×", "23"], ["529", "+", "4"]]],
         [4, 523, [["4", "+", "4"], ["4", "÷", "4"], ["8", "+", "4"], ["8", "×", "8"], ["64", "×", "8"], ["12", "−", "1"], ["512", "+", "11"]]],
       ],
+      8: [
+        [1, 413, [["1", "+", "1"], ["2", "+", "1"], ["2", "+", "2"], ["3", "×", "3"], ["4", "+", "3"], ["9", "×", "7"], ["63", "−", "4"], ["59", "×", "7"]]],
+        [1, 541, [["1", "+", "1"], ["2", "+", "1"], ["2", "+", "2"], ["4", "×", "2"], ["8", "×", "8"], ["64", "+", "4"], ["68", "×", "8"], ["544", "−", "3"]]],
+        [2, 491, [["2", "+", "2"], ["2", "÷", "2"], ["2", "+", "1"], ["4", "×", "2"], ["8", "×", "8"], ["64", "−", "3"], ["61", "×", "8"], ["488", "+", "3"]]],
+        [2, 763, [["2", "+", "2"], ["2", "÷", "2"], ["2", "+", "1"], ["3", "+", "2"], ["4", "×", "4"], ["16", "×", "3"], ["48", "×", "16"], ["768", "−", "5"]]],
+        [1, 694, [["1", "+", "1"], ["2", "+", "1"], ["2", "+", "2"], ["3", "×", "3"], ["9", "×", "9"], ["81", "−", "4"], ["77", "×", "9"], ["693", "+", "1"]]],
+        [3, 1061, [["3", "+", "3"], ["3", "×", "3"], ["3", "÷", "3"], ["9", "+", "1"], ["10", "×", "10"], ["100", "+", "6"], ["106", "×", "10"], ["1060", "+", "1"]]],
+        [2, 859, [["2", "+", "2"], ["2", "÷", "2"], ["4", "+", "1"], ["4", "+", "2"], ["6", "×", "2"], ["12", "×", "6"], ["72", "×", "12"], ["864", "−", "5"]]],
+        [1, 829, [["1", "+", "1"], ["2", "+", "1"], ["2", "+", "2"], ["4", "×", "4"], ["16", "×", "3"], ["48", "+", "4"], ["52", "×", "16"], ["832", "−", "3"]]],
+        [2, 947, [["2", "+", "2"], ["2", "÷", "2"], ["4", "×", "4"], ["16", "+", "1"], ["16", "−", "2"], ["17", "+", "14"], ["31", "×", "31"], ["961", "−", "14"]]],
+        [3, 1489, [["3", "+", "3"], ["3", "×", "3"], ["3", "÷", "3"], ["6", "×", "6"], ["36", "+", "1"], ["37", "+", "3"], ["40", "×", "37"], ["1480", "+", "9"]]],
+        [1, 1161, [["1", "+", "1"], ["2", "+", "1"], ["2", "+", "2"], ["3", "×", "3"], ["4", "×", "4"], ["9", "×", "3"], ["27", "+", "16"], ["43", "×", "27"]]],
+        [7, 2005, [["7", "+", "7"], ["7", "×", "7"], ["14", "+", "7"], ["14", "÷", "7"], ["49", "×", "21"], ["1029", "−", "2"], ["1027", "×", "2"], ["2054", "−", "49"]]],
+      ],
+      9: [
+        [1, 1913, [["1", "+", "1"], ["2", "×", "2"], ["4", "×", "2"], ["4", "×", "8"], ["32", "−", "1"], ["31", "+", "32"], ["63", "×", "31"], ["8", "+", "32"], ["1953", "−", "40"]]],
+        [1, 2089, [["1", "+", "1"], ["2", "+", "2"], ["4", "+", "2"], ["6", "+", "6"], ["12", "+", "2"], ["14", "×", "12"], ["168", "+", "6"], ["174", "×", "12"], ["2088", "+", "1"]]],
+        [1, 2342, [["1", "+", "1"], ["2", "×", "2"], ["4", "−", "1"], ["3", "+", "4"], ["7", "×", "7"], ["49", "+", "7"], ["49", "×", "49"], ["2401", "−", "3"], ["2398", "−", "56"]]],
+        [1, 2569, [["1", "+", "1"], ["2", "+", "1"], ["2", "×", "2"], ["4", "×", "4"], ["16", "×", "3"], ["48", "+", "3"], ["51", "×", "51"], ["2601", "+", "16"], ["2617", "−", "48"]]],
+        [1, 2787, [["1", "+", "1"], ["2", "+", "1"], ["3", "×", "2"], ["6", "−", "1"], ["5", "×", "6"], ["30", "×", "30"], ["30", "−", "1"], ["29", "+", "900"], ["929", "×", "3"]]],
+        [1, 3065, [["1", "+", "1"], ["2", "×", "2"], ["4", "×", "4"], ["16", "×", "16"], ["256", "×", "2"], ["512", "−", "2"], ["510", "+", "256"], ["4", "×", "766"], ["3064", "+", "1"]]],
+        [1, 3292, [["1", "+", "1"], ["2", "×", "2"], ["4", "+", "4"], ["8", "×", "8"], ["2", "+", "64"], ["66", "−", "8"], ["58", "×", "58"], ["3364", "−", "8"], ["3356", "−", "64"]]],
+        [2, 3547, [["2", "+", "2"], ["2", "÷", "2"], ["4", "+", "1"], ["4", "×", "2"], ["8", "+", "5"], ["13", "+", "8"], ["13", "×", "13"], ["169", "×", "21"], ["3549", "−", "2"]]],
+        [1, 3734, [["1", "+", "1"], ["2", "+", "1"], ["2", "+", "2"], ["4", "×", "4"], ["16", "×", "4"], ["64", "−", "3"], ["61", "×", "61"], ["3721", "+", "16"], ["3737", "−", "3"]]],
+        [2, 4013, [["2", "+", "2"], ["2", "÷", "2"], ["2", "+", "1"], ["4", "×", "4"], ["16", "+", "3"], ["16", "×", "4"], ["64", "×", "64"], ["4096", "−", "19"], ["4077", "−", "64"]]],
+        [1, 4461, [["1", "+", "1"], ["2", "+", "1"], ["3", "×", "3"], ["9", "×", "9"], ["81", "×", "9"], ["729", "+", "1"], ["730", "×", "3"], ["2190", "+", "81"], ["2271", "+", "2190"]]],
+        [2, 4547, [["2", "+", "2"], ["2", "÷", "2"], ["4", "×", "2"], ["8", "+", "1"], ["9", "×", "8"], ["72", "−", "9"], ["72", "×", "63"], ["4536", "+", "9"], ["4545", "+", "2"]]],
+      ],
     };
+
+    // These routes have no shorter alternatives: the exhaustive search
+    // compared complete number banks, including arbitrarily large intermediates.
+    // All challenge starts are two digits. Keep index order in sync with verify.mjs.
+    const challengePuzzles = {
+      4: [
+        [11, 133, [["11", "×", "11"], ["11", "÷", "11"], ["11", "+", "1"], ["121", "+", "12"]]],
+        [12, 182, [["12", "÷", "12"], ["12", "+", "1"], ["13", "+", "1"], ["14", "×", "13"]]],
+        [17, 271, [["17", "×", "17"], ["17", "÷", "17"], ["17", "+", "1"], ["289", "−", "18"]]],
+        [19, 341, [["19", "×", "19"], ["19", "÷", "19"], ["19", "+", "1"], ["361", "−", "20"]]],
+        [29, 756, [["29", "÷", "29"], ["29", "−", "1"], ["28", "−", "1"], ["28", "×", "27"]]],
+        [37, 1331, [["37", "×", "37"], ["37", "÷", "37"], ["37", "+", "1"], ["1369", "−", "38"]]],
+        [77, 5700, [["77", "÷", "77"], ["77", "−", "1"], ["76", "−", "1"], ["76", "×", "75"]]],
+        [77, 151, [["77", "+", "77"], ["154", "+", "77"], ["231", "÷", "77"], ["154", "−", "3"]]],
+        [29, 84, [["29", "+", "29"], ["58", "+", "29"], ["87", "÷", "29"], ["87", "−", "3"]]],
+        [37, 152, [["37", "+", "37"], ["74", "÷", "37"], ["74", "+", "2"], ["76", "×", "2"]]],
+        [17, 580, [["17", "+", "17"], ["34", "×", "17"], ["34", "÷", "17"], ["578", "+", "2"]]],
+        [19, 724, [["19", "+", "19"], ["38", "×", "19"], ["38", "÷", "19"], ["722", "+", "2"]]],
+      ],
+      5: [
+        [11, 239, [["11", "+", "11"], ["22", "+", "11"], ["22", "×", "11"], ["33", "÷", "11"], ["242", "−", "3"]]],
+        [12, 505, [["12", "+", "12"], ["12", "÷", "12"], ["24", "−", "1"], ["23", "×", "23"], ["529", "−", "24"]]],
+        [17, 562, [["17", "+", "17"], ["17", "÷", "17"], ["17", "−", "1"], ["34", "×", "17"], ["578", "−", "16"]]],
+        [19, 704, [["19", "+", "19"], ["19", "÷", "19"], ["19", "−", "1"], ["38", "×", "19"], ["722", "−", "18"]]],
+        [29, 931, [["29", "÷", "29"], ["29", "+", "1"], ["30", "+", "1"], ["30", "×", "30"], ["900", "+", "31"]]],
+        [37, 1408, [["37", "+", "37"], ["37", "×", "37"], ["74", "÷", "37"], ["37", "+", "2"], ["1369", "+", "39"]]],
+        [77, 6163, [["77", "÷", "77"], ["77", "+", "1"], ["78", "+", "1"], ["78", "×", "78"], ["6084", "+", "79"]]],
+        [77, 471, [["77", "+", "77"], ["154", "+", "77"], ["231", "÷", "77"], ["154", "+", "3"], ["157", "×", "3"]]],
+        [29, 1458, [["29", "+", "29"], ["58", "÷", "29"], ["29", "−", "2"], ["27", "×", "2"], ["54", "×", "27"]]],
+        [37, 1151, [["37", "+", "37"], ["74", "÷", "37"], ["37", "−", "2"], ["35", "×", "35"], ["1225", "−", "74"]]],
+        [17, 1159, [["17", "+", "17"], ["34", "+", "17"], ["34", "×", "34"], ["51", "÷", "17"], ["1156", "+", "3"]]],
+        [19, 1580, [["19", "÷", "19"], ["19", "+", "1"], ["20", "+", "20"], ["40", "×", "40"], ["1600", "−", "20"]]],
+      ],
+      6: [
+        [11, 804, [["11", "+", "11"], ["11", "÷", "11"], ["22", "+", "1"], ["23", "+", "11"], ["34", "×", "23"], ["782", "+", "22"]]],
+        [12, 1027, [["12", "÷", "12"], ["12", "+", "1"], ["13", "+", "13"], ["26", "+", "13"], ["39", "×", "26"], ["1014", "+", "13"]]],
+        [17, 1164, [["17", "+", "17"], ["17", "×", "17"], ["34", "÷", "17"], ["2", "+", "2"], ["289", "+", "2"], ["291", "×", "4"]]],
+        [19, 1384, [["19", "+", "19"], ["38", "+", "19"], ["38", "×", "38"], ["57", "÷", "19"], ["57", "+", "3"], ["1444", "−", "60"]]],
+        [29, 1720, [["29", "+", "29"], ["58", "+", "29"], ["58", "×", "29"], ["1682", "+", "58"], ["1740", "÷", "87"], ["1740", "−", "20"]]],
+        [37, 2112, [["37", "+", "37"], ["74", "+", "74"], ["148", "÷", "37"], ["4", "×", "4"], ["148", "−", "16"], ["132", "×", "16"]]],
+        [77, 2967, [["77", "×", "77"], ["77", "÷", "77"], ["1", "+", "1"], ["5929", "+", "1"], ["5930", "÷", "2"], ["2965", "+", "2"]]],
+        [77, 6199, [["77", "+", "77"], ["77", "×", "77"], ["5929", "+", "77"], ["6006", "+", "154"], ["6006", "÷", "154"], ["6160", "+", "39"]]],
+        [29, 2038, [["29", "+", "29"], ["58", "÷", "29"], ["29", "+", "2"], ["31", "×", "31"], ["961", "+", "58"], ["1019", "+", "1019"]]],
+        [37, 3120, [["37", "+", "37"], ["74", "÷", "37"], ["37", "+", "2"], ["39", "+", "2"], ["41", "+", "39"], ["80", "×", "39"]]],
+        [17, 1596, [["17", "+", "17"], ["34", "÷", "17"], ["2", "+", "2"], ["34", "+", "4"], ["38", "+", "4"], ["42", "×", "38"]]],
+        [19, 2378, [["19", "+", "19"], ["38", "+", "19"], ["57", "÷", "19"], ["38", "+", "3"], ["57", "×", "41"], ["2337", "+", "41"]]],
+      ],
+      7: [
+        [11, 1499, [["11", "+", "11"], ["11", "÷", "11"], ["22", "×", "22"], ["484", "+", "1"], ["485", "+", "22"], ["507", "+", "485"], ["992", "+", "507"]]],
+        [12, 1877, [["12", "+", "12"], ["12", "×", "12"], ["144", "+", "12"], ["144", "−", "24"], ["120", "÷", "24"], ["156", "×", "12"], ["1872", "+", "5"]]],
+        [17, 2302, [["17", "+", "17"], ["17", "×", "17"], ["34", "×", "34"], ["1156", "+", "289"], ["1445", "÷", "289"], ["1156", "−", "5"], ["1151", "+", "1151"]]],
+        [19, 2713, [["19", "+", "19"], ["38", "÷", "19"], ["38", "−", "2"], ["38", "×", "36"], ["1368", "−", "2"], ["1366", "×", "2"], ["2732", "−", "19"]]],
+        [29, 3182, [["29", "+", "29"], ["58", "×", "58"], ["3364", "+", "58"], ["3422", "+", "58"], ["3480", "÷", "29"], ["120", "+", "120"], ["3422", "−", "240"]]],
+        [37, 3928, [["37", "+", "37"], ["74", "×", "37"], ["74", "÷", "37"], ["37", "−", "2"], ["35", "×", "35"], ["1225", "−", "35"], ["2738", "+", "1190"]]],
+        [77, 4692, [["77", "+", "77"], ["154", "+", "77"], ["231", "÷", "77"], ["3", "×", "3"], ["77", "−", "9"], ["68", "×", "68"], ["4624", "+", "68"]]],
+        [77, 6313, [["77", "+", "77"], ["77", "×", "77"], ["77", "÷", "77"], ["77", "−", "1"], ["154", "+", "76"], ["230", "+", "154"], ["5929", "+", "384"]]],
+        [29, 4980, [["29", "+", "29"], ["58", "÷", "29"], ["2", "+", "58"], ["29", "−", "2"], ["27", "+", "29"], ["56", "+", "27"], ["83", "×", "60"]]],
+        [37, 5208, [["37", "+", "37"], ["37", "×", "37"], ["1369", "+", "37"], ["1406", "÷", "74"], ["37", "+", "19"], ["56", "+", "37"], ["93", "×", "56"]]],
+        [17, 3270, [["17", "+", "17"], ["17", "÷", "17"], ["34", "−", "1"], ["33", "×", "33"], ["1089", "+", "1"], ["1090", "+", "1090"], ["2180", "+", "1090"]]],
+        [19, 4092, [["19", "+", "19"], ["19", "×", "19"], ["38", "+", "19"], ["361", "+", "57"], ["418", "÷", "38"], ["361", "+", "11"], ["372", "×", "11"]]],
+      ],
+      8: [
+        [11, 2383, [["11", "+", "11"], ["11", "×", "11"], ["22", "÷", "11"], ["2", "+", "2"], ["121", "+", "4"], ["125", "−", "11"], ["114", "×", "22"], ["2508", "−", "125"]]],
+        [12, 2723, [["12", "+", "12"], ["12", "×", "12"], ["12", "÷", "12"], ["12", "+", "1"], ["144", "+", "13"], ["144", "−", "24"], ["120", "×", "24"], ["2880", "−", "157"]]],
+        [17, 3109, [["17", "+", "17"], ["34", "÷", "17"], ["17", "+", "34"], ["51", "−", "2"], ["34", "+", "2"], ["36", "+", "49"], ["85", "×", "36"], ["49", "+", "3060"]]],
+        [19, 3735, [["19", "+", "19"], ["19", "×", "19"], ["38", "+", "19"], ["57", "÷", "19"], ["3", "×", "3"], ["57", "−", "3"], ["361", "+", "54"], ["415", "×", "9"]]],
+        [37, 4229, [["37", "+", "37"], ["37", "×", "37"], ["74", "+", "37"], ["1369", "+", "74"], ["1443", "÷", "111"], ["1443", "−", "13"], ["1430", "+", "1369"], ["2799", "+", "1430"]]],
+        [77, 5087, [["77", "+", "77"], ["77", "×", "77"], ["154", "+", "77"], ["231", "+", "154"], ["5929", "−", "385"], ["5544", "÷", "77"], ["385", "+", "72"], ["5544", "−", "457"]]],
+        [11, 5561, [["11", "+", "11"], ["11", "×", "11"], ["22", "×", "11"], ["121", "−", "11"], ["110", "÷", "22"], ["242", "−", "5"], ["242", "×", "22"], ["5324", "+", "237"]]],
+        [12, 5923, [["12", "+", "12"], ["24", "+", "12"], ["36", "×", "12"], ["432", "+", "24"], ["456", "×", "12"], ["456", "÷", "24"], ["432", "+", "19"], ["451", "+", "5472"]]],
+        [17, 6393, [["17", "÷", "17"], ["1", "+", "17"], ["18", "×", "18"], ["18", "×", "324"], ["17", "−", "1"], ["16", "+", "17"], ["33", "×", "17"], ["561", "+", "5832"]]],
+        [19, 7103, [["19", "+", "19"], ["19", "×", "19"], ["38", "+", "19"], ["57", "÷", "19"], ["19", "+", "3"], ["361", "−", "38"], ["323", "×", "22"], ["7106", "−", "3"]]],
+        [37, 7603, [["37", "+", "37"], ["74", "+", "37"], ["111", "÷", "37"], ["37", "+", "3"], ["40", "+", "40"], ["111", "+", "80"], ["191", "×", "40"], ["7640", "−", "37"]]],
+        [77, 8017, [["77", "+", "77"], ["77", "×", "77"], ["154", "+", "77"], ["231", "÷", "77"], ["3", "×", "3"], ["231", "×", "9"], ["2079", "+", "9"], ["2088", "+", "5929"]]],
+      ],
+      9: [
+        [77, 4259, [["77", "+", "77"], ["77", "×", "77"], ["154", "+", "77"], ["154", "+", "154"], ["5929", "−", "77"], ["5852", "÷", "308"], ["231", "−", "19"], ["212", "×", "19"], ["4028", "+", "231"]]],
+        [37, 6190, [["37", "+", "37"], ["37", "×", "37"], ["74", "+", "37"], ["1369", "+", "74"], ["1443", "+", "111"], ["1443", "÷", "111"], ["1554", "−", "13"], ["1541", "+", "1554"], ["3095", "+", "3095"]]],
+        [77, 6036, [["77", "+", "77"], ["77", "×", "77"], ["154", "+", "77"], ["154", "÷", "77"], ["5929", "+", "77"], ["6006", "+", "2"], ["6006", "÷", "231"], ["26", "+", "6008"], ["6034", "+", "2"]]],
+        [12, 6115, [["12", "+", "12"], ["12", "×", "12"], ["24", "+", "12"], ["144", "+", "24"], ["168", "÷", "24"], ["24", "+", "7"], ["168", "×", "36"], ["6048", "+", "31"], ["6079", "+", "36"]]],
+        [77, 7285, [["77", "+", "77"], ["77", "×", "77"], ["154", "+", "77"], ["231", "÷", "77"], ["3", "+", "3"], ["231", "−", "6"], ["225", "×", "6"], ["1350", "+", "5929"], ["7279", "+", "6"]]],
+        [37, 7193, [["37", "+", "37"], ["37", "×", "37"], ["74", "+", "37"], ["111", "÷", "37"], ["1369", "+", "3"], ["1372", "+", "111"], ["1483", "+", "1372"], ["2855", "×", "3"], ["8565", "−", "1372"]]],
+        [77, 8055, [["77", "+", "77"], ["154", "+", "77"], ["231", "÷", "77"], ["3", "+", "3"], ["6", "×", "6"], ["36", "−", "6"], ["231", "×", "36"], ["8316", "−", "30"], ["8286", "−", "231"]]],
+        [12, 8863, [["12", "+", "12"], ["12", "×", "12"], ["24", "÷", "12"], ["12", "+", "2"], ["144", "−", "12"], ["132", "×", "132"], ["17424", "+", "14"], ["17438", "÷", "2"], ["8719", "+", "144"]]],
+        [77, 8977, [["77", "+", "77"], ["77", "×", "77"], ["154", "+", "154"], ["308", "+", "77"], ["308", "÷", "77"], ["385", "−", "4"], ["381", "×", "4"], ["1524", "+", "5929"], ["7453", "+", "1524"]]],
+        [19, 9551, [["19", "÷", "19"], ["19", "−", "1"], ["18", "−", "1"], ["17", "×", "17"], ["289", "+", "1"], ["290", "×", "17"], ["4930", "+", "4930"], ["9860", "−", "290"], ["9570", "−", "19"]]],
+        [37, 9413, [["37", "+", "37"], ["74", "+", "37"], ["74", "+", "74"], ["148", "+", "111"], ["259", "×", "37"], ["9583", "−", "148"], ["9435", "÷", "111"], ["9583", "−", "85"], ["9498", "−", "85"]]],
+        [19, 9951, [["19", "+", "19"], ["38", "÷", "19"], ["19", "−", "2"], ["17", "+", "38"], ["55", "−", "2"], ["53", "+", "53"], ["38", "+", "55"], ["93", "×", "106"], ["9858", "+", "93"]]],
+      ],
+    };
+
     const byId = id => document.getElementById(id);
     const inputs = [byId('left'), byId('right')];
     const operandCards = [byId('left-card'), byId('right-card')];
@@ -641,7 +756,6 @@
     const levelButtons = [...byId('levels').querySelectorAll('button')];
     const difficulty = byId('difficulty');
     const chain = byId('chain');
-    const commit = byId('commit');
     const clear = byId('clear');
     const swap = byId('swap');
     const undo = byId('undo');
@@ -652,6 +766,7 @@
     const decks = new Map();
     const levelNames = new Map(levelButtons.map(button => [button.dataset.level, button.textContent]));
     const settingKey = 'sxgames.number-steps.';
+    let order = readSetting('order') === 'ascending' ? 'ascending' : 'added';
     let level = readSetting('level');
     let puzzle, target, numbers, steps, operator, activeSlot, solved;
     let ranked = false;
@@ -667,22 +782,28 @@
       try { localStorage.setItem(settingKey + key, value); } catch { /* Storage may be disabled. */ }
     }
 
-    function puzzleId(level, index) {
-      return 'N' + level + String(index + 1).padStart(2, '0');
+    function puzzleId(level, index, bankVersion = 1) {
+      return (bankVersion === 2 ? 'NSC' : 'N') + level + String(index + 1).padStart(2, '0');
     }
 
     function parsePuzzleId(text, allowLegacy = false) {
       const code = text.normalize('NFKC').trim().toUpperCase();
-      const canonical = /^N([4-7])(0[1-9]|1[0-2])$/.exec(code);
+      const canonical = /^(N|NSC)([4-9])(\d{2})$/.exec(code);
       const legacy = allowLegacy && /^([4-7])[-–](0[1-9]|1[0-2])$/.exec(code);
-      if (canonical || legacy) {
-        const [, level, position] = canonical || legacy;
+      if (canonical) {
+        const [, prefix, level, position] = canonical;
         const index = Number(position) - 1;
-        return { level, index, code: puzzleId(level, index) };
+        const bankVersion = prefix === 'NSC' ? 2 : 1;
+        const source = bankVersion === 2 ? challengePuzzles : puzzles;
+        if (source[level]?.[index]) return { level, index, code, bankVersion };
+      } else if (legacy) {
+        const [, level, position] = legacy;
+        const index = Number(position) - 1;
+        return { level, index, code: puzzleId(level, index), bankVersion: 1 };
       }
       if (!/^[A-Z0-9]{1,6}$/.test(code)) return null;
       const slot = [...code].reduce((value, digit) => (value * 37 + parseInt(digit, 36) + 1) % 48, 0);
-      return { level: String(4 + Math.floor(slot / 12)), index: slot % 12, code };
+      return { level: String(4 + Math.floor(slot / 12)), index: slot % 12, code, bankVersion: 1 };
     }
 
     function updateLocation(id) {
@@ -695,11 +816,12 @@
     }
 
     function startRound(nextLevel, index, options = {}) {
-      const [start, end, route] = puzzles[nextLevel][index];
+      const bankVersion = options.bankVersion ?? 1;
+      const [start, end, route] = (bankVersion === 2 ? challengePuzzles : puzzles)[nextLevel][index];
       level = nextLevel;
       ranked = Boolean(options.ranked);
-      const id = puzzleId(level, index);
-      puzzle = { id, code: options.code || id, specified: Boolean(options.code), index, start, end, route, minimum: Number(level) };
+      const id = puzzleId(level, index, bankVersion);
+      puzzle = { id, code: options.code || id, specified: Boolean(options.code), index, start, end, route, minimum: Number(level), bankVersion };
       writeSetting('level', level);
       difficulty.value = level;
       for (const button of levelButtons) button.setAttribute('aria-pressed', String(button.dataset.level === level));
@@ -782,7 +904,9 @@
     }
 
     function getBest() {
-      const scores = [puzzle.id, puzzle.id.slice(1, 2) + '-' + puzzle.id.slice(2)]
+      const keys = [puzzle.id];
+      if (puzzle.bankVersion === 1) keys.push(puzzle.id.slice(1, 2) + '-' + puzzle.id.slice(2));
+      const scores = keys
         .map(id => Number(readSetting('best.' + id)))
         .filter(saved => Number.isSafeInteger(saved) && saved >= puzzle.minimum);
       return scores.length ? Math.min(...scores) : null;
@@ -835,7 +959,10 @@
 
     function renderDraft() {
       const proposal = getProposal();
-      const displayed = String(proposal?.value ?? '—');
+      const recent = steps.at(-1)?.value;
+      const showRecent = recent !== undefined && operator === null && !inputs[1].value
+        && (!inputs[0].value || (chain.checked && inputs[0].value === String(recent)));
+      const displayed = String(proposal?.value ?? (showRecent ? recent : '—'));
       const hasDraft = inputs.some(input => input.value !== '') || operator !== null;
       const selected = inputs.map(getOperand);
 
@@ -862,16 +989,14 @@
       byId('result-card').classList.toggle('is-long', displayed.length > 5);
       byId('result-card').classList.toggle('invalid', Boolean(proposal?.error));
       byId('result-card').classList.toggle('hit', proposal?.value === target);
-      byId('result-label').textContent = proposal?.value === target ? '目标数字' : '结果预览';
-      commit.disabled = solved || !proposal || Boolean(proposal.error);
+      byId('result-label').textContent = proposal?.value === target ? '目标数字' : showRecent ? '上一步结果' : '结果预览';
       clear.disabled = solved || !hasDraft;
       swap.disabled = solved || !inputs.some(input => input.value !== '');
 
-      let message = '点数字库里的数字填入' + (activeSlot === 0 ? '左' : '右') + '操作数。';
+      let message = showRecent ? recent + ' 已加入数字库。' : '请选择' + (activeSlot === 0 ? '左' : '右') + '操作数。';
       if (solved) message = '已得到目标数字。';
       else if (proposal?.error) message = proposal.error;
-      else if (proposal?.value === target) message = '结果等于目标，提交本步即可完成。';
-      else if (proposal) message = '提交后，结果会加入数字库。';
+      else if (proposal) message = '按 Enter 确认当前算式。';
       else if (selected.every(value => typeof value === 'bigint')) message = '请选择一个运算符。';
       if (editorStatus.textContent !== message) editorStatus.textContent = message;
       editorStatus.classList.toggle('error', Boolean(proposal?.error));
@@ -879,7 +1004,8 @@
 
     function renderBank() {
       const ordered = [...numbers.values()];
-      if (bankOrder.value === 'ascending') ordered.sort((a, b) => a < b ? -1 : 1);
+      if (order === 'ascending') ordered.sort((a, b) => a < b ? -1 : 1);
+      for (const button of bankOrder.children) button.setAttribute('aria-pressed', String(button.dataset.order === order));
       const latest = steps.at(-1)?.value;
       bank.replaceChildren(...ordered.map(value => {
         const button = document.createElement('button');
@@ -942,7 +1068,7 @@
       inputs[activeSlot].value = value;
       if (!inputs[1 - activeSlot].value) activeSlot = 1 - activeSlot;
       restart.disabled = ranked;
-      renderDraft();
+      if (!commitStep()) renderDraft();
     }
 
     function selectOperator(op, fromInput = false) {
@@ -954,12 +1080,13 @@
         if (fromInput) inputs[1].focus();
       }
       restart.disabled = ranked;
-      renderDraft();
+      if (!commitStep(fromInput)) renderDraft();
     }
 
     function commitStep(refocus = false) {
-      if (solved || commit.disabled) return;
+      if (solved) return false;
       const proposal = getProposal();
+      if (!proposal || proposal.error) return false;
       const { value } = proposal;
       steps.push(proposal);
       numbers.set(String(value), value);
@@ -989,9 +1116,10 @@
       }
       renderRound();
       if (refocus) {
-        if (solved && !undo.disabled) undo.focus();
-        else inputs[activeSlot].focus();
+        if (!solved) inputs[activeSlot].focus();
+        else if (!undo.disabled) undo.focus();
       }
+      return true;
     }
 
     function undoStep(refocus = false) {
@@ -1004,7 +1132,7 @@
       setDraft(String(step.a), String(step.b), step.op, 0);
       if (ranked) globalThis.NumberStepsRank.saveMoves(steps.map(item => [String(item.a), item.op, String(item.b)]));
       renderRound();
-      setFeedback('已撤销上一步。可修改算式后再提交。');
+      setFeedback('已撤销上一步。可以修改算式再计算。');
       if (refocus && undo.disabled) inputs[0].focus();
     }
 
@@ -1019,12 +1147,20 @@
         activeSlot = index;
         renderDraft();
       });
-      input.addEventListener('input', () => {
-        if (solved) return;
+      function onTyped(event) {
+        if (event.isComposing || solved) return;
         startClock();
         restart.disabled = ranked;
-        renderDraft();
-      });
+        const operand = getOperand(input);
+        const key = String(operand);
+        const canExtend = operand !== null && operand !== undefined
+          && [...numbers.keys()].some(value => value !== key && value.startsWith(key));
+        // A typed 1 could still become 12. Leave the draft editable until the
+        // player confirms the shorter digit sequence or finishes entering it.
+        if (canExtend || !commitStep(true)) renderDraft();
+      }
+      input.addEventListener('input', onTyped);
+      input.addEventListener('compositionend', onTyped);
     }
     operators.addEventListener('click', event => {
       const button = event.target.closest('button[data-op]');
@@ -1036,8 +1172,11 @@
         if (button) fillNumber(button.dataset.number);
       });
     }
-    bankOrder.addEventListener('change', () => {
-      writeSetting('order', bankOrder.value);
+    bankOrder.addEventListener('click', event => {
+      const button = event.target.closest('button[data-order]');
+      if (!button || button.dataset.order === order) return;
+      order = button.dataset.order;
+      writeSetting('order', order);
       renderBank();
       renderDraft();
     });
@@ -1048,9 +1187,8 @@
     swap.addEventListener('click', () => {
       [inputs[0].value, inputs[1].value] = [inputs[1].value, inputs[0].value];
       activeSlot = 1 - activeSlot;
-      renderDraft();
+      if (!commitStep()) renderDraft();
     });
-    commit.addEventListener('click', event => commitStep(event.detail === 0));
     undo.addEventListener('click', event => undoStep(event.detail === 0));
     restart.addEventListener('click', event => {
       if (ranked) return;
@@ -1108,7 +1246,7 @@
         return;
       }
       byId('seed').close();
-      startRound(match.level, match.index, { code: match.code });
+      startRound(match.level, match.index, { code: match.code, bankVersion: match.bankVersion });
     });
 
     const shareUrl = byId('share-url');
@@ -1186,9 +1324,8 @@
       if (!event.ctrlKey && shortcutOperators.has(event.key) && !solved) {
         event.preventDefault();
         selectOperator(shortcutOperators.get(event.key), onOperand);
-      } else if (event.key === 'Enter' && (onOperand || event.ctrlKey) && !commit.disabled) {
-        event.preventDefault();
-        commitStep(true);
+      } else if (event.key === 'Enter' && (onOperand || event.ctrlKey)) {
+        if (commitStep(true)) event.preventDefault();
       } else if (!event.ctrlKey && !onOperand && event.key.toLowerCase() === 'z' && !undo.disabled) {
         event.preventDefault();
         undoStep();
@@ -1199,27 +1336,29 @@
     });
 
     chain.checked = readSetting('chain') === 'on';
-    bankOrder.value = readSetting('order') === 'ascending' ? 'ascending' : 'added';
     const requestedId = new URL(location.href).searchParams.get('p');
     const requested = requestedId ? parsePuzzleId(requestedId, true) : null;
-    if (requested) startRound(requested.level, requested.index, { code: requested.code });
+    if (requested) startRound(requested.level, requested.index, { code: requested.code, bankVersion: requested.bankVersion });
     else nextPuzzle(levelNames.has(level) ? level : '4');
     globalThis.NumberStepsGame = {
       level: () => level,
-      enter(nextLevel, index, moves) {
+      challengeSize: level => challengePuzzles[level].length,
+      enter(nextLevel, index, moves, bankVersion) {
         if (!ranked) {
           practice = {
             puzzle, level, numbers, steps, operator, activeSlot, solved,
             draft: inputs.map(input => input.value), elapsed, clockStarted, feedback: feedback.textContent
           };
         }
-        startRound(nextLevel, index, { ranked: true, moves });
+        startRound(nextLevel, index, { ranked: true, moves, bankVersion });
       },
       leave() {
         if (!practice) return nextPuzzle();
         const original = practice;
         practice = null;
-        startRound(original.level, original.puzzle.index, { code: original.puzzle.specified ? original.puzzle.code : null });
+        startRound(original.level, original.puzzle.index, {
+          code: original.puzzle.specified ? original.puzzle.code : null, bankVersion: original.puzzle.bankVersion
+        });
         ({ puzzle, level, numbers, steps, solved, elapsed, clockStarted } = original);
         setDraft(...original.draft, original.operator, original.activeSlot);
         renderRound();
