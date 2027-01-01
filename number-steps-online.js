@@ -14,7 +14,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const storageKey = 'sxgames.number-steps.challenges.v1';
-  const bankVersion = game.challengeSize ? 2 : 1;
+  const bankVersion = 2;
   const metrics = {
     Best: '最佳单次',
     MO3: '连续 3 次成绩的算术平均',
@@ -33,6 +33,7 @@
   let metric = 'Best';
   let requestId = 0;
   let uploading = false;
+  let generating = false;
   let register = false;
   let resumeUpload = false;
 
@@ -75,7 +76,7 @@
       if (run.assisted || data.queue.some(row => row.id === run.id)) return;
       data.queue.push({
         id: run.id, device: run.device, seq: run.seq, level: run.level, index: run.index, bank: run.bank ?? 1,
-        owner: run.owner, started: run.started, outcome, ended, moves: outcome === 'solved' ? moves : []
+        seed: run.puzzle?.code, owner: run.owner, started: run.started, outcome, ended, moves: outcome === 'solved' ? moves : []
       });
     });
   }
@@ -184,7 +185,7 @@
     current = run;
     if (ranking.open) ranking.close();
     if (finish.open) finish.close();
-    game.enter(String(run.level), run.index, run.moves, run.bank ?? 1);
+    game.enter(String(run.level), run.index, run.moves, run.bank ?? 1, run.puzzle);
   }
 
   function abandon(run) {
@@ -192,25 +193,32 @@
     upload();
   }
 
-  function newRound(level) {
+  async function newRound(level) {
+    if (generating) return;
     const previous = saved(level);
     if (previous && !confirm('已有未完成的这一档挑战。放弃本题并开始新题？这会中断本档连续成绩。')) return;
+    generating = true;
+    openStatus('正在生成并验证最少步数…');
+    let puzzle;
+    try {
+      puzzle = await game.generate(level);
+    } catch (error) {
+      open(level);
+      openStatus(error.message);
+      return;
+    } finally {
+      generating = false;
+    }
     if (previous) abandon(previous);
     let run;
     editJournal(data => {
-      const identity = (owner() || 'guest') + (bankVersion === 2 ? ':bank2' : '');
+      const identity = (owner() || 'guest') + ':bank2';
       const stream = data.streams[identity] ??= { device: crypto.randomUUID(), counts: {} };
       const numberLevel = Number(level);
-      const puzzleCount = game.challengeSize?.(level) ?? 12;
-      const recentKey = bankVersion === 2 ? '2:' + level : level;
-      const last = data.recent[recentKey] ?? [];
-      const choices = Array.from({ length: puzzleCount }, (_, index) => index).filter(index => !last.includes(index));
-      const index = choices[Math.floor(Math.random() * choices.length)];
-      data.recent[recentKey] = [...last, index].slice(-Math.min(8, puzzleCount - 1));
       stream.counts[level] = (stream.counts[level] || 0) + 1;
       run = {
-        id: crypto.randomUUID(), device: stream.device, seq: stream.counts[level], level: numberLevel, index, bank: bankVersion,
-        owner: owner(), started: Date.now(), moves: [], assisted: false
+        id: crypto.randomUUID(), device: stream.device, seq: stream.counts[level], level: numberLevel, bank: bankVersion,
+        owner: owner(), started: Date.now(), moves: [], assisted: false, puzzle
       };
       data.active.push(run);
     });
@@ -246,7 +254,7 @@
     closeEvent(current, 'solved', moves, current.ended);
     byId('rank-finish-time').textContent = asTime(current.ended - current.started);
     const note = current.assisted ? ' · 已查看答案，本局不计榜'
-      : bankVersion === 2 && current.bank !== 2 ? ' · 旧题库成绩单独保留' : '';
+      : current.bank !== bankVersion ? ' · 旧版挑战成绩单独保留' : '';
     byId('rank-finish-note').textContent = '编号 ' + code + note;
     finish.showModal();
     upload();

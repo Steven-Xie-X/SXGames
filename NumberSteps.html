@@ -84,6 +84,7 @@
     .level-switch button[aria-pressed="true"] { background: var(--blue); color: #fff; font-weight: 750; }
     #bank-order button { min-width: 70px; min-height: 28px; white-space: nowrap; }
     #rank-levels { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .practice-lobby { margin: 0; padding: 16px; text-align: center; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
     .play { display: grid; gap: 14px; min-width: 0; }
     .panel { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: var(--shadow); }
@@ -312,7 +313,7 @@
     <nav class="page-nav" aria-label="页面导航">
       <a class="back" href="./index.html"><span class="home-icon" aria-hidden="true">⌂</span>返回首页</a>
       <span class="compact-round" id="compact-round" hidden></span>
-      <button class="secondary top-toggle" id="toggle-top" type="button" aria-expanded="true" aria-controls="page-top">收起顶部</button>
+      <button class="secondary top-toggle" id="toggle-top" type="button" aria-expanded="true" aria-controls="page-top" hidden>收起顶部</button>
     </nav>
 
     <div id="page-top">
@@ -325,8 +326,8 @@
           </div>
           <div class="title-center"><h1>数字阶梯</h1><span class="subtitle">NUMBER STEPS · 运算推理</span></div>
           <div class="topbar-right">
-            <button class="icon-button" id="share-button" type="button" aria-label="分享本题" title="分享本题" aria-haspopup="dialog" aria-controls="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-7 1-2 2a4 4 0 0 0 6 6l2-2m-2-8 2-2a4 4 0 0 1 6 6l-2 2"/></svg></button>
-            <button class="icon-button answer-trigger" id="reference-button" type="button" aria-label="查看参考解" title="查看参考解" aria-haspopup="dialog" aria-controls="reference"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5-6a6 6 0 1 1 6 0c-.5.5-.6 1-.6 1.5H9.6c0-.5-.1-1-.6-1.5Z"/></svg></button>
+            <button class="icon-button" id="share-button" type="button" disabled aria-label="分享本题" title="分享本题" aria-haspopup="dialog" aria-controls="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-7 1-2 2a4 4 0 0 0 6 6l2-2m-2-8 2-2a4 4 0 0 1 6 6l-2 2"/></svg></button>
+            <button class="icon-button answer-trigger" id="reference-button" type="button" disabled aria-label="查看参考解" title="查看参考解" aria-haspopup="dialog" aria-controls="reference"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5-6a6 6 0 1 1 6 0c-.5.5-.6 1-.6 1.5H9.6c0-.5-.1-1-.6-1.5Z"/></svg></button>
             <button class="icon-button" id="ranking-button" type="button" aria-label="排行榜" title="排行榜" aria-haspopup="dialog" aria-controls="ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 5 4M17 5h4v3a4 4 0 0 1-5 4M12 14v5M7 21h10M9 19h6"/></svg></button>
           </div>
         </div>
@@ -345,7 +346,7 @@
         </div>
       </div>
 
-      <dl class="dashboard" aria-label="本局题目">
+      <dl class="dashboard" id="dashboard" aria-label="本局题目" hidden>
         <div class="metric"><dt>起始</dt><dd id="start"></dd></div>
         <div class="metric"><dt>目标</dt><dd id="target" class="target-total"></dd></div>
         <div class="metric"><dt>最少步数</dt><dd id="level-name"></dd></div>
@@ -356,8 +357,8 @@
         <div class="metric"><dt>用时</dt><dd id="elapsed-time">00:00</dd></div>
       </dl>
       <div class="note round-info">
-        <span class="round-mode" id="round-mode">随机题目</span>
-        <div class="level-switch" id="levels" role="group" aria-label="最少步数">
+        <span class="round-mode" id="round-mode">练习模式</span>
+        <div class="level-switch" id="levels" role="group" aria-label="练习题最少步数">
           <button type="button" data-level="4" aria-pressed="true">4 步</button>
           <button type="button" data-level="5" aria-pressed="false">5 步</button>
           <button type="button" data-level="6" aria-pressed="false">6 步</button>
@@ -368,7 +369,8 @@
       </div>
     </div>
 
-    <div class="workspace">
+    <p class="note panel practice-lobby" id="practice-lobby">选好步数后点击「随机新题」，也可以用「指定编号」生成练习题。</p>
+    <div class="workspace" id="workspace" hidden>
       <div class="play">
         <section class="panel" aria-labelledby="builder-title">
           <div class="section-head"><h2 id="builder-title">运算台</h2></div>
@@ -431,7 +433,7 @@
   <dialog class="panel utility-dialog" id="settings" aria-labelledby="settings-title">
     <header class="dialog-head"><h2 id="settings-title">设置</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
     <div class="utility-body">
-      <label class="setting-row" for="difficulty"><strong>最少步数</strong><select class="utility-input" id="difficulty"><option value="4">4 步</option><option value="5">5 步</option><option value="6">6 步</option><option value="7">7 步</option><option value="8">8 步</option><option value="9">9 步</option></select></label>
+      <label class="setting-row" for="difficulty"><strong id="difficulty-label">练习题最少步数</strong><select class="utility-input" id="difficulty"><option value="4">4 步</option><option value="5">5 步</option><option value="6">6 步</option><option value="7">7 步</option><option value="8">8 步</option><option value="9">9 步</option></select></label>
       <div class="setting-row">
         <div><label for="chain"><strong>连续运算</strong></label><p class="note" id="chain-note">把本步结果自动填入下一步的左操作数。</p></div>
         <input id="chain" type="checkbox" aria-describedby="chain-note">
@@ -446,11 +448,12 @@
       <ol>
         <li>数字库最初只有起始数字。每一步从库中选两个数字和一个运算符，可以选两次同一个数字。</li>
         <li>算式成立后，尚未出现的正整数会自动加入数字库，计一步。除法须整除，原有数字可继续使用。</li>
-        <li>每种模式都有最少 4 至 9 步的题。只要以最少步数合法到达目标，任何路线都算最优通关。</li>
-        <li>排行榜使用独立的挑战题库，同一步数下的题目也更难。只有最优通关才能上榜。查看答案后可继续本局，但本局不计榜，并会中断连续成绩。离开页面的时间也计入挑战用时。</li>
+        <li>练习模式可选最少 4 至 9 步。点击「随机新题」生成题目，也可以用「指定编号」复现指定题目。目标也可能小于起始数字。</li>
+        <li>每种模式都接受不同的解法。只要以最少步数合法到达目标，任何路线都算最优通关。</li>
+        <li>练习和挑战按同一套编号规则生成题目。练习到达目标即可通关，挑战必须用最少步数通关才能上榜。查看答案后可继续本局，但本局不计榜，并会中断连续成绩。离开页面的时间也计入挑战用时。</li>
       </ol>
       <div class="rules-example">
-        <p><strong>示例　从 8 到 77（题号 N606）</strong></p>
+        <p><strong>示例　从 8 到 77</strong></p>
         <p>8 ÷ 8 = 1，8 + 1 = 9，9 × 9 = 81，1 + 1 = 2，8 ÷ 2 = 4，81 − 4 = 77。</p>
         <p class="note">共用 6 步。比如 1 在后续运算中可重复使用，1 + 1 也可以取两次同一个数。</p>
       </div>
@@ -461,8 +464,8 @@
     <header class="dialog-head"><h2 id="seed-title">指定编号</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
     <form class="utility-body" id="seed-form">
       <label for="seed-input">题号</label>
-      <input class="utility-input" id="seed-input" autocomplete="off" maxlength="6" placeholder="例如 N606" aria-describedby="seed-note seed-error" required>
-      <p class="note" id="seed-note">输入 1 至 6 位英文字母或数字，大小写等效。例如 N606 是从 8 到 77。</p>
+      <input class="utility-input" id="seed-input" autocomplete="off" maxlength="6" placeholder="例如 3BA56S" aria-describedby="seed-note seed-error" required>
+      <p class="note" id="seed-note">输入 1 至 6 位英文字母或数字。相同题号会生成同一道题，大小写等效。</p>
       <p class="form-error" id="seed-error" role="alert" hidden></p>
       <button class="primary" type="submit">打开题目</button>
     </form>
@@ -565,7 +568,8 @@
   </dialog>
 
   <script src="./supabase-client.js" defer></script>
-  <script src="./number-steps-online.js?v=2" defer></script>
+  <script src="./number-steps-online.js?v=4" defer></script>
+  <script src="./supabase/functions/number-steps-api/generator-core.js"></script>
   <script>
     // Route lengths were verified by exhaustive search with exact integer arithmetic.
     // Keep this order stable because each puzzle's position is part of its shareable ID.
@@ -658,7 +662,7 @@
 
     // These routes have no shorter alternatives: the exhaustive search
     // compared complete number banks, including arbitrarily large intermediates.
-    // All challenge starts are two digits. Keep index order in sync with verify.mjs.
+    // Original challenge entries remain here for unfinished challenges saved by earlier versions.
     const challengePuzzles = {
       4: [
         [11, 133, [["11", "×", "11"], ["11", "÷", "11"], ["11", "+", "1"], ["121", "+", "12"]]],
@@ -763,14 +767,17 @@
     const record = byId('history');
     const editorStatus = byId('editor-status');
     const feedback = byId('feedback');
-    const decks = new Map();
+    let generationWorker;
     const levelNames = new Map(levelButtons.map(button => [button.dataset.level, button.textContent]));
     const settingKey = 'sxgames.number-steps.';
     let order = readSetting('order') === 'ascending' ? 'ascending' : 'added';
-    let level = readSetting('level');
+    const savedLevel = readSetting('level');
+    let practiceLevel = levelNames.has(savedLevel) ? savedLevel : '4';
+    let level = practiceLevel;
     let puzzle, target, numbers, steps, operator, activeSlot, solved;
     let ranked = false;
     let practice;
+    let linkedCode;
     let elapsed = 0;
     let clockStarted = null;
 
@@ -782,28 +789,13 @@
       try { localStorage.setItem(settingKey + key, value); } catch { /* Storage may be disabled. */ }
     }
 
-    function puzzleId(level, index, bankVersion = 1) {
+    function legacyPuzzleId(level, index, bankVersion) {
       return (bankVersion === 2 ? 'NSC' : 'N') + level + String(index + 1).padStart(2, '0');
     }
 
-    function parsePuzzleId(text, allowLegacy = false) {
-      const code = text.normalize('NFKC').trim().toUpperCase();
-      const canonical = /^(N|NSC)([4-9])(\d{2})$/.exec(code);
-      const legacy = allowLegacy && /^([4-7])[-–](0[1-9]|1[0-2])$/.exec(code);
-      if (canonical) {
-        const [, prefix, level, position] = canonical;
-        const index = Number(position) - 1;
-        const bankVersion = prefix === 'NSC' ? 2 : 1;
-        const source = bankVersion === 2 ? challengePuzzles : puzzles;
-        if (source[level]?.[index]) return { level, index, code, bankVersion };
-      } else if (legacy) {
-        const [, level, position] = legacy;
-        const index = Number(position) - 1;
-        return { level, index, code: puzzleId(level, index), bankVersion: 1 };
-      }
-      if (!/^[A-Z0-9]{1,6}$/.test(code)) return null;
-      const slot = [...code].reduce((value, digit) => (value * 37 + parseInt(digit, 36) + 1) % 48, 0);
-      return { level: String(4 + Math.floor(slot / 12)), index: slot % 12, code, bankVersion: 1 };
+    function normalizeCode(text) {
+      const code = text.trim();
+      return /^[A-Za-z0-9]{1,6}$/.test(code) ? code.toUpperCase() : '';
     }
 
     function updateLocation(id) {
@@ -815,26 +807,71 @@
       }
     }
 
-    function startRound(nextLevel, index, options = {}) {
-      const bankVersion = options.bankVersion ?? 1;
-      const [start, end, route] = (bankVersion === 2 ? challengePuzzles : puzzles)[nextLevel][index];
-      level = nextLevel;
-      ranked = Boolean(options.ranked);
-      const id = puzzleId(level, index, bankVersion);
-      puzzle = { id, code: options.code || id, specified: Boolean(options.code), index, start, end, route, minimum: Number(level), bankVersion };
-      writeSetting('level', level);
-      difficulty.value = level;
-      for (const button of levelButtons) button.setAttribute('aria-pressed', String(button.dataset.level === level));
-      byId('level-name').textContent = levelNames.get(level);
-      byId('puzzle-id').textContent = ranked ? '—' : puzzle.code;
-      byId('round-mode').textContent = ranked ? '挑战模式' : options.code ? '指定题目' : '随机题目';
+    function renderLevelPicker() {
+      const selected = ranked ? level : practiceLevel;
+      difficulty.value = selected;
+      for (const button of levelButtons) button.setAttribute('aria-pressed', String(button.dataset.level === selected));
+    }
+
+    function selectPracticeLevel(nextLevel) {
+      practiceLevel = nextLevel;
+      writeSetting('level', nextLevel);
+      renderLevelPicker();
+    }
+
+    function renderRoundMode() {
+      const active = Boolean(puzzle);
+      byId('dashboard').hidden = !active;
+      byId('workspace').hidden = !active;
+      byId('practice-lobby').hidden = active;
+      byId('toggle-top').hidden = !active;
+      byId('round-mode').textContent = ranked ? '挑战模式' : '练习模式';
       byId('round-mode').classList.toggle('challenge-tag', ranked);
+      byId('levels').setAttribute('aria-label', ranked ? '挑战题最少步数' : '练习题最少步数');
+      byId('difficulty-label').textContent = ranked ? '挑战题最少步数' : '练习题最少步数';
       byId('new-puzzle').textContent = ranked ? '挑战新题' : '随机新题';
       byId('seed-button').disabled = ranked;
-      byId('share-button').disabled = ranked;
+      byId('share-button').disabled = !active || ranked;
+      byId('reference-button').disabled = !active;
+      renderLevelPicker();
+    }
+
+    function showPracticeLobby() {
+      puzzle = null;
+      ranked = false;
+      clockStarted = null;
+      byId('page-top').hidden = false;
+      byId('compact-round').hidden = true;
+      const toggle = byId('toggle-top');
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.textContent = '收起顶部';
+      byId('practice-lobby').textContent = linkedCode
+        ? '链接中的题号是 ' + linkedCode + '。点击「指定编号」生成练习题。'
+        : '选好步数后点击「随机新题」，也可以用「指定编号」生成练习题。';
+      renderRoundMode();
+    }
+
+    function startRound(nextLevel, index, options = {}) {
+      const generated = options.generated;
+      const bankVersion = generated ? 3 : options.bankVersion ?? 1;
+      const [start, end, route] = generated
+        ? [generated.start, generated.end, generated.route]
+        : (bankVersion === 2 ? challengePuzzles : puzzles)[nextLevel][index];
+      level = generated ? String(generated.minimum) : nextLevel;
+      ranked = Boolean(options.ranked);
+      const id = generated?.code ?? legacyPuzzleId(level, index, bankVersion);
+      puzzle = { id, code: id, specified: Boolean(options.specified), index, start, end, route, minimum: Number(level), bankVersion, generated };
+      if (!ranked) {
+        linkedCode = '';
+        if (generated) rememberPuzzle(generated);
+        if (!options.preservePracticeLevel) selectPracticeLevel(level);
+      }
+      renderRoundMode();
+      byId('level-name').textContent = levelNames.get(level);
+      byId('puzzle-id').textContent = ranked ? '—' : puzzle.code;
       byId('start').textContent = start;
       byId('target').textContent = end;
-      updateLocation(options.code || null);
+      updateLocation(options.specified ? id : null);
       resetRound();
       if (options.moves?.length) restoreChallenge(options.moves);
     }
@@ -858,20 +895,65 @@
       renderRound();
     }
 
-    function nextPuzzle(nextLevel = level) {
-      let deck = decks.get(nextLevel);
-      if (!deck?.length || (deck.length === 1 && deck[0].id === puzzle?.id)) {
-        deck = puzzles[nextLevel].map((_, index) => ({ index, id: puzzleId(nextLevel, index) }));
-        for (let index = deck.length - 1; index > 0; index--) {
-          const random = Math.floor(Math.random() * (index + 1));
-          [deck[index], deck[random]] = [deck[random], deck[index]];
+    const recentKey = 'generated-pairs.v1';
+    let recentPairs = [];
+    try {
+      const saved = JSON.parse(readSetting(recentKey));
+      if (Array.isArray(saved)) recentPairs = saved.filter(pair => typeof pair === 'string');
+    } catch { /* Generation still works without saved history. */ }
+
+    function rememberPuzzle({ start, end }) {
+      const key = start + ':' + end;
+      recentPairs = [...recentPairs.filter(pair => pair !== key), key].slice(-3000);
+      writeSetting(recentKey, JSON.stringify(recentPairs));
+    }
+
+    function requestPuzzle(nextLevel, code) {
+      if (generationWorker) return Promise.reject(new Error('正在生成题目，请稍候。'));
+      return new Promise((resolve, reject) => {
+        const factory = globalThis.createNumberStepsGenerator;
+        if (!factory) throw new Error('生成组件未加载，请刷新页面后再试。');
+        const codeSource = 'self.onmessage = (' + factory.toString() + ')().handleGeneration;';
+        const address = URL.createObjectURL(new Blob([codeSource], { type: 'text/javascript' }));
+        let worker;
+        try { worker = new Worker(address); }
+        finally { URL.revokeObjectURL(address); }
+        generationWorker = worker;
+        const random = byId('new-puzzle');
+        const seed = byId('seed-button');
+        const originalLabel = random.textContent;
+        random.textContent = '正在验证最少步数…';
+        random.disabled = true;
+        seed.disabled = true;
+        if (!puzzle) byId('practice-lobby').textContent = '正在生成题目并检查最少步数…';
+        function finish(error, generated) {
+          worker.terminate();
+          generationWorker = null;
+          random.textContent = originalLabel;
+          random.disabled = false;
+          seed.disabled = ranked;
+          if (error) {
+            if (!puzzle) showPracticeLobby();
+            reject(new Error(error));
+          } else resolve(generated);
         }
-        decks.set(nextLevel, deck);
+        worker.onmessage = ({ data }) => finish(data.error, data.puzzle);
+        worker.onerror = event => {
+          event.preventDefault();
+          finish('题目生成失败，请刷新页面后再试。');
+        };
+        worker.postMessage({ level: Number(nextLevel), code, recent: recentPairs });
+      });
+    }
+
+    async function nextPuzzle() {
+      try {
+        const generated = await requestPuzzle(practiceLevel);
+        startRound(practiceLevel, null, { generated });
+      } catch (error) {
+        if (puzzle) setFeedback(error.message);
+        else byId('practice-lobby').textContent = error.message;
       }
-      if (deck.at(-1).id === puzzle?.id) {
-        [deck[0], deck[deck.length - 1]] = [deck.at(-1), deck[0]];
-      }
-      startRound(nextLevel, deck.pop().index);
     }
 
     function resetRound() {
@@ -896,6 +978,7 @@
     }
 
     function renderTime() {
+      if (!puzzle) return;
       const running = clockStarted === null ? 0 : performance.now() - clockStarted;
       const milliseconds = ranked ? globalThis.NumberStepsRank.elapsed() : elapsed + running;
       const seconds = Math.floor(milliseconds / 1000);
@@ -994,7 +1077,8 @@
       swap.disabled = solved || !inputs.some(input => input.value !== '');
 
       let message = showRecent ? recent + ' 已加入数字库。' : '请选择' + (activeSlot === 0 ? '左' : '右') + '操作数。';
-      if (solved) message = '已得到目标数字。';
+      if (solved) message = ranked && steps.length !== puzzle.minimum
+        ? '挑战须以最少步数通关。请撤销或重做。' : '已得到目标数字。';
       else if (proposal?.error) message = proposal.error;
       else if (proposal) message = '按 Enter 确认当前算式。';
       else if (selected.every(value => typeof value === 'bigint')) message = '请选择一个运算符。';
@@ -1057,7 +1141,8 @@
       byId('count').textContent = steps.length + ' 步';
       byId('compact-round').textContent = puzzle.start + ' → ' + puzzle.end + ' · ' + steps.length + ' 步';
       undo.disabled = steps.length === 0 || (ranked && globalThis.NumberStepsRank.finished());
-      restart.disabled = ranked || (steps.length === 0 && clockStarted === null);
+      restart.disabled = (ranked && globalThis.NumberStepsRank.finished())
+        || (steps.length === 0 && clockStarted === null);
       renderTime();
       renderDraft();
     }
@@ -1067,7 +1152,7 @@
       startClock();
       inputs[activeSlot].value = value;
       if (!inputs[1 - activeSlot].value) activeSlot = 1 - activeSlot;
-      restart.disabled = ranked;
+      restart.disabled = false;
       if (!commitStep()) renderDraft();
     }
 
@@ -1079,7 +1164,7 @@
         activeSlot = 1;
         if (fromInput) inputs[1].focus();
       }
-      restart.disabled = ranked;
+      restart.disabled = false;
       if (!commitStep(fromInput)) renderDraft();
     }
 
@@ -1091,13 +1176,16 @@
       steps.push(proposal);
       numbers.set(String(value), value);
       solved = value === target;
-      if (solved) {
+      const minimum = puzzle.minimum;
+      const optimal = steps.length === minimum;
+      if (solved && (!ranked || optimal)) {
         stopClock();
         saveBest();
-        const minimum = puzzle.minimum;
-        setFeedback(steps.length === minimum
+        setFeedback(optimal
           ? '最优通关！你用 ' + minimum + ' 步得到目标数字。'
-          : '已用 ' + steps.length + ' 步得到目标。本题最少 ' + minimum + ' 步，可撤销或重做。', true);
+          : '通关！已用 ' + steps.length + ' 步得到目标，本题最少 ' + minimum + ' 步。', true);
+      } else if (solved) {
+        setFeedback('已到达目标。挑战需要恰好 ' + minimum + ' 步，请撤销或重做。');
       } else {
         if (chain.checked) setDraft(String(value), '', null, 1);
         else setDraft();
@@ -1105,13 +1193,12 @@
       }
       if (ranked) {
         const moves = steps.map(step => [String(step.a), step.op, String(step.b)]);
-        if (solved && (steps.length === puzzle.minimum || globalThis.NumberStepsRank.assisted())) {
+        if (solved && optimal) {
           byId('puzzle-id').textContent = puzzle.code;
           byId('share-button').disabled = false;
           globalThis.NumberStepsRank.complete(moves, puzzle.code);
         } else {
           globalThis.NumberStepsRank.saveMoves(moves);
-          if (solved) setFeedback('已到达目标。撤销一步可继续找最优路线，计时仍在继续。');
         }
       }
       renderRound();
@@ -1150,7 +1237,7 @@
       function onTyped(event) {
         if (event.isComposing || solved) return;
         startClock();
-        restart.disabled = ranked;
+        restart.disabled = false;
         const operand = getOperand(input);
         const key = String(operand);
         const canExtend = operand !== null && operand !== undefined
@@ -1191,22 +1278,25 @@
     });
     undo.addEventListener('click', event => undoStep(event.detail === 0));
     restart.addEventListener('click', event => {
-      if (ranked) return;
+      if (restart.disabled) return;
       resetRound();
-      setFeedback('已重做本题。');
+      if (ranked) {
+        globalThis.NumberStepsRank.saveMoves([]);
+        setFeedback('已重做本题，挑战继续计时。');
+      } else setFeedback('已重做本题。');
       if (event.detail === 0) inputs[0].focus();
     });
 
     byId('new-puzzle').addEventListener('click', () => ranked ? globalThis.NumberStepsRank.newRound(level) : nextPuzzle());
     for (const button of levelButtons) {
       button.addEventListener('click', () => {
-        if (button.dataset.level === level) return;
-        if (ranked) globalThis.NumberStepsRank.open(button.dataset.level);
-        else nextPuzzle(button.dataset.level);
+        if (ranked) {
+          if (button.dataset.level !== level) globalThis.NumberStepsRank.open(button.dataset.level);
+        } else selectPracticeLevel(button.dataset.level);
       });
     }
     difficulty.addEventListener('change', () => {
-      if (!ranked) nextPuzzle(difficulty.value);
+      if (!ranked) selectPracticeLevel(difficulty.value);
       else {
         const selected = difficulty.value;
         difficulty.value = level;
@@ -1230,23 +1320,35 @@
       seedInput.removeAttribute('aria-invalid');
     }
     byId('seed-button').addEventListener('click', () => {
-      seedInput.value = '';
+      seedInput.value = linkedCode;
       clearSeedError();
       byId('seed').showModal();
       seedInput.focus();
     });
     seedInput.addEventListener('input', clearSeedError);
-    byId('seed-form').addEventListener('submit', event => {
+    byId('seed-form').addEventListener('submit', async event => {
       event.preventDefault();
-      const match = parsePuzzleId(seedInput.value);
-      if (!match) {
+      const code = normalizeCode(seedInput.value);
+      if (!code) {
         seedInput.setAttribute('aria-invalid', 'true');
-        seedError.textContent = '题号须为 1 至 6 位英文字母或数字，例如 N606。';
+        seedError.textContent = '题号须为 1 至 6 位英文字母或数字，例如 3BA56S。';
         seedError.hidden = false;
         return;
       }
-      byId('seed').close();
-      startRound(match.level, match.index, { code: match.code, bankVersion: match.bankVersion });
+      const submit = byId('seed-form').querySelector('[type="submit"]');
+      submit.disabled = true;
+      submit.textContent = '正在生成…';
+      try {
+        const generated = await requestPuzzle(practiceLevel, code);
+        byId('seed').close();
+        startRound(null, null, { generated, specified: true });
+      } catch (error) {
+        seedError.textContent = error.message;
+        seedError.hidden = false;
+      } finally {
+        submit.textContent = '打开题目';
+        submit.disabled = false;
+      }
     });
 
     const shareUrl = byId('share-url');
@@ -1316,7 +1418,7 @@
 
     const shortcutOperators = new Map([['+', '+'], ['-', '−'], ['−', '−'], ['*', '×'], ['×', '×'], ['/', '÷'], ['÷', '÷']]);
     document.addEventListener('keydown', event => {
-      if (event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;
+      if (!puzzle || event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;
       if (event.altKey || event.metaKey) return;
       const onOperand = inputs.includes(event.target);
       const onSelect = event.target instanceof HTMLSelectElement;
@@ -1336,28 +1438,33 @@
     });
 
     chain.checked = readSetting('chain') === 'on';
-    const requestedId = new URL(location.href).searchParams.get('p');
-    const requested = requestedId ? parsePuzzleId(requestedId, true) : null;
-    if (requested) startRound(requested.level, requested.index, { code: requested.code, bankVersion: requested.bankVersion });
-    else nextPuzzle(levelNames.has(level) ? level : '4');
+    linkedCode = normalizeCode(new URL(location.href).searchParams.get('p') ?? '');
+    showPracticeLobby();
     globalThis.NumberStepsGame = {
-      level: () => level,
-      challengeSize: level => challengePuzzles[level].length,
-      enter(nextLevel, index, moves, bankVersion) {
-        if (!ranked) {
+      level: () => ranked ? level : practiceLevel,
+      generate: level => requestPuzzle(level),
+      enter(nextLevel, index, moves, bankVersion, generated) {
+        if (!ranked && puzzle) {
           practice = {
             puzzle, level, numbers, steps, operator, activeSlot, solved,
             draft: inputs.map(input => input.value), elapsed, clockStarted, feedback: feedback.textContent
           };
         }
-        startRound(nextLevel, index, { ranked: true, moves, bankVersion });
+        if (generated) rememberPuzzle(generated);
+        startRound(nextLevel, index, { ranked: true, moves, bankVersion, generated });
       },
       leave() {
-        if (!practice) return nextPuzzle();
+        if (!practice) {
+          updateLocation(linkedCode);
+          showPracticeLobby();
+          return;
+        }
         const original = practice;
         practice = null;
         startRound(original.level, original.puzzle.index, {
-          code: original.puzzle.specified ? original.puzzle.code : null, bankVersion: original.puzzle.bankVersion
+          generated: original.puzzle.generated,
+          specified: original.puzzle.specified,
+          bankVersion: original.puzzle.bankVersion, preservePracticeLevel: true
         });
         ({ puzzle, level, numbers, steps, solved, elapsed, clockStarted } = original);
         setDraft(...original.draft, original.operator, original.activeSlot);

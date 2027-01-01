@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.95.0';
-import { hasPuzzle, levels, metrics, validRoute } from './verify.mjs';
+import { hasPuzzle, levels, metrics, validRoute, validSeedRoute } from './verify.mjs';
+import { levelForId, normalizePuzzleId } from './generator.mjs';
 
 const url = Deno.env.get('SUPABASE_URL')!;
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
@@ -113,22 +114,29 @@ async function signIn(request: Request, value: unknown, password: unknown) {
 
 function validateEvent(raw: any, userId: string, now: number) {
   const bank = raw?.bank ?? 1;
+  const seeded = raw?.seed !== undefined;
+  const seed = normalizePuzzleId(raw?.seed);
+  const validPuzzle = seeded
+    ? bank === 2 && seed && levelForId(seed) === raw?.level
+    : Number.isInteger(raw?.index) && hasPuzzle(raw?.level, raw?.index, bank);
   if (!raw || typeof raw.id !== 'string' || !validUuid.test(raw.id)
     || typeof raw.device !== 'string' || !validUuid.test(raw.device)
     || !Number.isInteger(raw.seq) || raw.seq < 1 || raw.seq > 2147483647
-    || !levels.has(raw.level) || !Number.isInteger(raw.index) || !hasPuzzle(raw.level, raw.index, bank)
+    || !levels.has(raw.level) || !validPuzzle
     || !Number.isSafeInteger(raw.started) || !Number.isSafeInteger(raw.ended)
     || raw.started < 1577836800000 || raw.ended < raw.started || raw.ended > now + 300_000
     || !['solved', 'abandoned'].includes(raw.outcome)) {
     throw new RequestError('挑战记录格式不正确。');
   }
   const elapsed = raw.ended - raw.started;
-  if (raw.outcome === 'solved' && (elapsed < 1 || !validRoute(raw.level, raw.index, raw.moves, bank))) {
-    throw new RequestError('作答未通过最优解核验。');
+  if (raw.outcome === 'solved') {
+    const optimal = seeded ? validSeedRoute(raw.level, seed, raw.moves)
+      : validRoute(raw.level, raw.index, raw.moves, bank);
+    if (elapsed < 1 || !optimal) throw new RequestError('作答未通过最优解核验。');
   }
   return {
-    id: raw.id, user_id: userId, device_id: raw.device, sequence: raw.seq, level: raw.level, puzzle_index: raw.index,
-    bank_version: bank,
+    id: raw.id, user_id: userId, device_id: raw.device, sequence: raw.seq, level: raw.level,
+    puzzle_index: seeded ? null : raw.index, puzzle_seed: seeded ? seed : null, bank_version: bank,
     started_at: new Date(raw.started).toISOString(), finished_at: new Date(raw.ended).toISOString(), elapsed_ms: elapsed,
     outcome: raw.outcome
   };

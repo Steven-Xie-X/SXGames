@@ -1,3 +1,6 @@
+import { firstMatchingPair, levelForId, normalizePuzzleId } from './generator.mjs';
+import { hasOptimalDistance } from './distances.mjs';
+
 // Version 1 continues to validate the previous ranked and offline attempts.
 const legacyBank = {
   "4": [
@@ -227,7 +230,17 @@ export function hasPuzzle(level, index, version) {
 }
 
 export function validRoute(level, index, moves, version = 1) {
-  const puzzle = getPuzzle(level, index, version);
+  return checkRoute(level, getPuzzle(level, index, version), moves);
+}
+
+export function validSeedRoute(level, value, moves) {
+  const seed = normalizePuzzleId(value);
+  if (!seed || levelForId(seed) !== level) return false;
+  const puzzle = firstMatchingPair(seed, hasOptimalDistance);
+  return checkRoute(level, [puzzle.start, puzzle.target], moves);
+}
+
+function checkRoute(level, puzzle, moves) {
   if (!puzzle || !Array.isArray(moves) || moves.length !== level) return false;
   const [start, finish] = puzzle.map(BigInt);
   const numbers = new Map([[String(start), start]]);
