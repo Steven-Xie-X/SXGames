@@ -212,6 +212,14 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
     return cost !== undefined && cost + (start === 1 ? 1 : 2) <= minimum;
   }
 
+  function hasOptimalSmallAdjustment(start, target, minimum) {
+    const difference = Math.abs(target - start);
+    if (difference === 0 || difference > 50) return false;
+    // The caller has verified the minimum for the target. If a final add or
+    // subtract reaches it, the difference must take exactly one fewer step.
+    return solveCandidates(start, [difference], minimum - 1).has(difference);
+  }
+
   function hasEasyRoute(start, target, minimum) {
     if (hasDirectAdjustment(start, target, minimum)) return true;
     for (const kit of shortcutKits) {
@@ -224,7 +232,7 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
       if (adjustment && helpers.includes(adjustment) && budget >= 2) return true;
       if (helpers.includes(target) || hasRunningValueRoute(helpers, target, budget)) return true;
     }
-    return false;
+    return hasOptimalSmallAdjustment(start, target, minimum);
   }
 
   function hasRunningValueRoute(helpers, target, budget) {
