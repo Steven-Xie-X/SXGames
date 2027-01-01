@@ -192,7 +192,28 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
   // counting up from one, and slight changes to the given number.
   const shortcutKits = [[], [1], [1, 2], [1, 2, 3], [1, 2, 4], [1, 2, 4, 8]];
 
+  // Small adjustments are easy in either direction. Build the difference
+  // from one by increments, doubling, or squaring, and then add or subtract it.
+  const adjustmentLimit = 16;
+  const adjustmentCost = new Map([[1, 0]]);
+  const adjustments = [1];
+  for (const value of adjustments) {
+    for (const next of [value + 1, value * 2, value * value]) {
+      if (next <= adjustmentLimit && !adjustmentCost.has(next)) {
+        adjustmentCost.set(next, adjustmentCost.get(value) + 1);
+        adjustments.push(next);
+      }
+    }
+  }
+
+  function hasDirectAdjustment(start, target, minimum) {
+    const cost = adjustmentCost.get(Math.abs(target - start));
+    // Creating one costs a step unless it is already the starting number.
+    return cost !== undefined && cost + (start === 1 ? 1 : 2) <= minimum;
+  }
+
   function hasEasyRoute(start, target, minimum) {
+    if (hasDirectAdjustment(start, target, minimum)) return true;
     for (const kit of shortcutKits) {
       const helpers = [...new Set([start, ...kit])];
       const budget = minimum - (helpers.length - 1);
@@ -250,8 +271,9 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
       const recent = new Set(data.recent);
       for (let attempt = 0; ; attempt++) {
         const puzzle = generateNumberPuzzle(randomPuzzleId(data.level));
-        if (data.challenge && hasEasyRoute(puzzle.start, puzzle.end, puzzle.minimum)) continue;
-        if (!recent.has(puzzle.start + ':' + puzzle.end) || attempt >= 7) {
+        const { start, end, minimum } = puzzle;
+        if (data.challenge ? hasEasyRoute(start, end, minimum) : hasDirectAdjustment(start, end, minimum)) continue;
+        if (!recent.has(start + ':' + end) || attempt >= 7) {
           self.postMessage({ puzzle });
           return;
         }
@@ -261,5 +283,5 @@ globalThis.createNumberStepsGenerator = function createNumberStepsGenerator() {
     }
   }
 
-  return { normalizePuzzleId, levelForId, randomPuzzleId, seededPuzzleRandom, startsByLevel, higherTargets, candidatePairs, solveCandidates, firstMatchingPair, generateNumberPuzzle, hasEasyRoute, handleGeneration };
+  return { normalizePuzzleId, levelForId, randomPuzzleId, seededPuzzleRandom, startsByLevel, higherTargets, candidatePairs, solveCandidates, firstMatchingPair, generateNumberPuzzle, hasDirectAdjustment, hasEasyRoute, handleGeneration };
 };

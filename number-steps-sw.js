@@ -1,5 +1,5 @@
-const cacheName = 'sxgames-number-steps-v5';
-const urls = ['NumberSteps.html', 'number-steps-online.js?v=5', 'supabase-client.js', 'supabase/functions/number-steps-api/generator-core.js?v=5']
+const cacheName = 'sxgames-number-steps-v6';
+const urls = ['NumberSteps.html', 'number-steps-online.js?v=6', 'supabase-client.js', 'supabase/functions/number-steps-api/generator-core.js?v=6']
   .map(path => new URL(path, self.registration.scope).href);
 const ownedPages = new Set(urls);
 

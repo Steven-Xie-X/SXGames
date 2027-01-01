@@ -182,6 +182,11 @@
   }
 
   function enter(run) {
+    if (game.hasChallengeShortcut(run)) {
+      open(String(run.level));
+      openStatus('这道旧题有明显捷径，请开始一局新挑战。');
+      return;
+    }
     current = run;
     if (ranking.open) ranking.close();
     if (finish.open) finish.close();
@@ -196,7 +201,12 @@
   async function newRound(level) {
     if (generating) return;
     const previous = saved(level);
-    if (previous && !confirm('已有未完成的这一档挑战。放弃本题并开始新题？这会中断本档连续成绩。')) return;
+    if (previous) {
+      const prompt = game.hasChallengeShortcut(previous)
+        ? '本档的旧题已不符合挑战筛选条件。放弃旧题并开始新题？这会中断本档连续成绩。'
+        : '已有未完成的这一档挑战。放弃本题并开始新题？这会中断本档连续成绩。';
+      if (!confirm(prompt)) return;
+    }
     generating = true;
     openStatus('正在筛选挑战题并验证最少步数…');
     let puzzle;
