@@ -3,223 +3,420 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ecf5ef">
+  <meta name="theme-color" content="#edf3fa">
   <meta name="description" content="用四则运算扩充数字库，找出从起始数字到目标数字的最短路线。">
   <title>数字阶梯 · SXGames</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #eff6f1;
-      --paper: #fff;
-      --surface: #f2f8f5;
-      --line: #cbded4;
-      --ink: #153831;
-      --muted: #45645d;
-      --teal: #176c5e;
-      --deep-teal: #10574c;
-      --mint: #e0f2e9;
-      --error: #a1253b;
-      --shadow: 0 12px 32px #245a4211;
+      --bg: #edf3fa;
+      --panel: #fff;
+      --surface: #f4f7fc;
+      --line: #d2ddec;
+      --ink: #192f4c;
+      --muted: #516781;
+      --blue: #285c9d;
+      --blue-deep: #1e487e;
+      --blue-soft: #e6effd;
+      --gold: #81511c;
+      --gold-soft: #fff5e2;
+      --gold-line: #e8c99c;
+      --green: #1b654f;
+      --green-soft: #e7f5ee;
+      --error: #a32c44;
+      --shadow: 0 12px 32px #243d5a12;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       color: var(--ink);
-      background: radial-gradient(ellipse at 4% 0%, #dceee4 0, transparent 53%),
-                  radial-gradient(ellipse at 100% 70%, #ddecef 0, transparent 52%), var(--bg);
+      background: radial-gradient(ellipse at 8% 0%, #dce9f9 0, transparent 52%),
+                  radial-gradient(ellipse at 100% 75%, #e8e9f8 0, transparent 53%), var(--bg);
       font: 15px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     }
-    :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
-    h1, h2, p, dl, dd, fieldset { margin: 0; }
-    h1 { font-size: clamp(38px, 6vw, 58px); line-height: 1.16; letter-spacing: .035em; }
-    h2 { font-size: 21px; line-height: 1.3; }
-    button, select, a { color: inherit; font: inherit; }
+    a, button, input, select { color: inherit; }
+    button, input, select { font: inherit; }
     button, select { cursor: pointer; }
-    button:disabled { cursor: default; opacity: .5; }
-    .shell { width: min(1050px, 100% - 48px); margin: auto; padding: 14px 0 42px; }
-    .page-nav, .section-head, .controls, .dialog-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .back, .secondary, .primary, select {
-      min-height: 42px; padding: 6px 13px; border: 1px solid var(--line);
-      border-radius: 9px; background: var(--surface); font-weight: 700;
-    }
-    .back { display: inline-flex; align-items: center; gap: 8px; background: #ffffffb5; text-decoration: none; }
-    .back:hover, .secondary:hover:not(:disabled), select:hover { border-color: var(--teal); color: var(--deep-teal); }
-    .primary { border-color: var(--teal); color: white; background: var(--teal); }
-    .primary:hover:not(:disabled) { background: var(--deep-teal); }
-    .hero { text-align: center; padding: 18px 0 21px; }
-    .intro { margin-top: 8px; color: var(--muted); }
-    .controls { justify-content: center; flex-wrap: wrap; margin-top: 16px; }
-    .controls label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 700; }
-    .controls select { min-width: 92px; color: var(--ink); background: var(--paper); }
-    .dashboard {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; margin-bottom: 16px;
-      padding: 12px 4px; border: 1px solid var(--line); border-radius: 14px;
-      background: #ffffffdb; box-shadow: var(--shadow); text-align: center;
-    }
-    .metric { display: grid; align-content: center; gap: 3px; min-width: 0; padding: 3px 6px; color: var(--muted); font-size: 13px; }
+    button:disabled { cursor: default; opacity: .48; }
+    button, a { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    h1, h2, p, dl, dd, fieldset { margin: 0; }
+    h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.16; letter-spacing: .035em; }
+    h2 { font-size: 21px; line-height: 1.3; }
+    .shell { width: min(1300px, 100% - 56px); margin: auto; padding: 12px 0 48px; }
+    html:fullscreen .shell, html.expanded .shell { width: calc(100% - 24px); }
+    .page-nav, .topbar-left, .topbar-right, .main-actions, .actions { display: flex; align-items: center; gap: 10px; }
+    .page-nav { justify-content: space-between; margin-bottom: 14px; }
+    .back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 13px; background: #ffffff80; text-decoration: none; }
+    .back:hover { color: var(--blue); }
+    .home-icon { font: 25px/.85 system-ui, sans-serif; }
+    .top-toggle { min-height: 37px !important; white-space: nowrap; }
+    .compact-round { color: var(--muted); font-size: 13px; font-weight: 700; text-align: center; }
+    .topbar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: start; gap: 10px; }
+    .topbar-right { justify-self: end; }
+    .icon-button { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1px solid var(--line); border-radius: 17px; background: #ffffffad; }
+    .icon-button:hover { border-color: var(--blue); color: var(--blue-deep); }
+    .icon-button svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-button.answer-trigger { color: var(--gold); }
+    .settings-icon { font: 26px/1 "Segoe UI Symbol", system-ui, sans-serif; }
+    .title-center { text-align: center; }
+    .subtitle { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; letter-spacing: .16em; }
+    .main-actions { justify-content: center; margin: 10px 0 12px; }
+    .main-actions button { flex: 0 1 185px; min-height: 48px; border-radius: 12px; }
+    .main-actions .specify { border-color: #c3d6ed; background: #e5eefb; color: var(--blue-deep); }
+    .hero { display: grid; justify-items: center; gap: 8px; padding-bottom: 17px; text-align: center; }
+    .intro { max-width: 43em; color: var(--muted); }
+    .palette { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .pair { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-size: 13px; }
+    .pair b { min-width: 17px; color: var(--blue); font-size: 14px; text-align: center; line-height: 1; }
+    .dashboard { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; row-gap: 8px; margin: 0 0 15px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 14px; background: #ffffffdb; box-shadow: var(--shadow); }
+    .metric { display: flex; justify-content: center; align-items: baseline; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
     .metric + .metric { border-inline-start: 1px solid var(--line); }
-    .metric dd { color: var(--ink); font-size: clamp(28px, 5vw, 38px); font-weight: 800; line-height: 1.18; }
-    .metric .target { color: var(--teal); }
-    .workspace { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .panel { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
+    .metric dd { color: var(--ink); font-size: 18px; font-weight: 800; }
+    .metric .target-total { color: var(--gold); }
+    .round-info { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: -3px 0 12px; text-align: center; }
+    .round-mode { border-radius: 6px; background: var(--blue-soft); color: var(--blue-deep); padding: 3px 8px; font-weight: 750; }
+    .level-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+    .level-switch button { min-width: 48px; min-height: 32px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 13px; }
+    .level-switch button:hover { color: var(--blue-deep); }
+    .level-switch button[aria-pressed="true"] { background: var(--blue); color: #fff; font-weight: 750; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
+    .play { display: grid; gap: 14px; min-width: 0; }
+    .panel { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: var(--shadow); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
     .note, .status { color: var(--muted); font-size: 13px; }
-    .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .number, .operation, .operand {
-      min-width: 50px; min-height: 46px; padding: 5px 11px; border: 1px solid var(--line);
-      border-radius: 8px; background: var(--surface); font-size: 18px; font-weight: 750;
-      max-width: 100%; overflow-wrap: anywhere;
+    .primary, .secondary { min-height: 42px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted); font-weight: 750; }
+    .secondary:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-deep); }
+    .primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .primary:hover:not(:disabled) { background: var(--blue-deep); }
+    .new-game { box-shadow: 0 4px 12px #285c9d24; }
+    .equation-tray {
+      display: grid; grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr) 42px minmax(0, 1fr); gap: 8px; align-items: center;
+      margin-top: 14px; padding: 13px; border: 1px solid var(--line); border-radius: 12px;
+      background: radial-gradient(circle, #c4d6ed9c 1px, transparent 1.4px) 0 0 / 15px 15px, #edf3fb;
     }
-    .number:hover:not(:disabled), .operation:hover:not(:disabled), .operand:hover:not(:disabled) { border-color: var(--teal); }
-    .number[aria-pressed="true"], .operand[aria-pressed="true"] {
-      border-color: var(--teal); color: var(--deep-teal); background: var(--mint);
+    .equation-card {
+      display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-width: 0;
+      min-height: clamp(104px, 12vw, 160px); padding: 12px 9px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--panel); box-shadow: 0 3px 10px #26416512; text-align: center;
     }
-    .operation[aria-pressed="true"] { border-color: var(--teal); color: white; background: var(--teal); }
-    .builder { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
-    .operators { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .equation {
-      display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1.2fr);
-      gap: 5px; align-items: center; margin-top: 14px; padding: 10px;
-      border: 1px solid var(--line); border-radius: 11px; background: var(--surface);
-      text-align: center; color: var(--teal); font-size: 18px; font-weight: 800;
+    .equation-card .field-label { color: var(--muted); font-size: 12px; font-weight: 750; }
+    .equation-card.active, .equation-card:focus-within { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue), 0 3px 10px #26416512; }
+    .equation-card.active .field-label { color: var(--blue-deep); }
+    .operand, .result {
+      align-self: center; min-width: 0; width: 100%; border: 0; padding: 4px 1px; background: transparent;
+      text-align: center; color: var(--ink); font-size: clamp(24px, 4.5vw, 52px); line-height: 1.1; font-weight: 800;
     }
-    .operand { min-width: 0; width: 100%; background: var(--paper); color: var(--ink); }
-    .operand:empty { color: var(--muted); }
-    .operand:empty::before { content: "—"; }
-    .result { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .actions .primary { flex: 1 0 auto; }
-    .status { margin-top: 10px; min-height: 2em; }
-    .status.success { color: var(--deep-teal); font-weight: 750; }
-    .status.error, .result.invalid { color: var(--error); }
-    .count { color: var(--teal); font-size: 14px; font-weight: 750; white-space: nowrap; }
-    .history {
-      list-style: none; display: grid; gap: 7px; padding: 0; margin: 13px 0 0;
-      font-size: 15px;
+    .operand:placeholder-shown { font-size: clamp(13px, 2vw, 17px); min-height: 37px; }
+    .operand::placeholder { color: var(--muted); opacity: 1; }
+    .operand:focus-visible { outline-offset: 1px; border-radius: 4px; }
+    .equation-card.is-long .operand, .equation-card.is-long .result { font-size: clamp(13px, 2.4vw, 25px); }
+    .result { overflow-wrap: anywhere; color: var(--gold); }
+    .result-card { background: var(--gold-soft); border-color: var(--gold-line); }
+    .result-card .field-label { color: var(--gold); }
+    .result-card.hit { background: var(--green-soft); border-color: #8bc5ab; }
+    .result-card.hit :is(.result, .field-label) { color: var(--green); }
+    .result-card.invalid :is(.result, .field-label) { color: var(--error); }
+    .equation-sign { color: var(--blue-deep); text-align: center; font-size: clamp(24px, 4vw, 36px); font-weight: 750; }
+    .equation-sign.unset { color: var(--muted); }
+    .editor-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; }
+    .operators, .edit-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .operation { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 5px; min-width: 66px; min-height: 43px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--blue-deep); }
+    .operation b { font-size: 23px; font-weight: 750; line-height: 1; }
+    .operation span { font-size: 12px; font-weight: 700; }
+    .operation:hover:not(:disabled), .bank-tile:hover:not(:disabled) { border-color: var(--blue); }
+    .operation[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .edit-actions .secondary { padding-inline: 9px; }
+    .commit-row { display: flex; align-items: center; gap: 8px 14px; margin-top: 14px; }
+    .commit-row .primary { flex: 0 0 auto; min-width: 130px; }
+    .editor-status { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .editor-status.error { color: var(--error); }
+    .to-bank { display: none; }
+    .bank-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .bank-tools select { max-width: 100%; min-height: 36px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 13px; }
+    .bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 9px; margin-top: 12px; }
+    .bank-tile {
+      display: flex; align-items: center; justify-content: center; position: relative; min-width: 0;
+      min-height: 54px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+      font-size: 20px; font-weight: 750; overflow-wrap: anywhere;
     }
-    .history li {
-      display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start;
-      padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px;
-      background: var(--surface); overflow-wrap: anywhere;
-    }
-    .history li.reached { border-color: var(--teal); background: var(--mint); }
-    .step-index { color: var(--muted); text-align: center; font-size: 13px; }
-    .step-formula { font-weight: 700; }
-    .empty { margin-top: 13px; padding: 18px 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface); text-align: center; }
+    .bank-tile.is-start { background: #edf4ff; }
+    .bank-tile.is-latest { border-color: var(--gold-line); background: var(--gold-soft); color: var(--gold); }
+    .bank-tile[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-deep); box-shadow: inset 0 0 0 1px var(--blue); }
+    .bank-tile.is-long { font-size: 13px; }
+    .bank-tile[data-slot]:not([data-slot=""]) { padding-top: 20px; }
+    .bank-tile[data-slot]:not([data-slot=""])::before { content: attr(data-slot); position: absolute; top: 3px; left: 6px; color: var(--blue-deep); font-size: 10px; line-height: 1.25; }
+    .sidebar { position: sticky; top: 14px; }
+    .count { color: var(--blue-deep); font-size: 16px; font-weight: 800; }
+    .sidebar .status { margin-top: 11px; padding: 9px 10px; border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
+    .sidebar .status.solved { background: var(--green-soft); color: var(--green); font-weight: 750; }
+    .history { display: grid; gap: 6px; max-height: min(400px, 48vh); margin: 12px 0 16px; padding: 0; overflow-y: auto; list-style: none; }
     .history:empty { display: none; }
-    .reference { margin-top: 14px; width: 100%; }
-    .dashboard, .equation, .number, .history { font-variant-numeric: tabular-nums; }
-    dialog {
-      width: min(500px, 100% - 28px); max-height: calc(100% - 28px); padding: 19px;
-      color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+    .history li { display: grid; grid-template-columns: 23px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-height: 42px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); overflow-wrap: anywhere; }
+    .history li.reached { border-color: #8bc5ab; background: var(--green-soft); }
+    .step-index { text-align: center; color: var(--muted); font-size: 12px; }
+    .step-formula { padding-block: 3px; color: var(--ink); font-size: 14px; font-weight: 700; }
+    .reuse { min-height: 32px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--blue-deep); font-size: 12px; font-weight: 750; }
+    .reuse:hover { border-color: var(--blue); }
+    .sidebar .actions { margin-top: 14px; gap: 8px; }
+    .sidebar .actions button { flex: 1; min-width: 0; padding-inline: 5px; }
+    .dashboard, .equation-tray, .bank-grid, .history, .compact-round { font-variant-numeric: tabular-nums; }
+    .utility-dialog { width: min(460px, calc(100% - 26px)); max-height: calc(100dvh - 26px); padding: 0; color: var(--ink); }
+    .answer-dialog { width: min(580px, calc(100% - 26px)); }
+    .utility-dialog::backdrop { background: #172c4869; }
+    .dialog-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .dialog-head form { margin: 0; }
+    .utility-body { display: grid; gap: 12px; padding: 17px 18px 20px; }
+    .utility-body ol:not(.history) { margin: 0; padding-inline-start: 1.45em; }
+    .utility-body li + li { margin-top: 4px; }
+    .utility-body .history { margin: 0; }
+    .utility-body .history li { grid-template-columns: 23px minmax(0, 1fr); margin-top: 0; }
+    .utility-input { width: 100%; min-height: 42px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .setting-row + .setting-row { border-top: 1px solid var(--line); padding-top: 12px; }
+    .setting-row select { width: auto; min-width: 100px; }
+    .setting-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--blue); }
+    .key-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: baseline; }
+    kbd { padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font: 12px ui-monospace, Consolas, monospace; white-space: nowrap; }
+    .form-error { color: var(--error); font-size: 13px; overflow-wrap: anywhere; }
+    @media (max-width: 1020px) {
+      .shell { width: calc(100% - 36px); }
+      .workspace { grid-template-columns: minmax(0, 1fr) 254px; gap: 12px; }
+      .panel:not(dialog) { padding: 14px; }
+      .dashboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .metric:nth-child(5) { border-inline-start: 0; }
     }
-    dialog::backdrop { background: #122e2a69; }
-    dialog ol:not(.history) { margin: 12px 0 0; padding-inline-start: 25px; }
-    dialog li + li { margin-top: 3px; }
-    .dialog-note { margin-top: 12px; color: var(--muted); }
-    @media (max-width: 660px) {
-      .shell { width: calc(100% - 28px); padding-bottom: 26px; }
-      .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      .hero { padding-top: 15px; }
-      .panel { padding: 14px; }
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 26px); padding-top: 16px; }
+      .hero { gap: 12px; padding-bottom: 16px; }
+      .topbar-left, .topbar-right { gap: 5px; }
+      .icon-button { width: 39px; height: 41px; border-radius: 11px; }
+      .icon-button svg { width: 19px; height: 19px; }
+      .settings-icon { font-size: 22px; }
+      .page-nav { margin-bottom: 10px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { position: static; }
+    }
+    @media (max-width: 540px) {
+      .topbar { gap: 5px; }
+      h1 { font-size: clamp(22px, 7vw, 32px); }
+      .subtitle { letter-spacing: .025em; font-size: 9px; }
+      .icon-button { width: 33px; height: 36px; }
+      .main-actions button { flex-basis: 132px; min-height: 42px; }
+      .metric { flex-direction: column; align-items: center; gap: 0; }
+      .equation-tray { grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr) 15px minmax(0, 1fr); gap: 3px; padding: 6px; }
+      .equation-card { gap: 3px; min-height: 88px; padding: 7px 4px; }
+      .operation { min-width: 53px; min-height: 44px; }
+      .operand { font-size: clamp(24px, 7vw, 36px); }
+      .operand:placeholder-shown { font-size: 16px; }
+      .commit-row { flex-wrap: wrap; }
+      .commit-row .primary { min-height: 44px; }
+      .bank-grid { grid-template-columns: repeat(auto-fill, minmax(61px, 1fr)); gap: 7px; }
+      .bank-tile { min-height: 48px; }
+      .to-bank { display: inline-block; color: var(--blue-deep); font-size: 13px; }
+      .compact-round { font-size: 12px; }
+    }
+    @media (max-width: 435px) {
+      .topbar { grid-template-columns: 1fr 1fr; }
+      .title-center { grid-area: 2 / 1 / 3 / 3; }
     }
   </style>
 </head>
 <body>
   <main class="shell">
     <nav class="page-nav" aria-label="页面导航">
-      <a class="back" href="./index.html"><span aria-hidden="true">⌂</span> 返回首页</a>
-      <button class="secondary" id="rules-button" type="button">游戏规则</button>
+      <a class="back" href="./index.html"><span class="home-icon" aria-hidden="true">⌂</span>返回首页</a>
+      <span class="compact-round" id="compact-round" hidden></span>
+      <button class="secondary top-toggle" id="toggle-top" type="button" aria-expanded="true" aria-controls="page-top">收起顶部</button>
     </nav>
 
-    <header class="hero">
-      <h1>数字阶梯</h1>
-      <p class="intro">从一个数字出发，用尽可能少的运算得到目标数字。</p>
-      <div class="controls">
-        <label for="difficulty">难度
-          <select id="difficulty">
-            <option value="4">入门</option>
-            <option value="5">进阶</option>
-            <option value="6">高阶</option>
-            <option value="7">专家</option>
-          </select>
-        </label>
-        <button class="primary" id="new-puzzle" type="button">换一题</button>
-      </div>
-    </header>
+    <div id="page-top">
+      <header>
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="icon-button" id="settings-button" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings"><span class="settings-icon" aria-hidden="true">⚙︎</span></button>
+            <button class="icon-button" id="rules-button" type="button" aria-label="游戏规则" title="游戏规则" aria-haspopup="dialog" aria-controls="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></svg></button>
+            <button class="icon-button" id="fullscreen" type="button" aria-label="全屏" title="全屏" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+          </div>
+          <div class="title-center"><h1>数字阶梯</h1><span class="subtitle">NUMBER STEPS · 运算推理</span></div>
+          <div class="topbar-right">
+            <button class="icon-button" id="share-button" type="button" aria-label="分享本题" title="分享本题" aria-haspopup="dialog" aria-controls="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-7 1-2 2a4 4 0 0 0 6 6l2-2m-2-8 2-2a4 4 0 0 1 6 6l-2 2"/></svg></button>
+            <button class="icon-button answer-trigger" id="reference-button" type="button" aria-label="查看参考解" title="查看参考解" aria-haspopup="dialog" aria-controls="reference"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5-6a6 6 0 1 1 6 0c-.5.5-.6 1-.6 1.5H9.6c0-.5-.1-1-.6-1.5Z"/></svg></button>
+            <button class="icon-button" id="keys-button" type="button" aria-label="键盘快捷键" title="键盘快捷键" aria-haspopup="dialog" aria-controls="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M12 10h.01M17 10h.01M7 14h.01M10 14h4m3 0h.01"/></svg></button>
+          </div>
+        </div>
+        <div class="main-actions">
+          <button class="primary new-game" id="new-puzzle" type="button">随机新题</button>
+          <button class="secondary specify" id="seed-button" type="button" aria-haspopup="dialog" aria-controls="seed">指定编号</button>
+        </div>
+      </header>
 
-    <dl class="dashboard" aria-label="本题信息">
-      <div class="metric"><dt>起始数字</dt><dd id="start"></dd></div>
-      <div class="metric"><dt>目标数字</dt><dd id="target" class="target"></dd></div>
-      <div class="metric"><dt>已用步数</dt><dd id="steps">0</dd></div>
-    </dl>
+      <div class="hero">
+        <p class="intro">用数字库里的数做四则运算，以最少步数得到目标数字。</p>
+        <div class="palette" aria-label="运算要点">
+          <span class="pair"><b aria-hidden="true">↻</b>原数可复用</span>
+          <span class="pair"><b aria-hidden="true">÷</b>除法须整除</span>
+          <span class="pair"><b aria-hidden="true">＋</b>只收新正整数</span>
+        </div>
+      </div>
+
+      <dl class="dashboard" aria-label="本局题目">
+        <div class="metric"><dt>起始</dt><dd id="start"></dd></div>
+        <div class="metric"><dt>目标</dt><dd id="target" class="target-total"></dd></div>
+        <div class="metric"><dt>难度</dt><dd id="level-name"></dd></div>
+        <div class="metric"><dt>步数</dt><dd id="steps">0</dd></div>
+        <div class="metric"><dt>库中数字</dt><dd id="bank-total">1</dd></div>
+        <div class="metric"><dt>个人最佳</dt><dd id="personal-best">—</dd></div>
+        <div class="metric"><dt>题号</dt><dd id="puzzle-id"></dd></div>
+        <div class="metric"><dt>用时</dt><dd id="elapsed-time">00:00</dd></div>
+      </dl>
+      <div class="note round-info">
+        <span class="round-mode" id="round-mode">随机题目</span>
+        <div class="level-switch" id="levels" role="group" aria-label="难度">
+          <button type="button" data-level="4" aria-pressed="true">入门</button>
+          <button type="button" data-level="5" aria-pressed="false">进阶</button>
+          <button type="button" data-level="6" aria-pressed="false">高阶</button>
+          <button type="button" data-level="7" aria-pressed="false">专家</button>
+        </div>
+      </div>
+    </div>
 
     <div class="workspace">
-      <section class="panel" aria-labelledby="bank-title">
-        <h2 id="bank-title">数字库</h2>
-        <p class="note" id="bank-help">点击数字填入算式，同一个数字可以选两次。</p>
-        <div class="bank" id="bank" role="group" aria-labelledby="bank-title" aria-describedby="bank-help"></div>
-
-        <div class="builder">
-          <h2 id="builder-title">本步算式</h2>
-          <div class="operators" id="operators" role="group" aria-label="运算符">
-            <button class="operation" type="button" data-op="+" aria-label="加" aria-pressed="false">+</button>
-            <button class="operation" type="button" data-op="−" aria-label="减" aria-pressed="false">−</button>
-            <button class="operation" type="button" data-op="×" aria-label="乘" aria-pressed="false">×</button>
-            <button class="operation" type="button" data-op="÷" aria-label="除" aria-pressed="false">÷</button>
+      <div class="play">
+        <section class="panel" aria-labelledby="builder-title">
+          <div class="section-head">
+            <h2 id="builder-title">运算台</h2>
+            <p class="note">点选库中数字，也可以直接输入。</p>
           </div>
-          <div class="equation" role="group" aria-labelledby="builder-title">
-            <button class="operand" id="left" type="button" aria-label="第一个数字" aria-pressed="true"></button>
-            <span id="symbol" aria-hidden="true">?</span>
-            <button class="operand" id="right" type="button" aria-label="第二个数字" aria-pressed="false"></button>
-            <span aria-hidden="true">=</span>
-            <span class="result" id="result" aria-label="运算结果">—</span>
+          <div class="equation-tray" role="group" aria-label="本步算式">
+            <div class="equation-card" id="left-card">
+              <label class="field-label" for="left">左操作数</label>
+              <input class="operand" id="left" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="输入或点选">
+            </div>
+            <span class="equation-sign unset" id="symbol" aria-hidden="true">?</span>
+            <div class="equation-card" id="right-card">
+              <label class="field-label" for="right">右操作数</label>
+              <input class="operand" id="right" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="输入或点选">
+            </div>
+            <span class="equation-sign" aria-hidden="true">=</span>
+            <div class="equation-card result-card" id="result-card">
+              <span class="field-label" id="result-label">结果预览</span>
+              <output class="result" id="result" for="left right" aria-labelledby="result-label" aria-live="off">—</output>
+            </div>
           </div>
-          <div class="actions">
+          <div class="editor-tools">
+            <div class="operators" id="operators" role="group" aria-label="运算符">
+              <button class="operation" type="button" data-op="+" aria-label="加" aria-pressed="false"><b aria-hidden="true">+</b><span>加</span></button>
+              <button class="operation" type="button" data-op="−" aria-label="减" aria-pressed="false"><b aria-hidden="true">−</b><span>减</span></button>
+              <button class="operation" type="button" data-op="×" aria-label="乘" aria-pressed="false"><b aria-hidden="true">×</b><span>乘</span></button>
+              <button class="operation" type="button" data-op="÷" aria-label="除" aria-pressed="false"><b aria-hidden="true">÷</b><span>除</span></button>
+            </div>
+            <div class="edit-actions">
+              <button class="secondary" id="swap" type="button"><span aria-hidden="true">⇄</span> 交换左右</button>
+              <button class="secondary" id="clear" type="button">清空算式</button>
+            </div>
+          </div>
+          <div class="commit-row">
             <button class="primary" id="commit" type="button" disabled>加入数字库</button>
-            <button class="secondary" id="undo" type="button" disabled>撤销一步</button>
-            <button class="secondary" id="restart" type="button" disabled>重做本题</button>
+            <p class="editor-status" id="editor-status" role="status" aria-atomic="true"></p>
+            <a class="to-bank" href="#bank-section">数字库 ↓</a>
           </div>
-          <p class="status" id="feedback" role="status" aria-atomic="true"></p>
-        </div>
-      </section>
+        </section>
 
-      <aside class="panel" aria-labelledby="history-title">
+        <section class="panel" id="bank-section" aria-labelledby="bank-title">
+          <div class="section-head">
+            <h2 id="bank-title">数字库</h2>
+            <div class="bank-tools">
+              <label class="note" for="bank-order">排序</label>
+              <select id="bank-order"><option value="added">加入顺序</option><option value="ascending">从小到大</option></select>
+            </div>
+          </div>
+          <div class="bank-grid" id="bank" role="group" aria-labelledby="bank-title"></div>
+        </section>
+      </div>
+
+      <aside class="panel sidebar" aria-labelledby="history-title">
         <div class="section-head"><h2 id="history-title">运算记录</h2><span class="count" id="count">0 步</span></div>
-        <p class="empty note" id="empty">加入第一个新数字后，算式会记录在这里。</p>
+        <p class="status" id="feedback" role="status" aria-atomic="true"></p>
         <ol class="history" id="history" aria-labelledby="history-title"></ol>
-        <button class="secondary reference" id="reference-button" type="button">查看参考解</button>
+        <div class="actions">
+          <button class="secondary" id="undo" type="button" disabled>撤销一步</button>
+          <button class="secondary" id="restart" type="button" disabled>重做本题</button>
+        </div>
       </aside>
     </div>
+    <noscript>请启用 JavaScript 以进行数字运算。</noscript>
   </main>
 
-  <dialog id="rules" aria-labelledby="rules-title">
-    <div class="dialog-head">
-      <h2 id="rules-title">游戏规则</h2>
-      <form method="dialog"><button class="secondary" type="submit">关闭</button></form>
+  <dialog class="panel utility-dialog" id="settings" aria-labelledby="settings-title">
+    <header class="dialog-head"><h2 id="settings-title">设置</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
+    <div class="utility-body">
+      <label class="setting-row" for="difficulty"><strong>难度</strong><select class="utility-input" id="difficulty"><option value="4">入门</option><option value="5">进阶</option><option value="6">高阶</option><option value="7">专家</option></select></label>
+      <div class="setting-row">
+        <div><label for="chain"><strong>连续运算</strong></label><p class="note" id="chain-note">提交后自动把结果填入下一步的左操作数。</p></div>
+        <input id="chain" type="checkbox" aria-describedby="chain-note">
+      </div>
     </div>
-    <ol>
-      <li>数字库最初只有起始数字。每一步从库中选两个数字和一个运算符，可以选两次同一个数字。</li>
-      <li>算出的结果必须是正整数，除法必须整除。结果加入数字库，原有数字仍可继续使用。</li>
-      <li>已在库中的结果无需再次加入。每次加入一个新数字计一步。</li>
-      <li>四档题目的最优步数在 4 至 7 步之间。只要用最少步数得到目标，任意合法算式顺序都算最优通关。</li>
-    </ol>
   </dialog>
 
-  <dialog id="reference" aria-labelledby="reference-title">
-    <div class="dialog-head">
-      <h2 id="reference-title">参考解</h2>
-      <form method="dialog"><button class="secondary" type="submit">关闭</button></form>
+  <dialog class="panel utility-dialog" id="rules" aria-labelledby="rules-title">
+    <header class="dialog-head"><h2 id="rules-title">游戏规则</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
+    <div class="utility-body">
+      <ol>
+        <li>数字库最初只有起始数字。每一步从库中选两个数字和一个运算符，可以选两次同一个数字。</li>
+        <li>结果必须是正整数，除法必须整除。每加入一个新数字计一步，原有数字可以继续使用。</li>
+        <li>四档题目的最少步数分别为 4、5、6、7。任何合法路线以最少步数到达目标，都算最优通关。</li>
+      </ol>
     </div>
-    <p class="dialog-note" id="reference-note"></p>
-    <ol class="history" id="reference-steps" aria-labelledby="reference-title"></ol>
   </dialog>
 
+  <dialog class="panel utility-dialog" id="seed" aria-labelledby="seed-title">
+    <header class="dialog-head"><h2 id="seed-title">指定编号</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
+    <form class="utility-body" id="seed-form">
+      <label for="seed-input">题号</label>
+      <input class="utility-input" id="seed-input" autocomplete="off" placeholder="例如 6-06" aria-describedby="seed-note seed-error" required>
+      <p class="note" id="seed-note">每档有 01 至 12 号题。例如 6-06 是从 8 到 77。</p>
+      <p class="form-error" id="seed-error" role="alert" hidden></p>
+      <button class="primary" type="submit">打开题目</button>
+    </form>
+  </dialog>
+
+  <dialog class="panel utility-dialog" id="share" aria-labelledby="share-title">
+    <header class="dialog-head"><h2 id="share-title">分享本题</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
+    <div class="utility-body">
+      <p id="share-summary"></p>
+      <label for="share-url" class="note">题目链接</label>
+      <input class="utility-input" id="share-url" readonly>
+      <button class="primary" id="copy-link" type="button">复制链接</button>
+      <p class="note" id="share-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog class="panel utility-dialog answer-dialog" id="reference" aria-labelledby="reference-title">
+    <header class="dialog-head"><h2 id="reference-title">参考解</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
+    <div class="utility-body">
+      <p class="note" id="reference-note"></p>
+      <ol class="history" id="reference-steps" aria-labelledby="reference-title"></ol>
+    </div>
+  </dialog>
+
+  <dialog class="panel utility-dialog" id="keys" aria-labelledby="keys-title">
+    <header class="dialog-head"><h2 id="keys-title">键盘快捷键</h2><form method="dialog"><button class="secondary">关闭</button></form></header>
+    <div class="utility-body">
+      <dl class="key-list">
+        <dt><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></dt><dd>选择加、减、乘、除</dd>
+        <dt><kbd>Enter</kbd></dt><dd>在操作数输入框内提交算式</dd>
+        <dt><kbd>Ctrl</kbd> <kbd>Enter</kbd></dt><dd>在答题区提交算式</dd>
+        <dt><kbd>Z</kbd></dt><dd>在输入框外撤销一步</dd>
+        <dt><kbd>Esc</kbd></dt><dd>清空算式</dd>
+      </dl>
+    </div>
+  </dialog>
   <script>
-    // Each route was verified by exhaustive search over distinct number banks
-    // with exact integer arithmetic and no bound on intermediate results.
+    // Route lengths were verified by exhaustive search with exact integer arithmetic.
+    // Keep this order stable because each puzzle's position is part of its shareable ID.
     const puzzles = {
       4: [
         [3, 19, [["3", "+", "3"], ["3", "÷", "3"], ["6", "×", "3"], ["18", "+", "1"]]],
@@ -278,22 +475,145 @@
         [4, 523, [["4", "+", "4"], ["4", "÷", "4"], ["8", "+", "4"], ["8", "×", "8"], ["64", "×", "8"], ["12", "−", "1"], ["512", "+", "11"]]],
       ],
     };
-
     const byId = id => document.getElementById(id);
-    const difficulty = byId('difficulty');
+    const inputs = [byId('left'), byId('right')];
+    const operandCards = [byId('left-card'), byId('right-card')];
     const bank = byId('bank');
-    const slots = [byId('left'), byId('right')];
+    const bankOrder = byId('bank-order');
     const operators = byId('operators');
     const operatorButtons = [...operators.querySelectorAll('button')];
+    const levelButtons = [...byId('levels').querySelectorAll('button')];
+    const difficulty = byId('difficulty');
+    const chain = byId('chain');
     const commit = byId('commit');
+    const clear = byId('clear');
+    const swap = byId('swap');
     const undo = byId('undo');
     const restart = byId('restart');
-    const resultView = byId('result');
-    const historyView = byId('history');
+    const record = byId('history');
+    const editorStatus = byId('editor-status');
     const feedback = byId('feedback');
     const decks = new Map();
-    const lastPuzzle = new Map();
-    let puzzle, target, numbers, history, operands, operator, selectedSlot, solved;
+    const levelNames = new Map(levelButtons.map(button => [button.dataset.level, button.textContent]));
+    const settingKey = 'sxgames.number-steps.';
+    let level = readSetting('level');
+    let puzzle, target, numbers, steps, operator, activeSlot, solved;
+    let elapsed = 0;
+    let clockStarted = null;
+
+    function readSetting(key) {
+      try { return localStorage.getItem(settingKey + key); } catch { return null; }
+    }
+
+    function writeSetting(key, value) {
+      try { localStorage.setItem(settingKey + key, value); } catch { /* Storage may be disabled. */ }
+    }
+
+    function parsePuzzleId(text) {
+      const match = /^([4-7])\s*[-–]\s*(\d{1,2})$/.exec(text.normalize('NFKC').trim());
+      if (!match) return null;
+      const index = Number(match[2]) - 1;
+      return puzzles[match[1]][index] ? { level: match[1], index } : null;
+    }
+
+    function updateLocation(id) {
+      const url = new URL(location.href);
+      if (id) url.searchParams.set('p', id);
+      else url.searchParams.delete('p');
+      if (url.href !== location.href) {
+        try { window.history.replaceState(null, '', url); } catch { /* A local file may restrict URL updates. */ }
+      }
+    }
+
+    function startRound(nextLevel, index, specified = false) {
+      const [start, end, route] = puzzles[nextLevel][index];
+      level = nextLevel;
+      const id = level + '-' + String(index + 1).padStart(2, '0');
+      puzzle = { id, start, end, route, minimum: Number(level) };
+      writeSetting('level', level);
+      difficulty.value = level;
+      for (const button of levelButtons) button.setAttribute('aria-pressed', String(button.dataset.level === level));
+      byId('level-name').textContent = levelNames.get(level);
+      byId('puzzle-id').textContent = id;
+      byId('round-mode').textContent = specified ? '指定题目' : '随机题目';
+      byId('start').textContent = start;
+      byId('target').textContent = end;
+      updateLocation(specified ? id : null);
+      resetRound();
+    }
+
+    function nextPuzzle(nextLevel = level) {
+      let deck = decks.get(nextLevel);
+      if (!deck?.length || (deck.length === 1 && deck[0].id === puzzle?.id)) {
+        deck = puzzles[nextLevel].map((_, index) => ({ index, id: nextLevel + '-' + String(index + 1).padStart(2, '0') }));
+        for (let index = deck.length - 1; index > 0; index--) {
+          const random = Math.floor(Math.random() * (index + 1));
+          [deck[index], deck[random]] = [deck[random], deck[index]];
+        }
+        decks.set(nextLevel, deck);
+      }
+      if (deck.at(-1).id === puzzle?.id) {
+        [deck[0], deck[deck.length - 1]] = [deck.at(-1), deck[0]];
+      }
+      startRound(nextLevel, deck.pop().index);
+    }
+
+    function resetRound() {
+      target = BigInt(puzzle.end);
+      numbers = new Map([[String(puzzle.start), BigInt(puzzle.start)]]);
+      steps = [];
+      solved = false;
+      elapsed = 0;
+      clockStarted = null;
+      setDraft();
+      renderRound();
+      setFeedback('从 ' + puzzle.start + ' 出发，想办法得到 ' + puzzle.end + '。');
+    }
+
+    function startClock() {
+      if (clockStarted === null) clockStarted = performance.now();
+    }
+
+    function stopClock() {
+      if (clockStarted !== null) elapsed += performance.now() - clockStarted;
+      clockStarted = null;
+    }
+
+    function renderTime() {
+      const running = clockStarted === null ? 0 : performance.now() - clockStarted;
+      const seconds = Math.floor((elapsed + running) / 1000);
+      const time = [Math.floor(seconds / 60), seconds % 60].map(part => String(part).padStart(2, '0')).join(':');
+      if (byId('elapsed-time').textContent !== time) byId('elapsed-time').textContent = time;
+    }
+
+    function getBest() {
+      const saved = Number(readSetting('best.' + puzzle.id));
+      return Number.isSafeInteger(saved) && saved >= puzzle.minimum ? saved : null;
+    }
+
+    function saveBest() {
+      const best = getBest();
+      if (best === null || steps.length < best) writeSetting('best.' + puzzle.id, steps.length);
+    }
+
+    function setFeedback(message, done = false) {
+      feedback.textContent = message;
+      feedback.classList.toggle('solved', done);
+    }
+
+    function setDraft(left = '', right = '', op = null, slot = 0) {
+      inputs[0].value = left;
+      inputs[1].value = right;
+      operator = op;
+      activeSlot = slot;
+    }
+
+    function getOperand(input) {
+      const text = input.value.normalize('NFKC').trim();
+      if (!text) return null;
+      if (!/^\d+$/.test(text)) return undefined;
+      return numbers.get(text.replace(/^0+(?=\d)/, ''));
+    }
 
     function calculate(a, op, b) {
       switch (op) {
@@ -304,51 +624,83 @@
       }
     }
 
-    function checkResult() {
-      if (operator === null || operands.includes(null)) return null;
-      const value = calculate(operands[0], operator, operands[1]);
+    function getProposal() {
+      if (solved) return steps.at(-1);
+      const [a, b] = inputs.map(getOperand);
+      if (a === undefined || b === undefined) return { error: '操作数必须是数字库里已有的数字。' };
+      if (a === null || b === null || operator === null) return null;
+      const value = calculate(a, operator, b);
       if (value === null) return { error: '除法必须整除，请调整算式。' };
-      if (value <= 0n) return { error: '结果必须是正整数，请调整算式。' };
-      if (numbers.has(value)) return { value, error: value + ' 已在数字库中，请换一个算式。' };
-      return { value };
+      if (value <= 0n) return { value, error: '结果必须是正整数，请调整算式。' };
+      if (numbers.has(String(value))) return { value, error: '结果已在数字库中，请换一个算式。' };
+      return { a, op: operator, b, value };
     }
 
-    function setFeedback(message, tone = '') {
-      feedback.className = 'status' + (tone ? ' ' + tone : '');
-      feedback.textContent = message;
-    }
+    function renderDraft() {
+      const proposal = getProposal();
+      const displayed = String(proposal?.value ?? '—');
+      const hasDraft = inputs.some(input => input.value !== '') || operator !== null;
+      const selected = inputs.map(getOperand);
 
-    function clearSelection() {
-      operands = [null, null];
-      operator = null;
-      selectedSlot = 0;
-    }
-
-    function renderSelection() {
-      for (const [index, slot] of slots.entries()) {
-        const value = operands[index];
-        const active = !solved && index === selectedSlot;
-        slot.textContent = value ?? '';
-        slot.setAttribute('aria-label', (index === 0 ? '第一个数字' : '第二个数字') + (value === null ? '，未选' : '，' + value));
-        slot.setAttribute('aria-pressed', String(active));
-        slot.disabled = solved;
+      for (const [index, input] of inputs.entries()) {
+        operandCards[index].classList.toggle('active', !solved && activeSlot === index);
+        operandCards[index].classList.toggle('is-long', input.value.length > 5);
+        if (selected[index] === undefined) input.setAttribute('aria-invalid', 'true');
+        else input.removeAttribute('aria-invalid');
+        input.readOnly = solved;
       }
       for (const button of operatorButtons) {
         button.setAttribute('aria-pressed', String(button.dataset.op === operator));
         button.disabled = solved;
       }
       for (const button of bank.children) {
-        button.setAttribute('aria-pressed', String(operands.includes(BigInt(button.dataset.number))));
+        const value = numbers.get(button.dataset.number);
+        const marker = selected[0] === value ? (selected[1] === value ? '左右' : '左') : (selected[1] === value ? '右' : '');
+        button.dataset.slot = marker;
+        button.setAttribute('aria-pressed', String(marker !== ''));
       }
       byId('symbol').textContent = operator ?? '?';
-      const proposal = checkResult();
-      resultView.textContent = proposal ? proposal.value ?? '—' : '—';
-      resultView.classList.toggle('invalid', Boolean(proposal?.error));
-      resultView.setAttribute('aria-label', '运算结果，' + (proposal?.value ?? '待定'));
-      commit.disabled = solved || !proposal;
+      byId('symbol').classList.toggle('unset', operator === null);
+      byId('result').textContent = displayed;
+      byId('result-card').classList.toggle('is-long', displayed.length > 5);
+      byId('result-card').classList.toggle('invalid', Boolean(proposal?.error));
+      byId('result-card').classList.toggle('hit', proposal?.value === target);
+      byId('result-label').textContent = proposal?.value === target ? '目标数字' : '结果预览';
+      commit.disabled = solved || !proposal || Boolean(proposal.error);
+      clear.disabled = solved || !hasDraft;
+      swap.disabled = solved || !inputs.some(input => input.value !== '');
+
+      let message = '点数字库里的数字填入' + (activeSlot === 0 ? '左' : '右') + '操作数。';
+      if (solved) message = '已得到目标数字。';
+      else if (proposal?.error) message = proposal.error;
+      else if (proposal?.value === target) message = '结果等于目标，提交本步即可完成。';
+      else if (proposal) message = '提交后，结果会加入数字库。';
+      else if (selected.every(value => typeof value === 'bigint')) message = '请选择一个运算符。';
+      if (editorStatus.textContent !== message) editorStatus.textContent = message;
+      editorStatus.classList.toggle('error', Boolean(proposal?.error));
     }
 
-    function formulaItem({ a, op, b, value }, index) {
+    function renderBank() {
+      const ordered = [...numbers.values()];
+      if (bankOrder.value === 'ascending') ordered.sort((a, b) => a < b ? -1 : 1);
+      const latest = steps.at(-1)?.value;
+      bank.replaceChildren(...ordered.map(value => {
+        const button = document.createElement('button');
+        const text = String(value);
+        button.type = 'button';
+        button.className = 'bank-tile';
+        button.dataset.number = text;
+        button.textContent = text;
+        button.title = '选取 ' + text;
+        button.classList.toggle('is-start', value === BigInt(puzzle.start));
+        button.classList.toggle('is-latest', value === latest);
+        button.classList.toggle('is-long', text.length > 5);
+        button.disabled = solved;
+        return button;
+      }));
+    }
+
+    function formulaItem({ a, op, b, value }, index, showReuse = false) {
       const item = document.createElement('li');
       const marker = document.createElement('span');
       marker.className = 'step-index';
@@ -359,127 +711,200 @@
       formula.textContent = a + ' ' + op + ' ' + b + ' = ' + value;
       item.classList.toggle('reached', value === target);
       item.append(marker, formula);
+      if (showReuse && !solved) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'reuse';
+        button.textContent = '取用';
+        button.dataset.number = String(value);
+        button.setAttribute('aria-label', '取用结果 ' + value);
+        item.append(button);
+      }
       return item;
     }
 
     function renderRound() {
-      const buttons = [];
-      for (const value of numbers) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'number';
-        button.dataset.number = value;
-        button.textContent = value;
-        button.disabled = solved;
-        buttons.push(button);
-      }
-      bank.replaceChildren(...buttons);
-      historyView.replaceChildren(...history.map(formulaItem));
-      byId('empty').hidden = history.length > 0;
-      byId('steps').textContent = history.length;
-      byId('count').textContent = history.length + ' 步';
-      undo.disabled = history.length === 0;
-      restart.disabled = history.length === 0;
-      renderSelection();
+      renderBank();
+      record.replaceChildren(...steps.map((step, index) => formulaItem(step, index, true)));
+      record.scrollTop = record.scrollHeight;
+      byId('steps').textContent = steps.length;
+      byId('bank-total').textContent = numbers.size;
+      byId('personal-best').textContent = getBest() ?? '—';
+      byId('count').textContent = steps.length + ' 步';
+      byId('compact-round').textContent = puzzle.start + ' → ' + puzzle.end + ' · ' + steps.length + ' 步';
+      undo.disabled = steps.length === 0;
+      restart.disabled = steps.length === 0 && clockStarted === null;
+      renderTime();
+      renderDraft();
     }
 
-    function resetRound(message) {
-      target = BigInt(puzzle.end);
-      numbers = new Set([BigInt(puzzle.start)]);
-      history = [];
-      solved = false;
-      clearSelection();
-      byId('start').textContent = puzzle.start;
-      byId('target').textContent = target;
+    function fillNumber(value) {
+      if (solved) return;
+      startClock();
+      inputs[activeSlot].value = value;
+      if (!inputs[1 - activeSlot].value) activeSlot = 1 - activeSlot;
+      restart.disabled = false;
+      renderDraft();
+    }
+
+    function selectOperator(op, fromInput = false) {
+      if (solved) return;
+      startClock();
+      operator = op;
+      if (getOperand(inputs[0]) && !getOperand(inputs[1])) {
+        activeSlot = 1;
+        if (fromInput) inputs[1].focus();
+      }
+      restart.disabled = false;
+      renderDraft();
+    }
+
+    function commitStep(refocus = false) {
+      if (solved || commit.disabled) return;
+      const proposal = getProposal();
+      const { value } = proposal;
+      steps.push(proposal);
+      numbers.set(String(value), value);
+      solved = value === target;
+      if (solved) {
+        stopClock();
+        saveBest();
+        const minimum = puzzle.minimum;
+        setFeedback(steps.length === minimum
+          ? '最优通关！你用 ' + minimum + ' 步得到目标数字。'
+          : '已用 ' + steps.length + ' 步得到目标。本题最少 ' + minimum + ' 步，可撤销或重做。', true);
+      } else {
+        if (chain.checked) setDraft(String(value), '', null, 1);
+        else setDraft();
+        setFeedback('已完成 ' + steps.length + ' 步。');
+      }
       renderRound();
-      setFeedback(message);
-    }
-
-    function nextPuzzle() {
-      const level = difficulty.value;
-      let deck = decks.get(level);
-      if (!deck?.length) {
-        deck = [...puzzles[level]];
-        for (let index = deck.length - 1; index > 0; index--) {
-          const random = Math.floor(Math.random() * (index + 1));
-          [deck[index], deck[random]] = [deck[random], deck[index]];
-        }
-        if (deck.at(-1) === lastPuzzle.get(level)) {
-          [deck[0], deck[deck.length - 1]] = [deck.at(-1), deck[0]];
-        }
-        decks.set(level, deck);
+      if (refocus) {
+        if (solved) undo.focus();
+        else inputs[activeSlot].focus();
       }
-      const entry = deck.pop();
-      const [start, end, route] = entry;
-      puzzle = { start, end, route, minimum: Number(level) };
-      lastPuzzle.set(level, entry);
-      resetRound('本题从 ' + start + ' 出发，目标是 ' + end + '。');
     }
 
-    bank.addEventListener('click', event => {
-      const button = event.target.closest('button[data-number]');
-      if (!button || solved) return;
-      operands[selectedSlot ?? 1] = BigInt(button.dataset.number);
-      selectedSlot = operands.includes(null) ? operands.indexOf(null) : null;
-      renderSelection();
-      setFeedback('');
-    });
-    slots.forEach((slot, index) => {
-      slot.addEventListener('click', () => {
-        selectedSlot = index;
-        renderSelection();
-        setFeedback(index === 0 ? '从数字库选择第一个数字。' : '从数字库选择第二个数字。');
+    function undoStep(refocus = false) {
+      const step = steps.pop();
+      if (!step) return;
+      numbers.delete(String(step.value));
+      if (solved) startClock();
+      solved = false;
+      setDraft(String(step.a), String(step.b), step.op, 0);
+      renderRound();
+      setFeedback('已撤销上一步。可修改算式后再提交。');
+      if (refocus && undo.disabled) inputs[0].focus();
+    }
+
+    function clearDraft() {
+      setDraft();
+      renderDraft();
+    }
+
+    for (const [index, input] of inputs.entries()) {
+      input.addEventListener('focus', () => {
+        if (solved) return;
+        activeSlot = index;
+        renderDraft();
       });
-    });
+      input.addEventListener('input', () => {
+        if (solved) return;
+        startClock();
+        restart.disabled = false;
+        renderDraft();
+      });
+    }
     operators.addEventListener('click', event => {
       const button = event.target.closest('button[data-op]');
-      if (!button || solved) return;
-      operator = button.dataset.op;
-      renderSelection();
-      setFeedback('');
+      if (button) selectOperator(button.dataset.op);
     });
-    commit.addEventListener('click', event => {
-      const proposal = checkResult();
-      if (!proposal || solved) return;
-      if (proposal.error) {
-        setFeedback(proposal.error, 'error');
-        return;
-      }
-      const { value } = proposal;
-      history.push({ a: operands[0], op: operator, b: operands[1], value });
-      numbers.add(value);
-      solved = value === target;
-      clearSelection();
-      renderRound();
-      if (solved) {
-        const { minimum } = puzzle;
-        const message = history.length === minimum
-          ? '最优通关！你用 ' + minimum + ' 步得到目标数字。'
-          : '已用 ' + history.length + ' 步得到目标数字。本题最少 ' + minimum + ' 步，可以撤销或重做本题。';
-        setFeedback(message, 'success');
-        if (event.detail === 0) undo.focus();
-        return;
-      }
-      setFeedback(value + ' 已加入数字库。');
-      if (event.detail === 0) bank.lastElementChild.focus();
+    for (const source of [bank, record]) {
+      source.addEventListener('click', event => {
+        const button = event.target.closest('button[data-number]');
+        if (button) fillNumber(button.dataset.number);
+      });
+    }
+    bankOrder.addEventListener('change', () => {
+      writeSetting('order', bankOrder.value);
+      renderBank();
+      renderDraft();
     });
-    undo.addEventListener('click', event => {
-      const step = history.pop();
-      if (!step) return;
-      numbers.delete(step.value);
-      solved = false;
-      clearSelection();
-      renderRound();
-      setFeedback('已撤销上一步。');
-      if (event.detail === 0 && undo.disabled) bank.firstElementChild.focus();
+    clear.addEventListener('click', event => {
+      clearDraft();
+      if (event.detail === 0) inputs[0].focus();
     });
+    swap.addEventListener('click', () => {
+      [inputs[0].value, inputs[1].value] = [inputs[1].value, inputs[0].value];
+      activeSlot = 1 - activeSlot;
+      renderDraft();
+    });
+    commit.addEventListener('click', event => commitStep(event.detail === 0));
+    undo.addEventListener('click', event => undoStep(event.detail === 0));
     restart.addEventListener('click', event => {
-      resetRound('已重做本题。');
-      if (event.detail === 0) bank.firstElementChild.focus();
+      resetRound();
+      setFeedback('已重做本题。');
+      if (event.detail === 0) inputs[0].focus();
     });
-    difficulty.addEventListener('change', nextPuzzle);
-    byId('new-puzzle').addEventListener('click', nextPuzzle);
-    byId('rules-button').addEventListener('click', () => byId('rules').showModal());
+
+    byId('new-puzzle').addEventListener('click', () => nextPuzzle());
+    for (const button of levelButtons) {
+      button.addEventListener('click', () => {
+        if (button.dataset.level !== level) nextPuzzle(button.dataset.level);
+      });
+    }
+    difficulty.addEventListener('change', () => nextPuzzle(difficulty.value));
+    chain.addEventListener('change', () => writeSetting('chain', chain.checked ? 'on' : 'off'));
+    for (const id of ['settings', 'rules', 'keys']) {
+      byId(id + '-button').addEventListener('click', () => byId(id).showModal());
+    }
+
+    const seedInput = byId('seed-input');
+    const seedError = byId('seed-error');
+    function clearSeedError() {
+      seedError.hidden = true;
+      seedInput.removeAttribute('aria-invalid');
+    }
+    byId('seed-button').addEventListener('click', () => {
+      seedInput.value = '';
+      clearSeedError();
+      byId('seed').showModal();
+      seedInput.focus();
+    });
+    seedInput.addEventListener('input', clearSeedError);
+    byId('seed-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const match = parsePuzzleId(seedInput.value);
+      if (!match) {
+        seedInput.setAttribute('aria-invalid', 'true');
+        seedError.textContent = '请输入有效题号，例如 6-06。每档可选 01 至 12。';
+        seedError.hidden = false;
+        return;
+      }
+      byId('seed').close();
+      startRound(match.level, match.index, true);
+    });
+
+    const shareUrl = byId('share-url');
+    byId('share-button').addEventListener('click', () => {
+      const url = new URL(location.protocol === 'file:' ? 'https://steven-xie-x.github.io/SXGames/NumberSteps.html' : location.href);
+      url.searchParams.set('p', puzzle.id);
+      url.hash = '';
+      shareUrl.value = url.href;
+      byId('share-summary').textContent = '题目 ' + puzzle.id + ' · ' + puzzle.start + ' → ' + puzzle.end;
+      byId('share-status').textContent = '';
+      byId('share').showModal();
+    });
+    byId('copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl.value);
+        byId('share-status').textContent = '已复制题目链接。';
+      } catch {
+        shareUrl.select();
+        byId('share-status').textContent = '链接已选中，可手动复制。';
+      }
+    });
+
     byId('reference-button').addEventListener('click', () => {
       const { route, minimum } = puzzle;
       byId('reference-note').textContent = '最少 ' + minimum + ' 步。下面是一种最优解法。';
@@ -490,7 +915,66 @@
       byId('reference').showModal();
     });
 
-    nextPuzzle();
+    const toggleTop = byId('toggle-top');
+    toggleTop.addEventListener('click', () => {
+      const collapse = !byId('page-top').hidden;
+      byId('page-top').hidden = collapse;
+      byId('compact-round').hidden = !collapse;
+      toggleTop.setAttribute('aria-expanded', String(!collapse));
+      toggleTop.textContent = collapse ? '展开顶部' : '收起顶部';
+    });
+
+    const fullscreen = byId('fullscreen');
+    const root = document.documentElement;
+    function renderFullscreen() {
+      const active = Boolean(document.fullscreenElement || root.classList.contains('expanded'));
+      const label = active ? '退出全屏' : '全屏';
+      fullscreen.setAttribute('aria-pressed', String(active));
+      fullscreen.setAttribute('aria-label', label);
+      fullscreen.title = label;
+    }
+    fullscreen.addEventListener('click', async () => {
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch { /* The browser may already be exiting. */ }
+      } else if (root.classList.contains('expanded')) {
+        root.classList.remove('expanded');
+      } else {
+        try { await root.requestFullscreen(); }
+        catch { root.classList.add('expanded'); }
+      }
+      renderFullscreen();
+    });
+    document.addEventListener('fullscreenchange', renderFullscreen);
+
+    const shortcutOperators = new Map([['+', '+'], ['-', '−'], ['−', '−'], ['*', '×'], ['×', '×'], ['/', '÷'], ['÷', '÷']]);
+    document.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;
+      if (event.altKey || event.metaKey) return;
+      const onOperand = inputs.includes(event.target);
+      const onSelect = event.target instanceof HTMLSelectElement;
+      if (onSelect) return;
+      if (!event.ctrlKey && shortcutOperators.has(event.key) && !solved) {
+        event.preventDefault();
+        selectOperator(shortcutOperators.get(event.key), onOperand);
+      } else if (event.key === 'Enter' && (onOperand || event.ctrlKey) && !commit.disabled) {
+        event.preventDefault();
+        commitStep(true);
+      } else if (!event.ctrlKey && !onOperand && event.key.toLowerCase() === 'z' && !undo.disabled) {
+        event.preventDefault();
+        undoStep();
+      } else if (event.key === 'Escape' && !clear.disabled && !document.fullscreenElement) {
+        event.preventDefault();
+        clearDraft();
+      }
+    });
+
+    chain.checked = readSetting('chain') === 'on';
+    bankOrder.value = readSetting('order') === 'ascending' ? 'ascending' : 'added';
+    const requestedId = new URL(location.href).searchParams.get('p');
+    const requested = requestedId ? parsePuzzleId(requestedId) : null;
+    if (requested) startRound(requested.level, requested.index, true);
+    else nextPuzzle(levelNames.has(level) ? level : '4');
+    setInterval(renderTime, 250);
   </script>
 </body>
 </html>
