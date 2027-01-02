@@ -2,619 +2,533 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>点线探微</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f3eb">
+    <meta name="description" content="在彩色点线中寻找目标图案，拖动、缩放，匹配对应的区域。">
+    <title>点线探微 · SXGames</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-touch-callout: none;
+        :root {
+            color-scheme: light;
+            --paper: #f6f3eb;
+            --panel: #fffefa;
+            --surface: #f5f1e7;
+            --ink: #2b342f;
+            --muted: #626356;
+            --line: #ded7c7;
+            --amber: #8a5723;
+            --amber-deep: #6e4219;
+            --amber-soft: #f7e9d4;
+            --teal: #28635a;
+            --teal-deep: #1d4e46;
+            --teal-soft: #e5f1ed;
+            --error: #9e3932;
+            --shadow: 0 12px 28px #51432c10;
         }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #ffffff; 
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: radial-gradient(ellipse at 12% 0%, #ede3ce, transparent 56%),
+                        radial-gradient(ellipse at 96% 85%, #e5ece4, transparent 58%), var(--paper);
+            font: 15px/1.55 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        }
+        h1, h2, p, dl, dd { margin: 0; }
+        h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.12; letter-spacing: .07em; }
+        h2 { font-size: 19px; line-height: 1.35; }
+        a, button, input { color: inherit; }
+        button, input { font: inherit; }
+        button, a { touch-action: manipulation; }
+        button { cursor: pointer; }
+        button:disabled { cursor: default; opacity: .5; }
+        :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+        .shell {
             display: flex;
             flex-direction: column;
+            width: min(1260px, 100% - 48px);
+            min-height: 100vh;
+            min-height: 100dvh;
+            margin: auto;
+            padding: max(12px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom));
         }
-        
-        /* 顶部导航栏 */
-        header {
-            height: 50px;
-            background-color: #ffffff;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        :fullscreen, ::backdrop { background-color: var(--paper); }
+        html:fullscreen .shell { width: min(1440px, 100% - 32px); }
+        .page-nav, .topbar-left, .topbar-right, .main-actions {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 0 10px;
-            position: relative;
-            z-index: 10;
-            flex-shrink: 0;
+            gap: 8px;
         }
-        .header-left, .header-right {
-            display: flex;
-            gap: 5px;
+        .page-nav { justify-content: space-between; margin-bottom: 12px; }
+        .back, .ctrl-btn, .icon-button, .nav-btn {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
         }
-        .header-btn {
-            font-size: 20px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 8px;
-            transition: transform 0.2s;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            justify-content: center;
+        .back {
+            display: inline-flex;
             align-items: center;
-            border-radius: 50%;
-            color: #333;
-        }
-        .header-btn:hover { background-color: #f0f0f0; }
-        #settings-btn:hover { transform: rotate(45deg); }
-        #help-btn { font-weight: bold; font-family: serif;}
-        
-        /* 创意标题样式 */
-        #game-title {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 22px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            gap: 6px;
+            padding: 6px 11px;
+            text-decoration: none;
             white-space: nowrap;
         }
-        
-        /* 标题单字容器 */
-        .title-char {
-            position: relative;
-            padding: 2px 6px;
-            transition: all 0.3s;
+        .back:hover, .ctrl-btn:hover:not(:disabled), .icon-button:hover:not(:disabled), .nav-btn:hover:not(:disabled) {
+            border-color: var(--teal);
+            color: var(--teal-deep);
         }
-
-        /* 红: 点 */
-        #title-dot {
-            color: #FF0000;
-            cursor: pointer;
+        .back svg, .icon-button svg, .nav-btn svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
-        /* 点模式下的点字样式 */
-        .mode-dot #title-dot {
-            background-color: rgba(255, 0, 0, 0.15);
-            border-radius: 50%;
-            box-shadow: 0 0 10px rgba(255,0,0,0.6);
-        }
-        .mode-dot #title-dot::before {
-            content: '';
-            position: absolute;
-            top: -6px; left: -6px; right: -6px; bottom: -6px;
-            border: 2px dotted #FF0000;
-            border-radius: 50%;
-            animation: spin 10s linear infinite;
-        }
-
-        /* 黄: 线 */
-        #title-line {
-            color: #FFD700;
-            cursor: pointer;
-        }
-        /* 线模式下的线字样式 */
-        .mode-line #title-line {
-            background-color: rgba(255, 215, 0, 0.15);
-            box-shadow: 0 0 10px rgba(255,215,0,0.6);
-        }
-        .mode-line #title-line::before {
-            content: '';
-            position: absolute;
-            top: -2px; left: -2px; right: -2px; bottom: -2px;
-            border: 2px solid #FFD700;
-            border-radius: 4px;
-        }
-
-        /* 蓝: 探 */
-        #title-explore1 { color: #00BFFF; }
-        /* 绿: 微 */
-        #title-explore2 { color: #00FF7F; }
-
-        /* 放大镜背景效果 (探微) */
-        .magnifier-group {
-            position: relative;
-            display: flex;
-            padding: 2px 4px;
-        }
-        .magnifier-group::before {
-            content: '';
-            position: absolute;
-            top: -2px; left: 0; right: 2px; bottom: 0;
-            border: 2px solid rgba(0, 191, 255, 0.5);
-            border-radius: 50%;
-            z-index: -1;
-            box-shadow: 0 0 8px rgba(0, 191, 255, 0.3);
-        }
-        /* 放大镜的柄 */
-        .magnifier-group::after {
-            content: '';
-            position: absolute;
-            bottom: -4px; right: -6px;
-            width: 12px; height: 4px;
-            background: rgba(0, 191, 255, 0.8);
-            transform: rotate(45deg);
-            border-radius: 2px;
-            z-index: -1;
-        }
-
-        @keyframes spin {
-            100% { transform: rotate(360deg); }
-        }
-
-        /* 操作按钮栏 */
-        #control-bar {
-            height: 44px;
-            background-color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-            z-index: 9;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            flex-shrink: 0;
-        }
-        .ctrl-btn {
-            padding: 6px 16px;
-            background-color: #f0f0f0;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            color: #333;
-            transition: all 0.2s;
-        }
-        .ctrl-btn:hover { background-color: #e0e0e0; }
-        .ctrl-btn.primary { background-color: #4CAF50; color: white; border-color: #4CAF50; }
-        .ctrl-btn.primary:hover { background-color: #45a049; }
-        
-        #confirm-match-btn:not(:disabled) {
-            background-color: #2196F3;
-            color: white;
-            border-color: #2196F3;
-            box-shadow: 0 0 10px rgba(33, 150, 243, 0.4);
-        }
-        #confirm-match-btn:not(:disabled):hover {
-            background-color: #1976D2;
-        }
-        .ctrl-btn:disabled {
-            background-color: #e0e0e0;
-            color: #999;
-            border-color: #ccc;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        /* 信息栏 (允许折行) */
-        #info-bar {
-            min-height: 36px;
-            height: auto;
-            background-color: #f8f9fa;
-            border-bottom: 1px solid #ddd;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px 15px;
-            padding: 6px 10px;
+        .compact-round {
+            color: var(--muted);
             font-size: 13px;
-            color: #555;
-            z-index: 9;
-            flex-shrink: 0;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
         }
-        #info-bar span { font-weight: bold; color: #333; }
-        #info-bar div { white-space: nowrap; }
-        
-        .highlight-time { color: #4CAF50 !important; }
+        .top-toggle { white-space: nowrap; }
+        .topbar {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+        .topbar-right { justify-self: end; }
+        .icon-button, .nav-btn { display: grid; place-items: center; padding: 0; }
+        .icon-button { width: 50px; height: 50px; border-radius: 14px; }
+        #hint-btn { color: var(--amber-deep); }
+        #hint-btn[aria-pressed="true"] { background: var(--amber-soft); border-color: var(--amber); }
+        .title-center { text-align: center; }
+        .intro { margin-top: 5px; color: var(--muted); font-size: 14px; }
+        .main-actions { justify-content: center; flex-wrap: wrap; margin: 14px 0 12px; }
+        .ctrl-btn { min-height: 38px; padding: 5px 12px; font-weight: 700; }
+        .main-actions > .ctrl-btn { min-height: 44px; min-width: 126px; }
+        .ctrl-btn.primary { border-color: var(--amber); background: var(--amber); color: #fff; }
+        .ctrl-btn.primary:hover:not(:disabled) {
+            border-color: var(--amber-deep);
+            background: var(--amber-deep);
+            color: #fff;
+        }
+        .segmented {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 3px;
+            padding: 3px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--surface);
+        }
+        .segmented button {
+            min-height: 36px;
+            padding: 3px 11px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .segmented button:hover { color: var(--ink); }
+        .segmented button[aria-pressed="true"] {
+            border-color: #dec5a2;
+            background: var(--amber-soft);
+            color: var(--amber-deep);
+            font-weight: 750;
+        }
+        :is(#title-line, #label-challenge)[aria-pressed="true"] {
+            border-color: #bdd4ca;
+            background: var(--teal-soft);
+            color: var(--teal-deep);
+        }
 
-        /* 游戏主容器 */
+        #info-bar {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            margin-bottom: 14px;
+            padding: 9px 3px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+        }
+        .mode-line #info-bar { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+        .metric {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .metric + .metric { border-inline-start: 1px solid var(--line); }
+        .metric dt { color: var(--muted); font-size: 12px; }
+        .metric dd { font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+        #info-targets { color: var(--amber-deep); }
+        .highlight-time { color: var(--teal-deep); }
+
         #game-container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) clamp(242px, 24vw, 294px);
+            grid-template-areas: "board preview";
+            align-items: start;
             flex: 1;
+            gap: 14px;
+        }
+        .panel {
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+        }
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 5px 12px;
+        }
+        .board-panel {
+            grid-area: board;
+            align-self: stretch;
             display: flex;
             flex-direction: column;
-            position: relative;
-            background-color: #ffffff; 
-            min-height: 0;
+            gap: 10px;
         }
-
-        /* 主游戏区 */
+        .board-instructions, .preview-note { color: var(--muted); font-size: 13px; }
         #main-area {
-            flex: 1;
             position: relative;
-            width: 100%;
+            flex: 1;
+            min-height: 360px;
+            min-height: clamp(320px, 55dvh, 620px);
             overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: radial-gradient(circle, #b7aa906e 1px, transparent 1.25px) 0 0 / 16px 16px, var(--surface);
+            touch-action: none;
             cursor: grab;
-            touch-action: none; 
-            background-color: #ffffff; 
         }
         #main-area:active { cursor: grabbing; }
-        #main-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            background-color: #ffffff;
-        }
-
-        /* 预览区结构 */
-        #preview-area {
-            height: 170px;
-            background-color: #ffffff; 
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
-            z-index: 5;
-            gap: 15px;
-        }
-
-        .target-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-
-        #target-label {
-            font-size: 13px;
-            font-weight: bold;
-            color: #333;
-            background: rgba(255, 255, 255, 0.8);
-            padding: 2px 10px;
-            border-radius: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            white-space: nowrap;
-        }
-
-        #target-panel {
-            width: 140px;
-            height: 140px;
-            background: #ffffff;
-            border-radius: 50%;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            overflow: hidden;
-            border: 3px solid #333;
-            position: relative;
-            pointer-events: auto; 
-            transition: border-color 0.3s;
-        }
-
-        /* 左右切换按钮 */
-        .nav-btn {
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid #ccc;
-            border-radius: 50%;
-            width: 36px;
-            height: 36px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            flex-shrink: 0;
-            transition: all 0.2s;
-            padding: 0;
-            outline: none;
-        }
-        .nav-btn:active:not(:disabled) { background: #ddd; }
-        .nav-btn:disabled {
-            background-color: #e0e0e0;
-            color: #999;
-            border-color: #ccc;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        /* 横屏/桌面适配 */
-        @media (min-width: 768px), (orientation: landscape) {
-            #game-container { display: block; }
-            #main-area {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-            }
-            #preview-area {
-                position: absolute;
-                top: 20px;
-                right: 20px;
-                height: auto;
-                background: transparent;
-                gap: 10px;
-            }
-            #target-panel {
-                width: 160px;
-                height: 160px;
-                box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-                border: 4px solid #222;
-            }
-        }
-
-        /* 弹窗通用样式 */
-        .modal {
-            display: none;
+        canvas { display: block; width: 100%; height: 100%; }
+        #main-canvas { position: absolute; inset: 0; }
+        .empty-board {
             position: absolute;
             top: 50%;
             left: 50%;
+            width: min(65%, 220px);
             transform: translate(-50%, -50%);
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-            z-index: 20;
-            width: 300px;
-            max-width: 90vw;
-        }
-        .modal h3 {
-            margin-bottom: 10px;
-            font-size: 16px;
-            color: #333;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
-        }
-        #help-modal ul {
-            margin-left: 20px;
-            font-size: 14px;
-            color: #555;
-            line-height: 1.6;
-        }
-        #help-modal li { margin-bottom: 8px; }
-
-        .setting-item { margin-bottom: 15px; }
-        .setting-item label {
-            display: block;
-            margin-bottom: 5px;
-            font-size: 14px;
-            color: #555;
-        }
-        .setting-item input {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        /* 模式滑动开关样式 */
-        .mode-switch-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background-color: #2b3341;
-            padding: 6px;
-            border-radius: 8px;
-            user-select: none;
-        }
-        .mode-label {
-            font-size: 13px;
-            color: #7a8599;
-            padding: 4px 12px;
-            border-radius: 6px;
-            transition: all 0.3s;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .mode-label.active {
-            color: #8bb4e8;
-            background-color: #1e293b;
-        }
-        .mode-label.challenge.active {
-            color: #82e0aa;
-            background-color: #144d34;
-        }
-        .toggle-switch {
-            width: 46px;
-            height: 24px;
-            background-color: #3b82f6;
-            border-radius: 12px;
-            position: relative;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            margin: 0 8px;
-        }
-        .toggle-switch.challenge-mode {
-            background-color: #10b981;
-        }
-        .toggle-knob {
-            width: 20px;
-            height: 20px;
-            background-color: #fff;
-            border-radius: 50%;
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            transition: transform 0.3s;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-        }
-        .toggle-switch.challenge-mode .toggle-knob {
-            transform: translateX(22px);
-        }
-
-        .btn {
-            width: 100%;
-            padding: 10px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            transition: background 0.2s;
-            margin-top: 10px;
-        }
-        .btn:hover { background-color: #45a049; }
-        .btn.cancel { background-color: #9e9e9e; margin-top: 5px;}
-        .btn.cancel:hover { background-color: #757575; }
-        
-        /* 提示消息框 */
-        #toast {
-            position: absolute;
-            top: 40%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: white;
-            padding: 15px 30px;
-            border-radius: 10px;
-            font-size: 20px;
-            font-weight: bold;
-            display: none;
-            z-index: 30;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            color: var(--muted);
             text-align: center;
             pointer-events: none;
         }
-        .toast-success { background: rgba(76, 175, 80, 0.95); }
-        .toast-error { background: rgba(244, 67, 54, 0.95); }
+
+        #preview-area { grid-area: preview; display: grid; gap: 12px; }
+        #target-label { color: var(--amber-deep); font-size: 13px; font-weight: 750; }
+        .preview-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 0;
+            padding: 12px 5px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: var(--surface);
+        }
+        #target-panel {
+            position: relative;
+            flex: 0 1 134px;
+            min-width: 0;
+            aspect-ratio: 1;
+            overflow: hidden;
+            border: 2px solid #858779;
+            border-radius: 50%;
+            background: #fff;
+            touch-action: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        #target-panel.is-found { border-color: var(--teal); }
+        #preview-canvas { position: absolute; inset: 0; }
+        .nav-btn { flex: 0 0 34px; height: 36px; }
+        .nav-btn svg { width: 17px; height: 17px; }
+        .preview-actions { display: grid; gap: 9px; }
+        .preview-note { text-align: center; }
+        #confirm-match-btn { border-color: #bdd4ca; background: var(--teal-soft); color: var(--teal-deep); }
+        #confirm-match-btn:not(:disabled) { border-color: var(--teal); background: var(--teal); color: #fff; }
+        #confirm-match-btn:hover:not(:disabled) { background: var(--teal-deep); color: #fff; }
+
+        .modal {
+            width: min(480px, 100% - 24px);
+            max-height: calc(100% - 24px);
+            padding: 16px;
+            color: var(--ink);
+        }
+        #id-modal { width: min(390px, 100% - 24px); }
+        .modal::backdrop { background: #282c2666; }
+        .modal .section-head {
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+        .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .setting-item { display: grid; gap: 5px; align-content: start; color: var(--muted); font-size: 14px; }
+        .setting-item input {
+            width: 100%;
+            min-height: 42px;
+            padding: 7px 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 16px;
+        }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+        .field-feedback { margin-top: 8px; color: var(--error); font-size: 13px; }
+        .field-feedback:empty { margin: 0; }
+        #help-modal ul { margin: 0; padding-inline-start: 1.35em; color: var(--muted); }
+        #help-modal li + li { margin-top: 7px; }
+
+        #toast {
+            position: fixed;
+            z-index: 1;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: calc(100% - 24px);
+            display: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            color: #fff;
+            box-shadow: var(--shadow);
+            text-align: center;
+            font-weight: 750;
+            pointer-events: none;
+        }
+        .toast-success { background: var(--teal-deep); }
+        .toast-error { background: var(--error); }
+
+        @media (max-width: 940px) {
+            .metric { flex-direction: column; align-items: center; gap: 0; }
+        }
+        @media (max-width: 720px) {
+            .shell, html:fullscreen .shell { width: calc(100% - 24px); }
+            .page-nav { margin-bottom: 7px; }
+            .topbar, .topbar-left, .topbar-right { gap: 5px; }
+            .topbar { grid-template-columns: 1fr minmax(0, auto) 1fr; }
+            .icon-button { width: 40px; height: 42px; border-radius: 10px; }
+            .intro { font-size: 12px; }
+            .main-actions { margin: 9px 0; gap: 6px; }
+            .main-actions > .ctrl-btn { min-width: 0; min-height: 40px; }
+            .segmented button { min-height: 32px; }
+            #info-bar, .mode-line #info-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 5px; padding: 5px 3px; margin-bottom: 9px; }
+            .metric { line-height: 1.25; }
+            .metric:nth-child(5), .mode-dot .metric:nth-child(6) { border-inline-start: 0; }
+            .mode-dot #time-metric { grid-column: span 2; }
+            .metric dd { font-size: 15px; }
+            #game-container {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: auto minmax(0, 1fr);
+                grid-template-areas: "preview" "board";
+                gap: 8px;
+            }
+            .panel { padding: 9px; border-radius: 13px; }
+            .modal { padding: 14px; }
+            h2 { font-size: 16px; }
+            .board-panel { gap: 6px; }
+            #main-area { min-height: clamp(245px, 64vw, 400px); }
+            #preview-area { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 5px 9px; }
+            #preview-area .section-head { grid-column: 1 / -1; }
+            .preview-stage { gap: 5px; padding: 4px; }
+            #target-panel { flex-basis: 76px; }
+            .nav-btn { flex-basis: 28px; height: 32px; }
+            .preview-actions { gap: 5px; }
+            .preview-note { font-size: 11px; }
+        }
+        @media (max-width: 445px) {
+            .shell, html:fullscreen .shell { width: calc(100% - 16px); padding-top: max(7px, env(safe-area-inset-top)); }
+            h1 { font-size: clamp(24px, 7vw, 31px); }
+            .intro { display: none; }
+            .icon-button { width: 35px; height: 38px; }
+            .back, .ctrl-btn, .segmented button { font-size: 13px; }
+            .main-actions > .ctrl-btn, .segmented button { padding-inline: 7px; }
+            .board-instructions { font-size: 11px; }
+        }
+        @media (max-height: 520px) and (orientation: landscape) {
+            #main-area { min-height: 240px; }
+        }
     </style>
 </head>
 <body class="mode-dot">
+    <main class="shell">
+        <nav class="page-nav" aria-label="页面导航">
+            <a class="back" href="./index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>返回首页</a>
+            <span class="compact-round" id="compact-round" hidden></span>
+            <button class="ctrl-btn top-toggle" id="toggle-top" type="button" aria-expanded="true" aria-controls="page-top">收起顶部</button>
+        </nav>
 
-    <header>
-        <div class="header-left">
-            <button id="fullscreen-btn" class="header-btn">
-                <svg id="fs-icon-expand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-                <svg id="fs-icon-shrink" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path></svg>
-            </button>
-            <button id="settings-btn" class="header-btn">⚙️</button>
-        </div>
-        
-        <!-- 创意标题 -->
-        <div id="game-title">
-            <span class="title-char" id="title-dot" title="点击切换点模式">点</span>
-            <span class="title-char" id="title-line" title="点击切换线模式">线</span>
-            <div class="magnifier-group">
-                <span class="title-char" id="title-explore1">探</span>
-                <span class="title-char" id="title-explore2">微</span>
-            </div>
-        </div>
-
-        <div class="header-right">
-            <button id="hint-btn" class="header-btn">💡</button>
-            <button id="help-btn" class="header-btn">?</button>
-        </div>
-    </header>
-
-    <!-- 操作按钮 -->
-    <div id="control-bar">
-        <button id="start-game-btn" class="ctrl-btn primary">开始游戏</button>
-        <button id="confirm-match-btn" class="ctrl-btn" disabled>确认</button>
-        <button id="specify-id-btn" class="ctrl-btn">指定编号</button>
-    </div>
-    
-    <!-- 信息栏 -->
-    <div id="info-bar">
-        <div>题号: <span id="info-id">--</span></div>
-        <div>点数: <span id="info-dots">--</span></div>
-        <div>颜色: <span id="info-colors">--</span></div>
-        <div>范围: <span id="info-ratio">--</span></div>
-        <div id="info-hide-container" style="display:none;">隐藏: <span id="info-hide">15%</span></div>
-        <div>目标: <span id="info-targets">--</span></div>
-        <div>模式: <span id="info-mode">--</span></div>
-        <div>时间: <span id="info-time">00:00</span></div>
-    </div>
-
-    <div id="game-container">
-        <div id="main-area">
-            <canvas id="main-canvas"></canvas>
-        </div>
-        
-        <div id="preview-area">
-            <button id="nav-left" class="nav-btn">◀</button>
-            
-            <div class="target-wrapper">
-                <div id="target-label">目标 1</div>
-                <div id="target-panel">
-                    <canvas id="preview-canvas"></canvas>
+        <header id="page-top">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-button" id="settings-btn" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings-modal">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4"/></svg>
+                    </button>
+                    <button class="icon-button" id="help-btn" type="button" aria-label="游戏规则" title="游戏规则" aria-haspopup="dialog" aria-controls="help-modal">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></svg>
+                    </button>
+                </div>
+                <div class="title-center">
+                    <h1>点线探微</h1>
+                    <p class="intro">在彩色点线中，找出与目标相同的局部图案。</p>
+                </div>
+                <div class="topbar-right">
+                    <button class="icon-button" id="hint-btn" type="button" aria-label="显示目标位置" title="显示目标位置" aria-pressed="false" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-5-6a6 6 0 1 1 6 0c-.5.5-.6 1-.6 1.5H9.6c0-.5-.1-1-.6-1.5Z"/></svg>
+                    </button>
+                    <button class="icon-button" id="fullscreen-btn" type="button" aria-label="全屏" title="全屏" aria-pressed="false" hidden>
+                        <svg id="fs-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+                        <svg id="fs-icon-shrink" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg>
+                    </button>
                 </div>
             </div>
 
-            <button id="nav-right" class="nav-btn">▶</button>
-        </div>
+            <div class="main-actions">
+                <div class="segmented" role="group" aria-label="图案模式">
+                    <button id="title-dot" type="button" aria-pressed="true">点模式</button>
+                    <button id="title-line" type="button" aria-pressed="false">线模式</button>
+                </div>
+                <button id="start-game-btn" class="ctrl-btn primary" type="button">随机新题</button>
+                <button id="specify-id-btn" class="ctrl-btn" type="button" aria-haspopup="dialog" aria-controls="id-modal">指定编号</button>
+            </div>
 
-        <!-- 设置面板 -->
-        <div id="settings-modal" class="modal">
-            <h3>游戏设置</h3>
+            <dl id="info-bar" aria-label="本局题目">
+                <div class="metric"><dt>题号</dt><dd id="info-id">—</dd></div>
+                <div class="metric"><dt id="info-dots-label">点数</dt><dd id="info-dots">—</dd></div>
+                <div class="metric"><dt>颜色</dt><dd id="info-colors">—</dd></div>
+                <div class="metric"><dt>范围</dt><dd id="info-ratio">—</dd></div>
+                <div class="metric" id="info-hide-container" hidden><dt>隐藏</dt><dd id="info-hide">—</dd></div>
+                <div class="metric"><dt>目标进度</dt><dd id="info-targets">—</dd></div>
+                <div class="metric"><dt>难度</dt><dd id="info-mode">—</dd></div>
+                <div class="metric" id="time-metric"><dt>用时</dt><dd id="info-time">00:00</dd></div>
+            </dl>
+        </header>
+
+        <div id="game-container">
+            <section class="panel board-panel" aria-labelledby="board-title">
+                <div class="section-head">
+                    <h2 id="board-title">观察盘</h2>
+                    <p class="board-instructions">拖动移动 · 滚轮或双指缩放</p>
+                </div>
+                <div id="main-area">
+                    <canvas id="main-canvas" aria-label="观察盘图案"></canvas>
+                    <p class="empty-board" id="empty-board">选择随机新题或输入题号开始。</p>
+                </div>
+            </section>
+
+            <aside class="panel" id="preview-area" aria-labelledby="preview-title">
+                <div class="section-head">
+                    <h2 id="preview-title">目标图案</h2>
+                    <span id="target-label" aria-live="polite">等待开局</span>
+                </div>
+                <div class="preview-stage">
+                    <button id="nav-left" class="nav-btn" type="button" aria-label="上一个目标" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+                    </button>
+                    <div id="target-panel">
+                        <canvas id="preview-canvas" aria-label="当前目标图案"></canvas>
+                    </div>
+                    <button id="nav-right" class="nav-btn" type="button" aria-label="下一个目标" disabled>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                    </button>
+                </div>
+                <div class="preview-actions">
+                    <button id="confirm-match-btn" class="ctrl-btn" type="button" disabled>确认匹配</button>
+                    <p class="preview-note">长按图案查看范围，盘沿变绿后可确认。</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <dialog id="settings-modal" class="panel modal" aria-labelledby="settings-title">
+        <div class="section-head">
+            <h2 id="settings-title">游戏设置</h2>
+            <form method="dialog"><button class="ctrl-btn">关闭</button></form>
+        </div>
+        <div class="settings-grid">
             <div class="setting-item">
-                <label id="label-dot-count">点的总数 (100-5000)</label>
-                <input type="number" id="input-dots" value="1200" min="10" max="5000">
+                <label id="label-dot-count" for="input-dots">点的总数（100–5000）</label>
+                <input type="number" id="input-dots" value="1200" min="100" max="5000">
             </div>
             <div class="setting-item">
-                <label>颜色种类 (1-6)</label>
+                <label for="input-colors">颜色种类（1–6）</label>
                 <input type="number" id="input-colors" value="3" min="1" max="6">
             </div>
             <div class="setting-item">
-                <label>目标区域占比 (5%-30%)</label>
+                <label for="input-target-ratio">目标区域占比（5%–30%）</label>
                 <input type="number" id="input-target-ratio" value="15" min="5" max="30" step="0.5">
             </div>
             <div class="setting-item">
-                <label>目标数量 (1-10)</label>
+                <label for="input-target-count">目标数量（1–10）</label>
                 <input type="number" id="input-target-count" value="1" min="1" max="10">
             </div>
-            <div class="setting-item" id="hide-ratio-item" style="display:none;">
-                <label>隐藏线条比例 (0%-50%)</label>
+            <div class="setting-item" id="hide-ratio-item" hidden>
+                <label for="input-line-hide-ratio">隐藏线条比例（0%–50%）</label>
                 <input type="number" id="input-line-hide-ratio" value="15" min="0" max="50" step="1">
             </div>
-            <!-- 游戏模式开关 -->
             <div class="setting-item">
-                <label>游戏模式</label>
-                <div class="mode-switch-container">
-                    <div class="mode-label simple active" id="label-simple">简单模式</div>
-                    <div class="toggle-switch" id="mode-toggle">
-                        <div class="toggle-knob"></div>
-                    </div>
-                    <div class="mode-label challenge" id="label-challenge">挑战模式</div>
+                <span id="difficulty-label">难度</span>
+                <div class="segmented" role="group" aria-labelledby="difficulty-label">
+                    <button id="label-simple" type="button" aria-pressed="true">简单</button>
+                    <button id="label-challenge" type="button" aria-pressed="false">挑战</button>
                 </div>
             </div>
-            <button class="btn" id="apply-settings">应用参数</button>
         </div>
+        <p class="field-feedback" id="settings-feedback" role="status"></p>
+        <div class="modal-actions">
+            <button class="ctrl-btn primary" id="apply-settings" type="button">应用参数</button>
+        </div>
+    </dialog>
 
-        <!-- 指定编号弹窗 -->
-        <div id="id-modal" class="modal">
-            <h3>输入题目编号</h3>
+    <dialog id="id-modal" class="panel modal" aria-labelledby="id-title">
+        <div class="section-head">
+            <h2 id="id-title">指定编号</h2>
+            <form method="dialog"><button class="ctrl-btn">关闭</button></form>
+        </div>
+        <form id="id-form" novalidate>
             <div class="setting-item">
-                <label>1-6位字母或数字</label>
-                <input type="text" id="input-id" placeholder="例如: a1b2" maxlength="6">
+                <label for="input-id">题目编号（1–6 位字母或数字）</label>
+                <input type="text" id="input-id" placeholder="例如 a1b2" maxlength="6" required autofocus autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="id-feedback">
             </div>
-            <button class="btn" id="confirm-id-btn">确定并开始</button>
-            <button class="btn cancel" id="cancel-id-btn">取消</button>
-        </div>
+            <p class="field-feedback" id="id-feedback" role="status"></p>
+            <div class="modal-actions">
+                <button class="ctrl-btn primary" type="submit">确定并开始</button>
+            </div>
+        </form>
+    </dialog>
 
-        <!-- 帮助面板 -->
-        <div id="help-modal" class="modal">
-            <h3>操作与规则说明</h3>
-            <ul>
-                <li><strong>切换模式：</strong>点击标题的“点”或“线”可以切换模式，切换后盘面会清空。</li>
-                <li><strong>开始游戏：</strong>点击上方按钮生成随机编号题目。</li>
-                <li><strong>移动/缩放：</strong>拖拽大盘面移动；滚轮或双指捏合缩放。</li>
-                <li><strong>大小提示：</strong>刚开始时盘面中央会出现<strong>灰色实线框</strong>。若忘记，可<strong>长按目标盘面（小圆圈） 1.5 秒</strong>显示范围提示，松开消失。</li>
-                <li><strong>切换目标：</strong>当有多个目标时，可通过盘面左右两侧的箭头循环切换。</li>
-                <li><strong>验证匹配：</strong>放大时，外框变<strong>绿色</strong>说明大小匹配，此时点击上方的<strong>“确认”</strong>按钮，只要屏幕中心与<strong>任意一个</strong>未找到的目标匹配即可判定成功。</li>
-                <li><strong>答案提示：</strong>点击右上角的 💡 可以显示当前查看的目标位置（黑圈），再次点击隐藏。</li>
-                <li><strong>线模式特殊说明：</strong>“隐藏”参数表示随机消除的线条百分比，增加观察难度。</li>
-            </ul>
+    <dialog id="help-modal" class="panel modal" aria-labelledby="help-title">
+        <div class="section-head">
+            <h2 id="help-title">游戏规则</h2>
+            <form method="dialog"><button class="ctrl-btn">关闭</button></form>
         </div>
+        <ul>
+            <li>选择点模式或线模式，然后随机开题或输入题号。切换图案模式会清空盘面。</li>
+            <li>拖动观察盘寻找目标。用滚轮或双指捏合缩放，把目标移到盘面中央。</li>
+            <li>开局时的灰色圆圈标出目标范围。长按目标图案 1.5 秒可再次显示范围，松开即隐藏。</li>
+            <li>有多个目标时，可用预览两侧的箭头切换。盘沿变绿后，点击「确认匹配」可验证中央区域与任一未找到的目标是否匹配。</li>
+            <li>灯泡按钮可显示或隐藏当前目标的位置。线模式可在设置中调整随机隐藏的线条比例。</li>
+        </ul>
+    </dialog>
 
-        <!-- 消息提示 -->
-        <div id="toast"></div>
-    </div>
+    <div id="toast" role="status"></div>
 
     <script>
         // 基于种子的随机数生成器
@@ -705,14 +619,18 @@
         
         const titleDot = document.getElementById('title-dot');
         const titleLine = document.getElementById('title-line');
+        const topToggle = document.getElementById('toggle-top');
+        const pageTop = document.getElementById('page-top');
+        const compactRound = document.getElementById('compact-round');
+        const emptyBoard = document.getElementById('empty-board');
 
         const startGameBtn = document.getElementById('start-game-btn');
         const confirmMatchBtn = document.getElementById('confirm-match-btn');
         const specifyIdBtn = document.getElementById('specify-id-btn');
         const idModal = document.getElementById('id-modal');
+        const idForm = document.getElementById('id-form');
         const inputId = document.getElementById('input-id');
-        const confirmIdBtn = document.getElementById('confirm-id-btn');
-        const cancelIdBtn = document.getElementById('cancel-id-btn');
+        const idFeedback = document.getElementById('id-feedback');
 
         const labelDotCount = document.getElementById('label-dot-count');
         const inputDots = document.getElementById('input-dots');
@@ -722,10 +640,13 @@
         const inputLineHideRatio = document.getElementById('input-line-hide-ratio');
         const hideRatioItem = document.getElementById('hide-ratio-item');
         const applyBtn = document.getElementById('apply-settings');
+        const settingsFeedback = document.getElementById('settings-feedback');
         const toast = document.getElementById('toast');
+        let toastTimer;
         
         const infoId = document.getElementById('info-id');
         const infoDots = document.getElementById('info-dots');
+        const infoDotsLabel = document.getElementById('info-dots-label');
         const infoColors = document.getElementById('info-colors');
         const infoRatio = document.getElementById('info-ratio');
         const infoHideContainer = document.getElementById('info-hide-container');
@@ -736,30 +657,32 @@
 
         const labelSimple = document.getElementById('label-simple');
         const labelChallenge = document.getElementById('label-challenge');
-        const modeToggle = document.getElementById('mode-toggle');
 
         // --- 模式切换逻辑 ---
         function switchMode(mode) {
             if (state.gameMode === mode) return;
             state.gameMode = mode;
-            document.body.className = 'mode-' + mode;
+            const isLine = mode === 'line';
+            document.body.classList.toggle('mode-line', isLine);
+            document.body.classList.toggle('mode-dot', !isLine);
+            titleDot.setAttribute('aria-pressed', String(!isLine));
+            titleLine.setAttribute('aria-pressed', String(isLine));
+            infoDotsLabel.textContent = isLine ? '圆周点数' : '点数';
+            hideRatioItem.hidden = !isLine;
+            infoHideContainer.hidden = !isLine;
             
-            if (mode === 'line') {
-                labelDotCount.innerText = '圆周点数 (16-60)';
+            if (isLine) {
+                labelDotCount.textContent = '圆周点数（16–60）';
                 state.dotCount = 30;
                 inputDots.value = 30;
                 inputDots.max = 60;
                 inputDots.min = 16;
-                hideRatioItem.style.display = 'block';
-                infoHideContainer.style.display = 'block';
             } else {
-                labelDotCount.innerText = '点的总数 (100-5000)';
+                labelDotCount.textContent = '点的总数（100–5000）';
                 state.dotCount = 1200;
                 inputDots.value = 1200;
                 inputDots.max = 5000;
                 inputDots.min = 100;
-                hideRatioItem.style.display = 'none';
-                infoHideContainer.style.display = 'none';
             }
             
             resetToEmptyBoard();
@@ -768,7 +691,24 @@
         titleDot.addEventListener('click', () => switchMode('dot'));
         titleLine.addEventListener('click', () => switchMode('line'));
 
+        function updateCompactRound() {
+            if (!pageTop.hidden) return;
+            const mode = state.gameMode === 'line' ? '线模式' : '点模式';
+            compactRound.textContent = state.isPlaying
+                ? `${mode} · ${infoId.textContent} · ${infoTime.textContent}`
+                : mode;
+        }
+
+        topToggle.addEventListener('click', () => {
+            pageTop.hidden = !pageTop.hidden;
+            compactRound.hidden = !pageTop.hidden;
+            topToggle.setAttribute('aria-expanded', String(!pageTop.hidden));
+            topToggle.textContent = pageTop.hidden ? '展开顶部' : '收起顶部';
+            updateCompactRound();
+        });
+
         // --- 全屏功能 ---
+        fullscreenBtn.hidden = !document.fullscreenEnabled;
         fullscreenBtn.addEventListener('click', () => {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => {
@@ -780,22 +720,22 @@
         });
 
         document.addEventListener('fullscreenchange', () => {
-            if (document.fullscreenElement) {
-                fsIconExpand.style.display = 'none';
-                fsIconShrink.style.display = 'block';
-            } else {
-                fsIconExpand.style.display = 'block';
-                fsIconShrink.style.display = 'none';
-            }
-            setTimeout(resizeCanvas, 100);
+            const isFullscreen = Boolean(document.fullscreenElement);
+            const label = isFullscreen ? '退出全屏' : '全屏';
+            fsIconExpand.toggleAttribute('hidden', isFullscreen);
+            fsIconShrink.toggleAttribute('hidden', !isFullscreen);
+            fullscreenBtn.setAttribute('aria-pressed', String(isFullscreen));
+            fullscreenBtn.setAttribute('aria-label', label);
+            fullscreenBtn.title = label;
         });
 
         // --- 计时器 ---
         function startTimer() {
             stopTimer();
             state.startTime = Date.now();
-            infoTime.innerText = '00:00';
+            infoTime.textContent = '00:00';
             infoTime.classList.remove('highlight-time');
+            updateCompactRound();
             
             state.timerInterval = setInterval(() => {
                 if (!state.isPlaying || state.gameWon) return;
@@ -803,7 +743,8 @@
                 const diff = Math.floor((now - state.startTime) / 1000);
                 const m = String(Math.floor(diff / 60)).padStart(2, '0');
                 const s = String(diff % 60).padStart(2, '0');
-                infoTime.innerText = `${m}:${s}`;
+                infoTime.textContent = `${m}:${s}`;
+                updateCompactRound();
             }, 1000);
         }
 
@@ -820,41 +761,23 @@
         }
 
         function updateModeSwitchUI() {
-            if (state.isChallengeMode && state.colorCount > 1) {
-                labelSimple.classList.remove('active');
-                labelChallenge.classList.add('active');
-                modeToggle.classList.add('challenge-mode');
-            } else {
-                if (state.colorCount === 1) {
-                    state.isChallengeMode = false;
-                }
-                labelChallenge.classList.remove('active');
-                labelSimple.classList.add('active');
-                modeToggle.classList.remove('challenge-mode');
-            }
+            if (state.colorCount === 1) state.isChallengeMode = false;
+            labelSimple.setAttribute('aria-pressed', String(!state.isChallengeMode));
+            labelChallenge.setAttribute('aria-pressed', String(state.isChallengeMode));
         }
 
-        modeToggle.addEventListener('click', () => {
-            if (state.colorCount === 1) {
-                showToast('单色模式下无挑战模式', false, 1500);
-                return;
-            }
-            state.isChallengeMode = !state.isChallengeMode;
-            updateModeSwitchUI();
-        });
-
         labelSimple.addEventListener('click', () => {
-            if (!state.isChallengeMode) return;
+            settingsFeedback.textContent = '';
             state.isChallengeMode = false;
             updateModeSwitchUI();
         });
 
         labelChallenge.addEventListener('click', () => {
-            if (state.isChallengeMode) return;
             if (state.colorCount === 1) {
-                showToast('单色模式下无挑战模式', false, 1500);
+                settingsFeedback.textContent = '使用至少两种颜色才能开启挑战模式。';
                 return;
             }
+            settingsFeedback.textContent = '';
             state.isChallengeMode = true;
             updateModeSwitchUI();
         });
@@ -863,11 +786,10 @@
             const dpr = window.devicePixelRatio || 1;
             const width = mainArea.clientWidth;
             const height = mainArea.clientHeight;
+            const previousBaseZoom = state.baseZoom;
             
             mainCanvas.width = width * dpr;
             mainCanvas.height = height * dpr;
-            mainCanvas.style.width = width + 'px';
-            mainCanvas.style.height = height + 'px';
             
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.scale(dpr, dpr);
@@ -876,17 +798,15 @@
             
             updateZoomValues();
 
-            if (state.view.zoom < state.baseZoom || state.view.zoom === 0.4) {
-                fitViewToScreen();
-            } else {
+            if (state.isPlaying) {
+                state.view.zoom *= state.baseZoom / previousBaseZoom;
                 clampView();
+            } else {
+                fitViewToScreen();
             }
             
-            const pRect = targetPanel.getBoundingClientRect();
-            previewCanvas.width = pRect.width * dpr;
-            previewCanvas.height = pRect.height * dpr;
-            previewCanvas.style.width = pRect.width + 'px';
-            previewCanvas.style.height = pRect.height + 'px';
+            previewCanvas.width = targetPanel.clientWidth * dpr;
+            previewCanvas.height = targetPanel.clientHeight * dpr;
             
             pCtx.setTransform(1, 0, 0, 1, 0, 0);
             pCtx.scale(dpr, dpr);
@@ -1035,24 +955,19 @@
         }
 
         function updateNavButtonsState() {
-            navLeft.style.display = 'flex';
-            navRight.style.display = 'flex';
-            
-            if (state.targetCount <= 1) {
-                navLeft.disabled = true;
-                navRight.disabled = true;
-            } else {
-                navLeft.disabled = false;
-                navRight.disabled = false;
-            }
+            const canSwitch = state.targets.length > 1;
+            navLeft.disabled = !canSwitch;
+            navRight.disabled = !canSwitch;
         }
 
         function updateTargetLabel() {
-            if (state.targetCount > 1) {
-                targetLabel.innerText = `目标 ${state.currentTargetIndex + 1} / ${state.targetCount}`;
-            } else {
-                targetLabel.innerText = `目标 1`;
+            const target = state.targets[state.currentTargetIndex];
+            if (!target) {
+                targetLabel.textContent = '等待开局';
+                return;
             }
+            const number = state.currentTargetIndex + 1;
+            targetLabel.textContent = `${number} / ${state.targets.length}${target.found ? ' · 已找到' : ''}`;
         }
 
         function renderPreview() {
@@ -1061,9 +976,9 @@
             const pHeight = previewCanvas.height / dpr;
             
             pCtx.clearRect(0, 0, pWidth, pHeight);
-            if (!state.isPlaying || state.targets.length === 0) return;
-
             const currentTarget = state.targets[state.currentTargetIndex];
+            targetPanel.classList.toggle('is-found', Boolean(currentTarget?.found));
+            if (!currentTarget) return;
 
             pCtx.save();
             pCtx.translate(pWidth / 2, pHeight / 2);
@@ -1108,12 +1023,6 @@
                 });
             }
             pCtx.restore();
-
-            if (currentTarget.found) {
-                targetPanel.style.borderColor = '#4CAF50'; 
-            } else {
-                targetPanel.style.borderColor = '#333';
-            }
         }
 
         // 核心渲染节流机制
@@ -1135,7 +1044,7 @@
 
             ctx.clearRect(0, 0, width, height);
 
-            let borderColor = '#222'; 
+            let borderColor = '#656b5f';
             let isSizeMatch = false;
             
             if (state.isPlaying && !state.gameWon) {
@@ -1246,7 +1155,7 @@
 
             ctx.beginPath();
             ctx.arc(cx, cy, state.screenRadius, 0, Math.PI * 2);
-            ctx.lineWidth = 8; 
+            ctx.lineWidth = 4;
             ctx.strokeStyle = borderColor; 
             ctx.stroke();
         }
@@ -1281,6 +1190,7 @@
                     state.gameWon = true;
                     stopTimer();
                     infoTime.classList.add('highlight-time');
+                    updateHintControl();
                     showToast('全部找到，游戏通关！🎉', true);
                 } else {
                     showToast('找到目标！请点击继续', true);
@@ -1306,12 +1216,13 @@
         }
 
         function showToast(text, isSuccess) {
+            clearTimeout(toastTimer);
             toast.innerText = text;
             toast.className = isSuccess ? 'toast-success' : 'toast-error';
             toast.style.display = 'block';
             
             if (!isSuccess) {
-                setTimeout(() => {
+                toastTimer = setTimeout(() => {
                     toast.style.display = 'none';
                 }, 1500);
             }
@@ -1343,7 +1254,7 @@
                 
                 const currentViewWorldRadius = state.screenRadius / state.view.zoom;
                 if (currentViewWorldRadius < state.targetRadius) {
-                    showToast('放大过度，请缩小盘面', false, 1500);
+                    showToast('放大过度，请缩小盘面', false);
                 } else {
                     state.showAreaHint = true;
                     drawCore();
@@ -1511,41 +1422,45 @@
         });
 
         // --- 按钮与UI ---
-        document.addEventListener('click', (e) => {
-            if (toast.style.display === 'block' && !toast.classList.contains('toast-error')) {
+        document.addEventListener('click', (event) => {
+            if (event.target !== confirmMatchBtn && toast.classList.contains('toast-success')) {
                 toast.style.display = 'none';
             }
-
-            if (!settingsModal.contains(e.target) && e.target !== settingsBtn) {
-                settingsModal.style.display = 'none';
-            }
-            if (!helpModal.contains(e.target) && e.target !== helpBtn) {
-                helpModal.style.display = 'none';
-            }
-            if (!idModal.contains(e.target) && e.target !== specifyIdBtn) {
-                idModal.style.display = 'none';
-            }
         });
 
-        settingsBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            helpModal.style.display = 'none';
-            idModal.style.display = 'none';
+        for (const modal of [settingsModal, helpModal, idModal]) {
+            modal.addEventListener('click', (event) => {
+                if (event.target !== modal) return;
+                const box = modal.getBoundingClientRect();
+                if (event.clientX < box.left || event.clientX > box.right ||
+                    event.clientY < box.top || event.clientY > box.bottom) {
+                    modal.close();
+                }
+            });
+        }
+
+        settingsBtn.addEventListener('click', () => {
+            settingsFeedback.textContent = '';
             updateModeSwitchUI();
-            settingsModal.style.display = settingsModal.style.display === 'block' ? 'none' : 'block';
+            settingsModal.showModal();
         });
 
-        helpBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            settingsModal.style.display = 'none';
-            idModal.style.display = 'none';
-            helpModal.style.display = helpModal.style.display === 'block' ? 'none' : 'block';
-        });
+        helpBtn.addEventListener('click', () => helpModal.showModal());
 
-        hintBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
+        function updateHintControl() {
+            const available = state.isPlaying && !state.gameWon;
+            const isShown = available && state.showHint;
+            const label = isShown ? '隐藏目标位置' : '显示目标位置';
+            hintBtn.disabled = !available;
+            hintBtn.setAttribute('aria-pressed', String(isShown));
+            hintBtn.setAttribute('aria-label', label);
+            hintBtn.title = label;
+        }
+
+        hintBtn.addEventListener('click', () => {
             if (!state.isPlaying || state.gameWon) return;
             state.showHint = !state.showHint;
+            updateHintControl();
             drawCore();
         });
 
@@ -1566,20 +1481,20 @@
             state.dots = [];
             state.lines = [];
             state.targets = [];
+            state.currentTargetIndex = 0;
+            emptyBoard.hidden = false;
             
             stopTimer();
-            infoTime.innerText = '00:00';
+            infoTime.textContent = '00:00';
             infoTime.classList.remove('highlight-time');
-            
-            infoId.innerText = '--';
-            infoDots.innerText = '--';
-            infoColors.innerText = '--';
-            infoRatio.innerText = '--';
-            infoHide.innerText = '--';
-            infoMode.innerText = '--';
-            infoTargets.innerText = '--';
-            
-            startGameBtn.innerText = '开始游戏';
+
+            for (const value of [infoId, infoDots, infoColors, infoRatio, infoHide, infoMode, infoTargets]) {
+                value.textContent = '—';
+            }
+            updateCompactRound();
+            updateHintControl();
+            updateNavButtonsState();
+            updateTargetLabel();
             
             fitViewToScreen();
             renderPreview();
@@ -1593,6 +1508,7 @@
             state.showAreaHint = true;
             state.currentId = id;
             state.currentTargetIndex = 0;
+            emptyBoard.hidden = true;
             
             if (state.longPressTimer) clearTimeout(state.longPressTimer);
             
@@ -1612,14 +1528,13 @@
             infoHide.innerText = (state.lineHideRatio * 100).toFixed(0) + '%';
             infoMode.innerText = state.isChallengeMode ? '挑战' : '简单';
             
-            startGameBtn.innerText = '新的开始';
-
             updateZoomValues();
             generateScene(); 
             generateUniqueTargets();
             updateTargetInfo();
             updateNavButtonsState();
             updateTargetLabel();
+            updateHintControl();
             fitViewToScreen();
             
             startTimer();
@@ -1639,30 +1554,28 @@
             startGameWithId(newId);
         });
 
-        specifyIdBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            settingsModal.style.display = 'none';
-            helpModal.style.display = 'none';
+        specifyIdBtn.addEventListener('click', () => {
             inputId.value = '';
-            idModal.style.display = 'block';
-            inputId.focus();
+            idFeedback.textContent = '';
+            inputId.removeAttribute('aria-invalid');
+            idModal.showModal();
         });
 
-        cancelIdBtn.addEventListener('click', () => {
-            idModal.style.display = 'none';
+        inputId.addEventListener('input', () => {
+            idFeedback.textContent = '';
+            inputId.removeAttribute('aria-invalid');
         });
 
-        confirmIdBtn.addEventListener('click', () => {
-            let val = inputId.value.trim();
-            if (!val) {
-                showToast('请输入编号', false);
-                return;
-            }
+        idForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const val = inputId.value.trim();
             if (!/^[a-zA-Z0-9]{1,6}$/.test(val)) {
-                showToast('编号只能是1-6位字母或数字', false);
+                idFeedback.textContent = val ? '编号只能包含 1–6 位字母或数字。' : '请输入题目编号。';
+                inputId.setAttribute('aria-invalid', 'true');
+                inputId.focus();
                 return;
             }
-            idModal.style.display = 'none';
+            idModal.close();
             startGameWithId(val);
         });
 
@@ -1704,19 +1617,18 @@
             inputLineHideRatio.value = hideVal;
 
             updateModeSwitchUI();
-            settingsModal.style.display = 'none';
+            settingsModal.close();
 
             resetToEmptyBoard();
         });
 
-        window.addEventListener('resize', () => {
-            setTimeout(resizeCanvas, 50); 
-        });
-
         // 初始化
-        switchMode('dot'); 
         resetToEmptyBoard();
         resizeCanvas();
+        const canvasResizeObserver = new ResizeObserver(resizeCanvas);
+        canvasResizeObserver.observe(mainArea);
+        canvasResizeObserver.observe(targetPanel);
+        window.addEventListener('resize', resizeCanvas);
     </script>
 </body>
 </html>
